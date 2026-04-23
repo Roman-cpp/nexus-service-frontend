@@ -1,4 +1,6 @@
-import s from "./FilesharePage.module.css";
+// import { useLayoutContext } from "./Layout";
+import { useLayoutContext } from "../../../shared/ui-kit/layout/Layout";
+import s from "./../../fileshare/ui/FilesharePage.module.css";
 
 const MESSAGES = [
 	{ id: "1", text: "https://nexus.app/share/f3a9b2c1d0e8" },
@@ -7,11 +9,9 @@ const MESSAGES = [
 	{ id: "4", text: "Файл доступен для скачивания без авторизации." },
 ];
 
-interface Props {
-	onCopy: (msg: string) => void;
-}
+export function CipboardPage() {
+	const { showToast } = useLayoutContext();
 
-export function MessagesPage({ onCopy }: Props) {
 	return (
 		<>
 			<div className={s.sectionLabel}>Сообщения</div>
@@ -25,7 +25,7 @@ export function MessagesPage({ onCopy }: Props) {
 									className={s.copyBtn}
 									onClick={() => {
 										navigator.clipboard.writeText(msg.text);
-										onCopy("Скопировано");
+										showToast("Скопировано");
 									}}
 								>
 									Копировать

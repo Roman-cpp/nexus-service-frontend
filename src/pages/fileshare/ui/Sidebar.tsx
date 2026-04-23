@@ -1,13 +1,9 @@
+import { NavLink } from "react-router";
 import s from "./Sidebar.module.css";
-
-interface Props {
-	activeNav: string;
-	onNavChange: (id: string) => void;
-}
 
 const NAV_MAIN = [
 	{
-		id: "all-files",
+		path: "/files",
 		label: "Все файлы",
 		icon: (
 			<svg viewBox="0 0 16 16">
@@ -19,7 +15,7 @@ const NAV_MAIN = [
 		),
 	},
 	{
-		id: "recent",
+		path: "/recent",
 		label: "Недавние",
 		icon: (
 			<svg viewBox="0 0 16 16">
@@ -29,7 +25,7 @@ const NAV_MAIN = [
 		),
 	},
 	{
-		id: "starred",
+		path: "/starred",
 		label: "Избранное",
 		icon: (
 			<svg viewBox="0 0 16 16">
@@ -41,7 +37,7 @@ const NAV_MAIN = [
 
 const NAV_ACCESS = [
 	{
-		id: "sent",
+		path: "/sent",
 		label: "Отправленные",
 		icon: (
 			<svg viewBox="0 0 16 16">
@@ -51,7 +47,7 @@ const NAV_ACCESS = [
 		),
 	},
 	{
-		id: "received",
+		path: "/received",
 		label: "Полученные",
 		icon: (
 			<svg viewBox="0 0 16 16">
@@ -60,7 +56,7 @@ const NAV_ACCESS = [
 		),
 	},
 	{
-		id: "shared",
+		path: "/shared",
 		label: "Общий доступ",
 		icon: (
 			<svg viewBox="0 0 16 16">
@@ -73,7 +69,7 @@ const NAV_ACCESS = [
 
 const NAV_EXTRA = [
 	{
-		id: "messages",
+		path: "/messages",
 		label: "Сообщения",
 		icon: (
 			<svg viewBox="0 0 16 16">
@@ -83,7 +79,7 @@ const NAV_EXTRA = [
 	},
 ];
 
-export function SidebarContent({ activeNav, onNavChange }: Props) {
+export function SidebarContent() {
 	return (
 		<>
 			<div className={s.logo}>
@@ -99,42 +95,45 @@ export function SidebarContent({ activeNav, onNavChange }: Props) {
 			<div className={s.navGroup}>
 				<div className={s.navGroupLabel}>Основное</div>
 				{NAV_MAIN.map((item) => (
-					<div
-						key={item.id}
-						className={`${s.navItem} ${activeNav === item.id ? s.navItemActive : ""}`}
-						onClick={() => onNavChange(item.id)}
+					<NavLink
+						key={item.path}
+						to={item.path}
+						className={({ isActive }) => `${s.navItem} ${isActive ? s.navItemActive : ""}`}
+						style={{ textDecoration: "none" }}
 					>
 						{item.icon}
 						{item.label}
-					</div>
+					</NavLink>
 				))}
 			</div>
 
 			<div className={s.navGroup}>
 				<div className={s.navGroupLabel}>Доступ</div>
 				{NAV_ACCESS.map((item) => (
-					<div
-						key={item.id}
-						className={`${s.navItem} ${activeNav === item.id ? s.navItemActive : ""}`}
-						onClick={() => onNavChange(item.id)}
+					<NavLink
+						key={item.path}
+						to={item.path}
+						className={({ isActive }) => `${s.navItem} ${isActive ? s.navItemActive : ""}`}
+						style={{ textDecoration: "none" }}
 					>
 						{item.icon}
 						{item.label}
-					</div>
+					</NavLink>
 				))}
 			</div>
 
 			<div className={s.navGroup}>
 				<div className={s.navGroupLabel}>Прочее</div>
 				{NAV_EXTRA.map((item) => (
-					<div
-						key={item.id}
-						className={`${s.navItem} ${activeNav === item.id ? s.navItemActive : ""}`}
-						onClick={() => onNavChange(item.id)}
+					<NavLink
+						key={item.path}
+						to={item.path}
+						className={({ isActive }) => `${s.navItem} ${isActive ? s.navItemActive : ""}`}
+						style={{ textDecoration: "none" }}
 					>
 						{item.icon}
 						{item.label}
-					</div>
+					</NavLink>
 				))}
 			</div>
 
