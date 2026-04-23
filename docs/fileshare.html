@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fileshare</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F6F2;
+    --surface: #FFFFFF;
+    --surface2: #F2F1ED;
+    --border: rgba(0,0,0,0.08);
+    --border-md: rgba(0,0,0,0.14);
+    --text: #1A1A18;
+    --text-muted: #6B6A65;
+    --text-faint: #A09F9A;
+    --accent: #1D9E75;
+    --accent-light: #E1F5EE;
+    --accent-dark: #0F6E56;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-lg: 16px;
+    --font: 'DM Sans', system-ui, sans-serif;
+    --mono: 'DM Mono', monospace;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141412;
+      --surface: #1E1D1B;
+      --surface2: #252421;
+      --border: rgba(255,255,255,0.08);
+      --border-md: rgba(255,255,255,0.14);
+      --text: #F0EFE9;
+      --text-muted: #908F89;
+      --text-faint: #5A5955;
+      --accent-light: #0B3D2C;
+    }
+  }
+
+  html, body { height: 100%; font-family: var(--font); background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; }
+
+  /* ── LAYOUT ── */
+  .app { display: flex; height: 100vh; overflow: hidden; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 240px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 24px 0;
+    flex-shrink: 0;
+    transition: transform 0.25s cubic-bezier(0.4,0,0.2,1);
+    z-index: 100;
+  }
+
+  .logo {
+    padding: 0 20px 28px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo-mark {
+    width: 32px; height: 32px;
+    border-radius: 10px;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-mark svg { width: 16px; height: 16px; stroke: white; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .logo-name { font-size: 15px; font-weight: 500; letter-spacing: -0.02em; color: var(--text); }
+
+  .nav-group { padding: 0 12px; margin-bottom: 24px; }
+  .nav-group-label {
+    font-size: 10px;
+    color: var(--text-faint);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0 8px;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 400;
+    margin-bottom: 2px;
+    transition: background 0.12s, color 0.12s;
+    user-select: none;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--accent-light); color: var(--accent-dark); font-weight: 500; }
+  .nav-item svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 16px 20px 0;
+    border-top: 1px solid var(--border);
+  }
+  .storage-label { font-size: 11px; color: var(--text-faint); margin-bottom: 8px; }
+  .storage-bar { height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+  .storage-fill { height: 100%; width: 42%; background: var(--accent); border-radius: 2px; }
+  .storage-info { font-size: 11px; color: var(--text-faint); margin-top: 6px; font-family: var(--mono); }
+
+  /* ── MAIN ── */
+  .main { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+
+  .topbar {
+    height: 56px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .hamburger {
+    display: none;
+    width: 34px; height: 34px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    align-items: center; justify-content: center;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .hamburger svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+
+  .search-bar {
+    flex: 1;
+    max-width: 360px;
+    height: 34px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px;
+    cursor: text;
+  }
+  .search-bar svg { width: 13px; height: 13px; stroke: var(--text-faint); fill: none; stroke-width: 2; stroke-linecap: round; flex-shrink: 0; }
+  .search-bar input {
+    border: none; background: transparent; outline: none;
+    font-family: var(--font); font-size: 13px; color: var(--text); flex: 1;
+    caret-color: var(--accent);
+  }
+  .search-bar input::placeholder { color: var(--text-faint); }
+
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .btn {
+    height: 32px; padding: 0 14px; border-radius: 100px;
+    font-family: var(--font); font-size: 12px; font-weight: 500;
+    cursor: pointer; border: 1px solid var(--border-md);
+    background: var(--surface); color: var(--text-muted);
+    display: flex; align-items: center; gap: 6px;
+    transition: background 0.12s, border-color 0.12s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface2); border-color: var(--border-md); }
+  .btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .btn-accent {
+    background: var(--accent); border-color: var(--accent); color: white;
+  }
+  .btn-accent:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+  .btn-accent svg { stroke: white; }
+  .btn-label { display: inline; }
+
+  /* ── CONTENT ── */
+  .content { flex: 1; overflow-y: auto; padding: 20px; }
+  .content::-webkit-scrollbar { width: 4px; }
+  .content::-webkit-scrollbar-track { background: transparent; }
+  .content::-webkit-scrollbar-thumb { background: var(--border-md); border-radius: 2px; }
+
+  /* Upload zone */
+  .upload-zone {
+    border: 1.5px dashed var(--border-md);
+    border-radius: var(--radius-lg);
+    padding: 28px 20px;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    margin-bottom: 24px;
+    cursor: pointer;
+    background: var(--surface2);
+    transition: border-color 0.15s, background 0.15s;
+    text-align: center;
+  }
+  .upload-zone:hover { border-color: var(--accent); background: var(--accent-light); }
+  .upload-zone.dragover { border-color: var(--accent); background: var(--accent-light); }
+  .upload-icon-wrap {
+    width: 40px; height: 40px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 4px;
+    box-shadow: var(--shadow);
+  }
+  .upload-icon-wrap svg { width: 17px; height: 17px; stroke: var(--text-muted); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .upload-title { font-size: 13px; font-weight: 500; color: var(--text); }
+  .upload-sub { font-size: 12px; color: var(--text-faint); }
+
+  /* Section */
+  .section-label {
+    font-size: 11px; color: var(--text-faint);
+    margin-bottom: 10px; letter-spacing: 0.04em;
+    text-transform: uppercase; font-weight: 500;
+  }
+
+  /* File grid */
+  .files-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .file-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 12px 12px;
+    cursor: pointer;
+    transition: border-color 0.12s, box-shadow 0.12s, transform 0.1s;
+  }
+  .file-card:hover { border-color: var(--border-md); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .file-thumb {
+    width: 36px; height: 36px; border-radius: 10px;
+    margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .file-thumb svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ft-pdf { background: #FAECE7; color: #993C1D; }
+  .ft-img { background: #E1F5EE; color: #0F6E56; }
+  .ft-doc { background: #E6F1FB; color: #185FA5; }
+  .ft-zip { background: #FAEEDA; color: #854F0B; }
+  .ft-vid { background: #FBEAF0; color: #993556; }
+  .file-name { font-size: 12px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-size { font-size: 11px; color: var(--text-faint); margin-top: 2px; font-family: var(--mono); }
+  .file-badge {
+    display: inline-block; font-size: 10px; font-weight: 500;
+    padding: 2px 7px; border-radius: 5px; margin-top: 6px;
+  }
+  .badge-pub { background: var(--accent-light); color: var(--accent-dark); }
+  .badge-priv { background: var(--surface2); color: var(--text-muted); }
+
+  /* Divider */
+  .divider { height: 1px; background: var(--border); margin: 8px 0 16px; }
+
+  /* Transfers */
+  .transfer-list { display: flex; flex-direction: column; gap: 2px; }
+  .transfer-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 9px 10px; border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .transfer-item:hover { background: var(--surface2); }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .dot-green { background: var(--accent); }
+  .dot-blue { background: #378ADD; }
+  .dot-amber { background: #BA7517; }
+  .transfer-name { flex: 1; font-size: 13px; color: var(--text); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .transfer-size { font-size: 11px; color: var(--text-faint); flex-shrink: 0; font-family: var(--mono); }
+  .transfer-time { font-size: 11px; color: var(--text-faint); flex-shrink: 0; }
+  .transfer-copy {
+    font-size: 11px; padding: 3px 10px; border-radius: 5px;
+    border: 1px solid var(--border-md); background: transparent;
+    color: var(--text-muted); cursor: pointer; flex-shrink: 0;
+    font-family: var(--font); white-space: nowrap;
+    transition: background 0.1s;
+  }
+  .transfer-copy:hover { background: var(--surface2); }
+  .transfer-copy.copied { color: var(--accent); border-color: var(--accent); }
+
+  /* ── PREVIEW PANEL ── */
+  .preview-panel {
+    display: none;
+    width: 210px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    flex-shrink: 0;
+    flex-direction: column;
+    padding: 16px;
+  }
+  .preview-header { font-size: 11px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; }
+  .preview-thumb {
+    width: 100%; aspect-ratio: 4/3;
+    background: var(--surface2);
+    border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+  }
+  .preview-thumb svg { width: 30px; height: 30px; stroke: var(--text-faint); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .preview-filename { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 12px; word-break: break-all; }
+  .preview-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
+  .preview-key { font-size: 11px; color: var(--text-faint); }
+  .preview-val { font-size: 11px; color: var(--text); font-family: var(--mono); }
+  .preview-val.green { color: var(--accent); }
+  .preview-actions { margin-top: auto; display: flex; flex-direction: column; gap: 6px; }
+  .preview-btn {
+    width: 100%; height: 32px; border-radius: 100px;
+    font-family: var(--font); font-size: 12px; font-weight: 500;
+    cursor: pointer; border: none;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: background 0.12s;
+  }
+  .preview-btn-primary { background: var(--accent); color: white; }
+  .preview-btn-primary:hover { background: var(--accent-dark); }
+  .preview-btn-secondary { background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border); }
+  .preview-btn-secondary:hover { background: var(--border); }
+  .preview-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    display: none;
+    height: 60px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 4px;
+  }
+  .bnav-item {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 4px 12px; border-radius: var(--radius-sm);
+    cursor: pointer; color: var(--text-faint);
+    font-size: 10px; font-weight: 500;
+    transition: color 0.12s;
+    user-select: none;
+  }
+  .bnav-item.active { color: var(--accent); }
+  .bnav-item svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .fab {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--accent); border: 3px solid var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; margin-top: -20px;
+    box-shadow: var(--shadow-md);
+    transition: background 0.12s, transform 0.1s;
+  }
+  .fab:hover { background: var(--accent-dark); transform: scale(1.06); }
+  .fab svg { width: 18px; height: 18px; stroke: white; fill: none; stroke-width: 2.2; stroke-linecap: round; }
+
+  /* ── OVERLAY / DRAWER ── */
+  .overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35);
+    z-index: 200; backdrop-filter: blur(2px);
+  }
+  .overlay.show { display: block; }
+  .drawer {
+    position: fixed; top: 0; left: 0; bottom: 0;
+    width: 260px;
+    background: var(--surface);
+    z-index: 201;
+    display: flex; flex-direction: column; padding: 24px 0;
+    transform: translateX(-100%);
+    transition: transform 0.25s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: var(--shadow-md);
+  }
+  .drawer.open { transform: translateX(0); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(8px);
+    background: var(--text); color: var(--bg);
+    font-size: 12px; font-weight: 500;
+    padding: 8px 16px; border-radius: 100px;
+    opacity: 0; transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none; white-space: nowrap; z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1024px) {
+    .sidebar { display: none; }
+    .preview-panel { display: flex; }
+    .hamburger { display: flex; }
+    .btn-label { display: none; }
+    .search-bar { max-width: none; }
+    .transfer-time { display: none; }
+    .files-grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+  }
+
+  @media (max-width: 640px) {
+    .preview-panel { display: none !important; }
+    .bottom-nav { display: flex; }
+    .topbar { padding: 0 12px; }
+    .btn-label { display: none; }
+    .search-bar { max-width: none; }
+    .files-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .upload-zone { padding: 20px 16px; }
+    .content { padding: 14px; }
+    .transfer-size { display: none; }
+    .transfer-time { display: none; }
+    .transfer-copy { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="closeDrawer()"></div>
+
+<!-- Mobile/Tablet Drawer -->
+<div class="drawer" id="drawer">
+  <div class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 16 16"><path d="M3 13V6l5-4 5 4v7H3z"/><path d="M6 13V9h4v4"/></svg>
+    </div>
+    <span class="logo-name">Fileshare</span>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Основное</div>
+    <div class="nav-item active" onclick="closeDrawer()">
+      <svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+      Все файлы
+    </div>
+    <div class="nav-item" onclick="closeDrawer()">
+      <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>
+      Недавние
+    </div>
+    <div class="nav-item" onclick="closeDrawer()">
+      <svg viewBox="0 0 16 16"><path d="M8 2l1.5 3.5L13 6.5l-2.5 2.5.5 3.5L8 11l-3 1.5.5-3.5L3 6.5l3.5-1z"/></svg>
+      Избранное
+    </div>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">Доступ</div>
+    <div class="nav-item" onclick="closeDrawer()">
+      <svg viewBox="0 0 16 16"><path d="M2 4h12v9a1 1 0 01-1 1H3a1 1 0 01-1-1V4z"/><path d="M5 4V3a1 1 0 011-1h4a1 1 0 011 1v1"/></svg>
+      Отправленные
+    </div>
+    <div class="nav-item" onclick="closeDrawer()">
+      <svg viewBox="0 0 16 16"><path d="M2 8l4 4 8-8"/></svg>
+      Полученные
+    </div>
+    <div class="nav-item" onclick="closeDrawer()">
+      <svg viewBox="0 0 16 16"><circle cx="8" cy="6" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
+      Общий доступ
+    </div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="storage-label">Хранилище · 4.2 из 10 ГБ</div>
+    <div class="storage-bar"><div class="storage-fill"></div></div>
+  </div>
+</div>
+
+<div class="app">
+  <!-- Desktop Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 16 16"><path d="M3 13V6l5-4 5 4v7H3z"/><path d="M6 13V9h4v4"/></svg>
+      </div>
+      <span class="logo-name">Fileshare</span>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">Основное</div>
+      <div class="nav-item active">
+        <svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+        Все файлы
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>
+        Недавние
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 16 16"><path d="M8 2l1.5 3.5L13 6.5l-2.5 2.5.5 3.5L8 11l-3 1.5.5-3.5L3 6.5l3.5-1z"/></svg>
+        Избранное
+      </div>
+    </div>
+    <div class="nav-group">
+      <div class="nav-group-label">Доступ</div>
+      <div class="nav-item">
+        <svg viewBox="0 0 16 16"><path d="M2 4h12v9a1 1 0 01-1 1H3a1 1 0 01-1-1V4z"/><path d="M5 4V3a1 1 0 011-1h4a1 1 0 011 1v1"/></svg>
+        Отправленные
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 16 16"><path d="M2 8l4 4 8-8"/></svg>
+        Полученные
+      </div>
+      <div class="nav-item">
+        <svg viewBox="0 0 16 16"><circle cx="8" cy="6" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
+        Общий доступ
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="storage-label">Хранилище</div>
+      <div class="storage-bar"><div class="storage-fill"></div></div>
+      <div class="storage-info">4.2 ГБ / 10 ГБ</div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <header class="topbar">
+      <button class="hamburger" onclick="openDrawer()">
+        <svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12"/></svg>
+      </button>
+      <div class="search-bar">
+        <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4"/><path d="M11 11l3 3"/></svg>
+        <input type="text" placeholder="Поиск файлов…">
+      </div>
+      <div class="topbar-right">
+        <button class="btn">
+          <svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg>
+          <span class="btn-label">Фильтр</span>
+        </button>
+        <button class="btn btn-accent" onclick="triggerUpload()">
+          <svg viewBox="0 0 16 16"><path d="M8 11V4M4 7l4 4 4-4M3 13h10"/></svg>
+          <span class="btn-label">Загрузить</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- Upload zone -->
+      <div class="upload-zone" id="uploadZone" onclick="triggerUpload()" ondragover="event.preventDefault(); this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="event.preventDefault(); this.classList.remove('dragover'); showToast('Файлы добавлены')">
+        <div class="upload-icon-wrap">
+          <svg viewBox="0 0 16 16"><path d="M8 11V4M5 7l3-3 3 3"/><path d="M3 13h10"/></svg>
+        </div>
+        <div class="upload-title">Перетащите файлы сюда</div>
+        <div class="upload-sub">или нажмите для выбора · до 2 ГБ на файл</div>
+      </div>
+      <input type="file" id="fileInput" multiple style="display:none" onchange="showToast('Файлы добавлены')">
+
+      <div class="section-label">Недавние файлы</div>
+      <div class="files-grid">
+        <div class="file-card" onclick="selectFile(this, 'Отчёт Q2.pdf', '2.3 МБ', 'Сегодня', '12', 'pdf')">
+          <div class="file-thumb ft-pdf">
+            <svg viewBox="0 0 16 16"><path d="M4 2h6l3 3v9a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M10 2v4h3"/></svg>
+          </div>
+          <div class="file-name">Отчёт Q2.pdf</div>
+          <div class="file-size">2.3 МБ</div>
+          <span class="file-badge badge-pub">Общий</span>
+        </div>
+        <div class="file-card" onclick="selectFile(this, 'banner-new.png', '840 КБ', 'Вчера', '3', 'img')">
+          <div class="file-thumb ft-img">
+            <svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1"/><circle cx="5.5" cy="6.5" r="1"/><path d="M2 11l3-3 3 3 2-2 4 3"/></svg>
+          </div>
+          <div class="file-name">banner-new.png</div>
+          <div class="file-size">840 КБ</div>
+          <span class="file-badge badge-priv">Личный</span>
+        </div>
+        <div class="file-card" onclick="selectFile(this, 'договор.docx', '128 КБ', '2 дня назад', '7', 'doc')">
+          <div class="file-thumb ft-doc">
+            <svg viewBox="0 0 16 16"><path d="M4 2h6l3 3v9a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M10 2v4h3"/><path d="M5 8h6M5 10h4"/></svg>
+          </div>
+          <div class="file-name">договор.docx</div>
+          <div class="file-size">128 КБ</div>
+          <span class="file-badge badge-pub">Общий</span>
+        </div>
+        <div class="file-card" onclick="selectFile(this, 'archive.zip', '15.7 МБ', 'Вчера', '1', 'zip')">
+          <div class="file-thumb ft-zip">
+            <svg viewBox="0 0 16 16"><path d="M4 2h6l3 3v9a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M10 2v4h3"/><path d="M8 6v6M6 8h4"/></svg>
+          </div>
+          <div class="file-name">archive.zip</div>
+          <div class="file-size">15.7 МБ</div>
+          <span class="file-badge badge-priv">Личный</span>
+        </div>
+        <div class="file-card" onclick="selectFile(this, 'demo-video.mp4', '78 МБ', 'Сегодня', '5', 'vid')">
+          <div class="file-thumb ft-vid">
+            <svg viewBox="0 0 16 16"><rect x="2" y="3" width="9" height="10" rx="1"/><path d="M11 7l3-2v6l-3-2"/></svg>
+          </div>
+          <div class="file-name">demo-video.mp4</div>
+          <div class="file-size">78 МБ</div>
+          <span class="file-badge badge-pub">Общий</span>
+        </div>
+        <div class="file-card" onclick="selectFile(this, 'data-2024.csv', '1.2 МБ', '3 дня назад', '9', 'doc')">
+          <div class="file-thumb ft-doc">
+            <svg viewBox="0 0 16 16"><path d="M4 2h6l3 3v9a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M10 2v4h3"/><path d="M5 8h6M5 10h4"/></svg>
+          </div>
+          <div class="file-name">data-2024.csv</div>
+          <div class="file-size">1.2 МБ</div>
+          <span class="file-badge badge-pub">Общий</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <div class="section-label">Активные передачи</div>
+      <div class="transfer-list">
+        <div class="transfer-item">
+          <div class="status-dot dot-green"></div>
+          <span class="transfer-name">презентация-финал.pptx</span>
+          <span class="transfer-size">4.1 МБ</span>
+          <span class="transfer-time">только что</span>
+          <button class="transfer-copy" onclick="copyLink(this, event)">Копировать ссылку</button>
+        </div>
+        <div class="transfer-item">
+          <div class="status-dot dot-blue"></div>
+          <span class="transfer-name">dataset-january-2024.csv</span>
+          <span class="transfer-size">890 КБ</span>
+          <span class="transfer-time">3 мин назад</span>
+          <button class="transfer-copy" onclick="copyLink(this, event)">Копировать ссылку</button>
+        </div>
+        <div class="transfer-item">
+          <div class="status-dot dot-amber"></div>
+          <span class="transfer-name">video-overview-product.mp4</span>
+          <span class="transfer-size">78 МБ</span>
+          <span class="transfer-time">12 мин назад</span>
+          <button class="transfer-copy" onclick="copyLink(this, event)">Копировать ссылку</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Nav (mobile) -->
+    <nav class="bottom-nav">
+      <div class="bnav-item active">
+        <svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+        Файлы
+      </div>
+      <div class="bnav-item">
+        <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>
+        Недавние
+      </div>
+      <div class="bnav-item" style="padding-top:0">
+        <div class="fab" onclick="triggerUpload()">
+          <svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>
+        </div>
+        <span style="font-size:10px;color:var(--text-faint);margin-top:2px;">Загрузить</span>
+      </div>
+      <div class="bnav-item">
+        <svg viewBox="0 0 16 16"><path d="M2 4h12v9a1 1 0 01-1 1H3a1 1 0 01-1-1V4z"/><path d="M5 4V3a1 1 0 011-1h4a1 1 0 011 1v1"/></svg>
+        Отправлено
+      </div>
+      <div class="bnav-item">
+        <svg viewBox="0 0 16 16"><circle cx="8" cy="6" r="3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg>
+        Профиль
+      </div>
+    </nav>
+  </div>
+
+  <!-- Preview panel (tablet) -->
+  <aside class="preview-panel" id="previewPanel">
+    <div class="preview-header">Предпросмотр</div>
+    <div class="preview-thumb" id="previewThumb">
+      <svg viewBox="0 0 16 16"><path d="M4 2h6l3 3v9a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M10 2v4h3"/></svg>
+    </div>
+    <div class="preview-filename" id="previewName">Отчёт Q2.pdf</div>
+    <div class="preview-row"><span class="preview-key">Размер</span><span class="preview-val" id="prevSize">2.3 МБ</span></div>
+    <div class="preview-row"><span class="preview-key">Загружен</span><span class="preview-val" id="prevDate">Сегодня</span></div>
+    <div class="preview-row"><span class="preview-key">Доступ</span><span class="preview-val green">Общий</span></div>
+    <div class="preview-row"><span class="preview-key">Скачиваний</span><span class="preview-val" id="prevDl">12</span></div>
+    <div class="preview-actions">
+      <button class="preview-btn preview-btn-primary" onclick="showToast('Скачивание начато')">
+        <svg viewBox="0 0 16 16"><path d="M2 11v2h12v-2M8 3v7M5 7l3 3 3-3"/></svg>
+        Скачать
+      </button>
+      <button class="preview-btn preview-btn-secondary" onclick="showToast('Ссылка скопирована')">
+        <svg viewBox="0 0 16 16"><path d="M6 4H4a1 1 0 00-1 1v8a1 1 0 001 1h8a1 1 0 001-1v-2"/><rect x="7" y="2" width="7" height="7" rx="1"/></svg>
+        Копировать ссылку
+      </button>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function openDrawer() {
+  document.getElementById('drawer').classList.add('open');
+  document.getElementById('overlay').classList.add('show');
+}
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
+
+function triggerUpload() {
+  document.getElementById('fileInput').click();
+}
+
+function copyLink(btn, e) {
+  e.stopPropagation();
+  btn.textContent = 'Скопировано!';
+  btn.classList.add('copied');
+  showToast('Ссылка скопирована');
+  setTimeout(() => { btn.textContent = 'Копировать ссылку'; btn.classList.remove('copied'); }, 2000);
+}
+
+const thumbSvgs = {
+  pdf: '<svg viewBox="0 0 16 16" style="width:30px;height:30px;stroke:#993C1D;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round"><path d="M4 2h6l3 3v9a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M10 2v4h3"/></svg>',
+  img: '<svg viewBox="0 0 16 16" style="width:30px;height:30px;stroke:#0F6E56;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round"><rect x="2" y="3" width="12" height="10" rx="1"/><circle cx="5.5" cy="6.5" r="1"/><path d="M2 11l3-3 3 3 2-2 4 3"/></svg>',
+  doc: '<svg viewBox="0 0 16 16" style="width:30px;height:30px;stroke:#185FA5;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round"><path d="M4 2h6l3 3v9a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M10 2v4h3"/><path d="M5 8h6M5 10h4"/></svg>',
+  zip: '<svg viewBox="0 0 16 16" style="width:30px;height:30px;stroke:#854F0B;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round"><path d="M4 2h6l3 3v9a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1z"/><path d="M10 2v4h3"/><path d="M8 6v6M6 8h4"/></svg>',
+  vid: '<svg viewBox="0 0 16 16" style="width:30px;height:30px;stroke:#993556;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round"><rect x="2" y="3" width="9" height="10" rx="1"/><path d="M11 7l3-2v6l-3-2"/></svg>',
+};
+
+function selectFile(card, name, size, date, dl, type) {
+  document.querySelectorAll('.file-card').forEach(c => c.style.borderColor = '');
+  card.style.borderColor = 'var(--accent)';
+  document.getElementById('previewName').textContent = name;
+  document.getElementById('prevSize').textContent = size;
+  document.getElementById('prevDate').textContent = date;
+  document.getElementById('prevDl').textContent = dl;
+  const thumbBg = { pdf:'#FAECE7', img:'#E1F5EE', doc:'#E6F1FB', zip:'#FAEEDA', vid:'#FBEAF0' };
+  const t = document.getElementById('previewThumb');
+  t.style.background = thumbBg[type] || 'var(--surface2)';
+  t.innerHTML = thumbSvgs[type] || thumbSvgs.doc;
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', function() {
+    document.querySelectorAll('.nav-item, .bnav-item').forEach(i => i.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+document.querySelectorAll('.bnav-item').forEach(item => {
+  item.addEventListener('click', function() {
+    document.querySelectorAll('.bnav-item').forEach(i => i.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>

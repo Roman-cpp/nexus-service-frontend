@@ -1,0 +1,96 @@
+.card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	padding: 14px 12px 12px;
+	cursor: pointer;
+	transition:
+		border-color 0.12s,
+		box-shadow 0.12s,
+		transform 0.1s;
+}
+
+.card:hover {
+	border-color: var(--border-md);
+	box-shadow: var(--shadow-md);
+	transform: translateY(-1px);
+}
+
+.selected {
+	border-color: var(--accent);
+}
+
+.thumb {
+	width: 36px;
+	height: 36px;
+	border-radius: 10px;
+	margin-bottom: 10px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.thumb svg {
+	width: 17px;
+	height: 17px;
+	stroke: currentColor;
+	fill: none;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.pdf {
+	background: #faece7;
+	color: #993c1d;
+}
+.img {
+	background: #e1f5ee;
+	color: #0f6e56;
+}
+.doc {
+	background: #e6f1fb;
+	color: #185fa5;
+}
+.zip {
+	background: #faeeda;
+	color: #854f0b;
+}
+.vid {
+	background: #fbeaf0;
+	color: #993556;
+}
+
+.name {
+	font-size: 12px;
+	font-weight: 500;
+	color: var(--text);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.size {
+	font-size: 11px;
+	color: var(--text-faint);
+	margin-top: 2px;
+	font-family: var(--mono);
+}
+
+.badge {
+	display: inline-block;
+	font-size: 10px;
+	font-weight: 500;
+	padding: 2px 7px;
+	border-radius: 5px;
+	margin-top: 6px;
+}
+
+.badgePub {
+	background: var(--accent-light);
+	color: var(--accent-dark);
+}
+.badgePriv {
+	background: var(--surface2);
+	color: var(--text-muted);
+}

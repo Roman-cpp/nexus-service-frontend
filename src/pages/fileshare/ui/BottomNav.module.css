@@ -1,0 +1,88 @@
+.nav {
+	display: none;
+	height: 60px;
+	background: var(--surface);
+	border-top: 1px solid var(--border);
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: space-around;
+	padding: 0 4px;
+}
+
+.item {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 3px;
+	padding: 4px 12px;
+	border-radius: var(--radius-sm);
+	cursor: pointer;
+	color: var(--text-faint);
+	font-size: 10px;
+	font-weight: 500;
+	transition: color 0.12s;
+	user-select: none;
+}
+
+.item svg {
+	width: 20px;
+	height: 20px;
+	stroke: currentColor;
+	fill: none;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.itemActive {
+	color: var(--accent);
+}
+
+.uploadItem {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.fab {
+	width: 44px;
+	height: 44px;
+	border-radius: 50%;
+	background: var(--accent);
+	border: 3px solid var(--bg);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	margin-top: -20px;
+	box-shadow: var(--shadow-md);
+	transition:
+		background 0.12s,
+		transform 0.1s;
+}
+
+.fab:hover {
+	background: var(--accent-dark);
+	transform: scale(1.06);
+}
+
+.fab svg {
+	width: 18px;
+	height: 18px;
+	stroke: white;
+	fill: none;
+	stroke-width: 2.2;
+	stroke-linecap: round;
+}
+
+.fabLabel {
+	font-size: 10px;
+	color: var(--text-faint);
+	margin-top: 2px;
+}
+
+@media (max-width: 640px) {
+	.nav {
+		display: flex;
+	}
+}

@@ -1,0 +1,40 @@
+import s from "./FilesharePage.module.css";
+
+const MESSAGES = [
+	{ id: "1", text: "https://nexus.app/share/f3a9b2c1d0e8" },
+	{ id: "2", text: "https://nexus.app/share/a1b2c3d4e5f6" },
+	{ id: "3", text: "Доступ открыт до 30.04.2026. Пароль: nexus2026" },
+	{ id: "4", text: "Файл доступен для скачивания без авторизации." },
+];
+
+interface Props {
+	onCopy: (msg: string) => void;
+}
+
+export function MessagesPage({ onCopy }: Props) {
+	return (
+		<>
+			<div className={s.sectionLabel}>Сообщения</div>
+			<table className={s.msgTable}>
+				<tbody>
+					{MESSAGES.map((msg) => (
+						<tr key={msg.id} className={s.msgRow}>
+							<td className={s.msgCell}>{msg.text}</td>
+							<td className={s.msgAction}>
+								<button
+									className={s.copyBtn}
+									onClick={() => {
+										navigator.clipboard.writeText(msg.text);
+										onCopy("Скопировано");
+									}}
+								>
+									Копировать
+								</button>
+							</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</>
+	);
+}

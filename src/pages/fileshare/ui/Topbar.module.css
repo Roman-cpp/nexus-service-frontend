@@ -1,0 +1,146 @@
+.topbar {
+	height: 56px;
+	background: var(--surface);
+	border-bottom: 1px solid var(--border);
+	display: flex;
+	align-items: center;
+	padding: 0 20px;
+	gap: 12px;
+	flex-shrink: 0;
+}
+
+.hamburger {
+	display: none;
+	width: 34px;
+	height: 34px;
+	border-radius: var(--radius-sm);
+	border: 1px solid var(--border);
+	background: transparent;
+	cursor: pointer;
+	align-items: center;
+	justify-content: center;
+	color: var(--text-muted);
+	flex-shrink: 0;
+}
+
+.hamburger svg {
+	width: 15px;
+	height: 15px;
+	stroke: currentColor;
+	fill: none;
+	stroke-width: 2;
+	stroke-linecap: round;
+}
+
+.searchBar {
+	flex: 1;
+	max-width: 360px;
+	height: 34px;
+	background: var(--surface2);
+	border: 1px solid var(--border);
+	border-radius: 100px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 0 14px;
+	cursor: text;
+}
+
+.searchBar svg {
+	width: 13px;
+	height: 13px;
+	stroke: var(--text-faint);
+	fill: none;
+	stroke-width: 2;
+	stroke-linecap: round;
+	flex-shrink: 0;
+}
+
+.searchBar input {
+	border: none;
+	background: transparent;
+	outline: none;
+	font-family: var(--font);
+	font-size: 13px;
+	color: var(--text);
+	flex: 1;
+	caret-color: var(--accent);
+}
+
+.searchBar input::placeholder {
+	color: var(--text-faint);
+}
+
+.topbarRight {
+	margin-left: auto;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.btn {
+	height: 32px;
+	padding: 0 14px;
+	border-radius: 100px;
+	font-family: var(--font);
+	font-size: 12px;
+	font-weight: 500;
+	cursor: pointer;
+	border: 1px solid var(--border-md);
+	background: var(--surface);
+	color: var(--text-muted);
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	transition:
+		background 0.12s,
+		border-color 0.12s;
+	white-space: nowrap;
+}
+
+.btn:hover {
+	background: var(--surface2);
+}
+
+.btn svg {
+	width: 13px;
+	height: 13px;
+	stroke: currentColor;
+	fill: none;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.btnAccent {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: white;
+}
+
+.btnAccent:hover {
+	background: var(--accent-dark);
+	border-color: var(--accent-dark);
+}
+
+.btnLabel {
+	display: inline;
+}
+
+@media (max-width: 1024px) {
+	.hamburger {
+		display: flex;
+	}
+	.searchBar {
+		max-width: none;
+	}
+	.btnLabel {
+		display: none;
+	}
+}
+
+@media (max-width: 640px) {
+	.topbar {
+		padding: 0 12px;
+	}
+}
