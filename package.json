@@ -11,9 +11,11 @@
 		"b": "bunx --bun @biomejs/biome format --write"
 	},
 	"dependencies": {
+		"axios": "^1.15.2",
 		"react": "^19.2.5",
 		"react-dom": "^19.2.5",
-		"react-router": "^7.14.2"
+		"react-router": "^7.14.2",
+		"zustand": "^5.0.12"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.4.12",
