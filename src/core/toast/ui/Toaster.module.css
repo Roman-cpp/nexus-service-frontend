@@ -1,0 +1,188 @@
+.viewport {
+	position: fixed;
+	bottom: 24px;
+	right: 24px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	width: 360px;
+	max-width: calc(100vw - 48px);
+	z-index: 9999;
+	outline: none;
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+.root {
+	background: var(--surface);
+	border: 1px solid var(--border-md);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow-md);
+	padding: 14px 14px 14px 18px;
+	font-family: var(--font);
+	position: relative;
+	overflow: hidden;
+}
+
+.root::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: 3px;
+	background: var(--accent);
+	border-radius: 3px 0 0 3px;
+}
+
+.root[data-state="open"] {
+	animation: toastSlideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.root[data-state="closed"] {
+	animation: toastFadeOut 0.15s ease-in forwards;
+}
+
+.root[data-swipe="move"] {
+	transform: translateX(var(--radix-toast-swipe-move-x));
+}
+
+.root[data-swipe="cancel"] {
+	transform: translateX(0);
+	transition: transform 0.2s ease-out;
+}
+
+.root[data-swipe="end"] {
+	animation: toastSwipeOut 0.12s ease-out forwards;
+}
+
+.error::before {
+	background: #e5534b;
+}
+
+.info::before {
+	background: #3b82f6;
+}
+
+.success::before {
+	background: var(--accent);
+}
+
+.body {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+}
+
+.texts {
+	flex: 1;
+	min-width: 0;
+}
+
+.title {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--text);
+	line-height: 1.4;
+}
+
+.description {
+	font-size: 12px;
+	color: var(--text-muted);
+	line-height: 1.5;
+	margin-top: 2px;
+}
+
+.actions {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	flex-shrink: 0;
+	margin-top: 1px;
+}
+
+.actionBtn {
+	height: 26px;
+	padding: 0 10px;
+	border-radius: 100px;
+	font-family: var(--font);
+	font-size: 11px;
+	font-weight: 500;
+	cursor: pointer;
+	border: 1px solid var(--border-md);
+	background: var(--accent-light);
+	color: var(--accent-dark);
+	white-space: nowrap;
+	transition:
+		background 0.12s,
+		color 0.12s,
+		border-color 0.12s;
+}
+
+.actionBtn:hover {
+	background: var(--accent);
+	color: #fff;
+	border-color: var(--accent);
+}
+
+.closeBtn {
+	width: 24px;
+	height: 24px;
+	border-radius: var(--radius-sm);
+	border: none;
+	background: transparent;
+	cursor: pointer;
+	color: var(--text-faint);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	transition:
+		background 0.12s,
+		color 0.12s;
+}
+
+.closeBtn:hover {
+	background: var(--surface2);
+	color: var(--text);
+}
+
+.closeBtn svg {
+	width: 11px;
+	height: 11px;
+	stroke: currentColor;
+	fill: none;
+	stroke-width: 2;
+	stroke-linecap: round;
+}
+
+@keyframes toastSlideIn {
+	from {
+		transform: translateX(calc(100% + 24px));
+		opacity: 0;
+	}
+	to {
+		transform: translateX(0);
+		opacity: 1;
+	}
+}
+
+@keyframes toastFadeOut {
+	from {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+		transform: translateX(8px);
+	}
+}
+
+@keyframes toastSwipeOut {
+	from {
+		transform: translateX(var(--radix-toast-swipe-end-x));
+	}
+	to {
+		transform: translateX(calc(100% + 24px));
+	}
+}

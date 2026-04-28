@@ -1,6 +1,6 @@
 import axios from "axios";
 import { clearSession, getToken, refreshToken } from "@/core/auth";
-import { logErrorResponse, logSuccessfulResponse } from "./../lib/axios-dev-logger";
+import { logErrorResponse, logSuccessfulResponse } from "../../http-client/axios-client/lib/axios-dev-logger";
 import { envConfig } from "@/shared/config";
 
 declare module "axios" {
@@ -9,9 +9,10 @@ declare module "axios" {
   }
 }
 
-export const axiosClientCentralManager = axios.create({
-  baseURL: `${envConfig.service.gateway}/nexus/v1/`,
+export const axiosClientAuth = axios.create({
+  baseURL: `${envConfig.service.auth}`,
   timeout: 15000,
+  withCredentials: true,
   headers: {
     "Content-Type": "application/json",
   },
@@ -34,7 +35,7 @@ function processQueue(error: unknown) {
   failedQueue = [];
 }
 
-axiosClientCentralManager.interceptors.request.use((config) => {
+axiosClientAuth.interceptors.request.use((config) => {
   config.metadata = { startTime: Date.now() };
 
   const token = getToken();
@@ -45,7 +46,7 @@ axiosClientCentralManager.interceptors.request.use((config) => {
   return config;
 });
 
-axiosClientCentralManager.interceptors.response.use(
+axiosClientAuth.interceptors.response.use(
   (response) => {
     if (import.meta.env.DEV) {
       logSuccessfulResponse(response);
@@ -64,7 +65,7 @@ axiosClientCentralManager.interceptors.response.use(
       if (isRefreshing) {
         return new Promise<void>((resolve, reject) => {
           failedQueue.push({ resolve, reject });
-        }).then(() => axiosClientCentralManager(originalRequest));
+        }).then(() => axiosClientAuth(originalRequest));
       }
 
       originalRequest._retry = true;
@@ -79,7 +80,7 @@ axiosClientCentralManager.interceptors.response.use(
         }
 
         processQueue(null);
-        return axiosClientCentralManager(originalRequest);
+        return axiosClientAuth(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError);
         clearSession();

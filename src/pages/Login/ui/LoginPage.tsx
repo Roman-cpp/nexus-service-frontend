@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { loginApi } from "@/core/auth/api/login-api";
 import { useSessionStore } from "@/core/auth/store/useSessionStore";
-import { actionSetAuth } from "@/core/auth/store/useSessionStore.actions";
+import { actionSetAuth, actionSetIsAuth } from "@/core/auth/store/useSessionStore.actions";
 import s from "./AuthPage.module.css";
 
 export function LoginPage() {
@@ -12,7 +12,7 @@ export function LoginPage() {
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
-	const setAuth = useSessionStore(actionSetAuth);
+	const setIsAuth = useSessionStore(actionSetIsAuth);
 	const navigate = useNavigate();
 
 	const handleSubmit = async (e: { preventDefault(): void }) => {
@@ -21,7 +21,7 @@ export function LoginPage() {
 		setError(null);
 		try {
 			const res = await loginApi({ email, password });
-			setAuth(res.data.user, res.data.accessToken);
+			setIsAuth(true);
 			navigate("/files", { replace: true });
 		} catch {
 			setError("Неверный email или пароль");

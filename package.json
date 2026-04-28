@@ -11,6 +11,7 @@
 		"b": "bunx --bun @biomejs/biome format --write"
 	},
 	"dependencies": {
+		"@radix-ui/react-toast": "^1.2.15",
 		"axios": "^1.15.2",
 		"react": "^19.2.5",
 		"react-dom": "^19.2.5",

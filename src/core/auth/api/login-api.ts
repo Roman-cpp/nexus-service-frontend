@@ -1,7 +1,6 @@
-import axios from "axios";
-import { envConfig } from "@/shared/config";
 import type { HttpSuccessResponse } from "@/shared/model";
 import type { User, Role as UserRole } from "../model/user.type";
+import { axiosClientAuth } from "./axios-client-auth";
 
 interface LoginCredentials {
   email: string;
@@ -28,15 +27,7 @@ interface LoginResponse {
 export async function loginApi(
   credentials: LoginCredentials,
 ): Promise<HttpSuccessResponse<LoginResponse>> {
-  const result = await axios
-    .create({
-      baseURL: `${envConfig.service.gateway}/api/v1`,
-      timeout: 15000,
-      headers: {
-        "Content-Type": "application/json",
-      },
-    })
-    .post<HttpSuccessResponse<LoginApiPayload>>(`/auth/login`, credentials);
+  const result = await axiosClientAuth.post<HttpSuccessResponse<LoginApiPayload>>(`/login`, credentials);
 
   const payload = result.data.data;
 

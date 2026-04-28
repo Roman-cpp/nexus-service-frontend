@@ -16,6 +16,7 @@ export {
   actionClearSession,
   actionSetAccessToken,
   actionSetAuth,
+  actionSetIsAuth,
 } from "./store/useSessionStore.actions";
 
 export {

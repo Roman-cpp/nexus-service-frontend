@@ -3,6 +3,7 @@ import type { FileItem, Transfer } from "../model/types";
 import { FileCard } from "./FileCard";
 import { TransferItem } from "./TransferItem";
 import s from "./FilesharePage.module.css";
+import { toast } from "@/shared/ui-kit/toast";
 
 const FILES: FileItem[] = [
 	{
@@ -101,6 +102,16 @@ export function FilesharePage() {
 					/>
 				))}
 			</div>
+      <button onClick={() => {
+        toast({
+  title: "Файл загружен",
+  description: "report.pdf успешно сохранён",
+  variant: "success",          // "default" | "success" | "error" | "info"
+  action: { label: "Открыть", onClick: () => console.log("/files/123") },
+});
+      }}>
+        dd
+      </button>
 
 			<div className={s.divider} />
 			<div className={s.sectionLabel}>Активные передачи</div>

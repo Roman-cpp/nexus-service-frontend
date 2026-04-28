@@ -1,7 +1,6 @@
-import axios from "axios";
-import { envConfig } from "@/shared/config";
 import type { HttpSuccessResponse } from "@/shared/model";
 import type { Role as UserRole } from "../model/user.type";
+import { axiosClientAuth } from "./axios-client-auth";
 
 interface RefreshTokenApiPayload {
   user: {
@@ -19,15 +18,8 @@ interface RefreshTokenResponse {
   refreshToken: string;
 }
 export async function refreshTokenApi(): Promise<HttpSuccessResponse<RefreshTokenResponse>> {
-  const result = await axios.post<HttpSuccessResponse<RefreshTokenApiPayload>>(
-    `${envConfig.service.centralManager}/api/v1/auth/refresh`,
-    {
-      timeout: 15000,
-      withCredentials: true,
-      headers: {
-        "Content-Type": "application/json",
-      },
-    },
+  const result = await axiosClientAuth.post<HttpSuccessResponse<RefreshTokenApiPayload>>(
+    `/refresh`,
   );
 
   const payload = result.data.data;

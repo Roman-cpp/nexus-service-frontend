@@ -1,4 +1,4 @@
-import { axiosClientCentralManager } from "@/core/http-client";
+import { axiosClientNexus } from "@/core/http-client";
 import type { HttpSuccessResponse } from "@/shared/model";
 import type { Clipboard, UpdateClipboardDTO } from "../model/clipboard.type";
 import type { ClipboardPayload } from "./type/type";
@@ -7,7 +7,7 @@ export async function updateClipboardApi(
   id: string,
   input: UpdateClipboardDTO,
 ): Promise<HttpSuccessResponse<Clipboard>> {
-  const result = await axiosClientCentralManager.put<
+  const result = await axiosClientNexus.put<
     HttpSuccessResponse<ClipboardPayload>
   >(`/clipboards/${id}`, input);
 

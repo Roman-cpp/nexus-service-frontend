@@ -17,6 +17,7 @@ type SessionActions = {
   setAuth: (user: User, acessToken: string) => void;
   setUser: (user: User) => void;
   setAccessToken: (acessToken: string) => void;
+  setIsAuth: (isAuth: boolean) => void;
   clearSession: () => void;
 };
 
@@ -25,7 +26,7 @@ export type SessionStore = SessionState & SessionActions;
 const initialState: SessionState = {
   user: null,
   acessToken: null,
-  isAuth: false,
+  isAuth: true,
 
   isLoading: false,
 };
@@ -60,6 +61,9 @@ const createSessionSlice: StateCreator<SessionStore> = (set) => ({
   },
   setAccessToken: (acessToken: string) => {
     set({ acessToken });
+  },
+  setIsAuth: (isAuth: boolean) => {
+    set({isAuth})
   },
   clearSession: () => {
     set(initialState);

@@ -1,7 +1,8 @@
 export interface EnvConfig {
   env: Env;
   service: {
-    gateway: string;
+    auth: string;
+    nexus: string;
   };
   proxyTarget: {
     gateway: string;

@@ -1,5 +1,5 @@
-import { axiosClientCentralManager } from "@/core/http-client";
+import { axiosClientNexus } from "@/core/http-client";
 
 export async function deleteClipboardApi(id: string): Promise<void> {
-  await axiosClientCentralManager.delete(`/clipboards/${id}`);
+  await axiosClientNexus.delete(`/clipboards/${id}`);
 }

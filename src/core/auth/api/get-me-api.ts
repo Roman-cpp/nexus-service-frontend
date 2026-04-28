@@ -1,6 +1,6 @@
-import { axiosClientCentralManager } from "@/core/http-client";
 import type { HttpSuccessResponse } from "@/shared/model";
 import type { User, Role as UserRole } from "../model/user.type";
+import { axiosClientAuth } from "./axios-client-auth";
 
 interface GetMeApiPayload {
   user_id: string;
@@ -15,7 +15,7 @@ interface GetMeResponse {
 
 export async function getMeApi(): Promise<HttpSuccessResponse<GetMeResponse>> {
   const result =
-    await axiosClientCentralManager.get<HttpSuccessResponse<GetMeApiPayload>>(`/users/me`);
+    await axiosClientAuth.get<HttpSuccessResponse<GetMeApiPayload>>(`/users/me`);
 
   const payload = result.data.data;
 

@@ -1,5 +1,5 @@
-import { axiosClientCentralManager } from "@/core/http-client";
+import { axiosClientAuth } from "./axios-client-auth";
 
 export async function logoutApi(): Promise<void> {
-  await axiosClientCentralManager.post(`/auth/logout`);
+  await axiosClientAuth.post(`/logout`);
 }
