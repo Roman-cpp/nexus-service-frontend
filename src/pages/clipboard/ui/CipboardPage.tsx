@@ -1,5 +1,3 @@
-// import { useLayoutContext } from "./Layout";
-import { useLayoutContext } from "../../../shared/ui-kit/layout/Layout";
 import s from "./../../fileshare/ui/FilesharePage.module.css";
 
 const MESSAGES = [
@@ -10,8 +8,6 @@ const MESSAGES = [
 ];
 
 export function CipboardPage() {
-	const { showToast } = useLayoutContext();
-
 	return (
 		<>
 			<div className={s.sectionLabel}>Сообщения</div>
@@ -25,7 +21,7 @@ export function CipboardPage() {
 									className={s.copyBtn}
 									onClick={() => {
 										navigator.clipboard.writeText(msg.text);
-										showToast("Скопировано");
+										// showToast("Скопировано");
 									}}
 								>
 									Копировать

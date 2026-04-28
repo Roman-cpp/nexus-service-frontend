@@ -10,24 +10,24 @@ interface Props {
 
 export function UploadZone({
 	dragOver,
-	onClick,
+	// onClick,
 	onDragOver,
-	onDragLeave,
-	onDrop,
+	// onDragLeave,
+	// onDrop,
 }: Props) {
 	return (
 		<div
 			className={`${s.zone} ${dragOver ? s.zoneDragOver : ""}`}
-			onClick={onClick}
+			// onClick={onClick}
 			onDragOver={(e) => {
 				e.preventDefault();
 				onDragOver();
 			}}
-			onDragLeave={onDragLeave}
-			onDrop={(e) => {
-				e.preventDefault();
-				onDrop();
-			}}
+			// onDragLeave={onDragLeave}
+			// onDrop={(e) => {
+			// 	e.preventDefault();
+			// 	onDrop();
+			// }}
 		>
 			<div className={s.iconWrap}>
 				<svg viewBox="0 0 16 16">

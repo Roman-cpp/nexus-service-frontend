@@ -10,18 +10,18 @@ const DOT_CLASS: Record<StatusColor, string> = {
 
 interface Props {
 	transfer: Transfer;
-	onCopyLink: () => void;
+	// onCopyLink: () => void;
 }
 
-export function TransferItem({ transfer, onCopyLink }: Props) {
+export function TransferItem({ transfer }: Props) {
 	const [copied, setCopied] = useState(false);
 
-	const handleCopy = (e: React.MouseEvent) => {
-		e.stopPropagation();
-		setCopied(true);
-		onCopyLink();
-		setTimeout(() => setCopied(false), 2000);
-	};
+	// const handleCopy = (e: React.MouseEvent) => {
+	// 	e.stopPropagation();
+	// 	setCopied(true);
+	// 	onCopyLink();
+	// 	setTimeout(() => setCopied(false), 2000);
+	// };
 
 	return (
 		<div className={s.item}>
@@ -31,7 +31,7 @@ export function TransferItem({ transfer, onCopyLink }: Props) {
 			<span className={s.time}>{transfer.time}</span>
 			<button
 				className={`${s.copyBtn} ${copied ? s.copied : ""}`}
-				onClick={handleCopy}
+				// onClick={handleCopy}
 			>
 				{copied ? "Скопировано!" : "Копировать ссылку"}
 			</button>

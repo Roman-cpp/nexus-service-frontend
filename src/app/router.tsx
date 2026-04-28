@@ -10,7 +10,7 @@ export const routeConfig = [
 		children: [
 			{ index: true, element: <Navigate to="/files" replace /> },
 			{ path: "files", element: <FilesharePage /> },
-			{ path: "recent", element: <CipboardPage /> }
+			{ path: "recent", element: <CipboardPage /> },
 		],
 	},
 ];
