@@ -1,16 +1,33 @@
 import { useState } from "react";
+import { useNavigate } from "react-router";
+import { loginApi } from "@/core/auth/api/login-api";
+import { useSessionStore } from "@/core/auth/store/useSessionStore";
+import { actionSetAuth } from "@/core/auth/store/useSessionStore.actions";
 import s from "./AuthPage.module.css";
 
-export function AuthPage() {
+export function LoginPage() {
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [showPass, setShowPass] = useState(false);
 	const [loading, setLoading] = useState(false);
+	const [error, setError] = useState<string | null>(null);
 
-	const handleSubmit = (e: React.FormEvent) => {
+	const setAuth = useSessionStore(actionSetAuth);
+	const navigate = useNavigate();
+
+	const handleSubmit = async (e: { preventDefault(): void }) => {
 		e.preventDefault();
 		setLoading(true);
-		setTimeout(() => setLoading(false), 1500);
+		setError(null);
+		try {
+			const res = await loginApi({ email, password });
+			setAuth(res.data.user, res.data.accessToken);
+			navigate("/files", { replace: true });
+		} catch {
+			setError("Неверный email или пароль");
+		} finally {
+			setLoading(false);
+		}
 	};
 
 	return (
@@ -124,6 +141,8 @@ export function AuthPage() {
 								</button>
 							</div>
 						</div>
+
+						{error && <p className={s.errorMsg}>{error}</p>}
 
 						<button
 							className={`${s.submitBtn} ${loading ? s.submitBtnLoading : ""}`}

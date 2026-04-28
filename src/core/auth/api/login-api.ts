@@ -30,7 +30,7 @@ export async function loginApi(
 ): Promise<HttpSuccessResponse<LoginResponse>> {
   const result = await axios
     .create({
-      baseURL: `${envConfig.service.centralManager}/api/v1`,
+      baseURL: `${envConfig.service.gateway}/api/v1`,
       timeout: 15000,
       headers: {
         "Content-Type": "application/json",
