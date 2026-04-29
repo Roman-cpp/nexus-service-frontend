@@ -4,7 +4,7 @@ import { FilesharePage } from "../../pages/fileshare/ui/FilesharePage";
 import { CipboardPage } from "../../pages/clipboard/ui/CipboardPage";
 import { authLoader, guestLoader } from "./loaders";
 
-export const routeConfig = [
+const routeConfig = [
 	{
 		path: "/",
 		element: <Layout />,

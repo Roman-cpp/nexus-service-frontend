@@ -2,7 +2,6 @@ import { useState, useRef } from "react";
 import { Outlet } from "react-router";
 import { SidebarContent } from "./Sidebar";
 import { Topbar } from "../../../pages/fileshare/ui/Topbar";
-import { Toaster } from "@/core/toast";
 import s from "./../../../pages/fileshare/ui/FilesharePage.module.css";
 
 export function Layout() {
@@ -32,7 +31,6 @@ export function Layout() {
 					<Outlet />
 				</div>
 			</div>
-			<Toaster />
 		</div>
 	);
 }

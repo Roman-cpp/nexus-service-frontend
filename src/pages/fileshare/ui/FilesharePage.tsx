@@ -3,7 +3,7 @@ import type { FileItem, Transfer } from "../model/types";
 import { FileCard } from "./FileCard";
 import { TransferItem } from "./TransferItem";
 import s from "./FilesharePage.module.css";
-import { toast } from "@/shared/ui-kit/toast";
+import { toast } from "@/core/toast";
 
 const FILES: FileItem[] = [
 	{

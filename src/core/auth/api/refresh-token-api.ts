@@ -19,7 +19,7 @@ interface RefreshTokenResponse {
 }
 export async function refreshTokenApi(): Promise<HttpSuccessResponse<RefreshTokenResponse>> {
   const result = await axiosClientAuth.post<HttpSuccessResponse<RefreshTokenApiPayload>>(
-    `/refresh`,
+    `/auth/refresh`,
   );
 
   const payload = result.data.data;

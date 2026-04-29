@@ -3,6 +3,7 @@ export { loginApi } from "./api/login-api";
 export { logoutApi } from "./api/logout-api";
 
 export { clearSession } from "./lib/clearSession";
+export { fetchToken } from "./lib/fetchToken";
 export { getToken } from "./lib/getToken";
 export { getUser } from "./lib/getUser";
 export { isAuth } from "./lib/isAuth";

@@ -1,23 +1,4 @@
 .page {
-	--bg: #f7f6f2;
-	--surface: #ffffff;
-	--surface2: #f2f1ed;
-	--border: rgba(0, 0, 0, 0.08);
-	--border-md: rgba(0, 0, 0, 0.14);
-	--text: #1a1a18;
-	--text-muted: #6b6a65;
-	--text-faint: #a09f9a;
-	--accent: #1d9e75;
-	--accent-light: #e1f5ee;
-	--accent-dark: #0f6e56;
-	--radius: 12px;
-	--radius-sm: 8px;
-	--radius-lg: 16px;
-	--font: "DM Sans", system-ui, sans-serif;
-	--mono: "DM Mono", monospace;
-	--shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-	--shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
-
 	font-family: var(--font);
 	background: var(--bg);
 	color: var(--text);
@@ -26,20 +7,6 @@
 	height: 100vh;
 	display: flex;
 	overflow: hidden;
-}
-
-@media (prefers-color-scheme: dark) {
-	.page {
-		--bg: #141412;
-		--surface: #1e1d1b;
-		--surface2: #252421;
-		--border: rgba(255, 255, 255, 0.08);
-		--border-md: rgba(255, 255, 255, 0.14);
-		--text: #f0efe9;
-		--text-muted: #908f89;
-		--text-faint: #5a5955;
-		--accent-light: #0b3d2c;
-	}
 }
 
 .overlay {

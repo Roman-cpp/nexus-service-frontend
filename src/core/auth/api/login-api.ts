@@ -27,7 +27,7 @@ interface LoginResponse {
 export async function loginApi(
   credentials: LoginCredentials,
 ): Promise<HttpSuccessResponse<LoginResponse>> {
-  const result = await axiosClientAuth.post<HttpSuccessResponse<LoginApiPayload>>(`/login`, credentials);
+  const result = await axiosClientAuth.post<HttpSuccessResponse<LoginApiPayload>>(`/auth/login`, credentials);
 
   const payload = result.data.data;
 

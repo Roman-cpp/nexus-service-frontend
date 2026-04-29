@@ -26,7 +26,7 @@ export type SessionStore = SessionState & SessionActions;
 const initialState: SessionState = {
   user: null,
   acessToken: null,
-  isAuth: true,
+  isAuth: false,
 
   isLoading: false,
 };
@@ -37,9 +37,9 @@ const createSessionSlice: StateCreator<SessionStore> = (set) => ({
     set({ isLoading: true });
 
     try {
-      const res = await refreshTokenApi();
+      await refreshTokenApi();
 
-      set({ acessToken: res.data.accessToken, isAuth: true, isLoading: false });
+      set({ isAuth: true, isLoading: false });
     } catch {
       set({ acessToken: null, isAuth: false, isLoading: false });
     }
