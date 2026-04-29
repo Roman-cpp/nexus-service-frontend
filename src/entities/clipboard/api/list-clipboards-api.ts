@@ -11,7 +11,7 @@ export async function listClipboardsApi(): Promise<HttpSuccessResponse<Clipboard
   return {
     data: result.data.data.map((p) => ({
       id: p.id,
-      text: p.text,
+      text: p.message,
       createdAt: p.created_at,
       updatedAt: p.updated_at,
     })),

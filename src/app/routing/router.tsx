@@ -10,9 +10,9 @@ const routeConfig = [
 		element: <Layout />,
     loader: authLoader,
 		children: [
-			{ index: true, element: <Navigate to="/files" replace /> },
+			{ index: true, element: <Navigate to="/сlipboard" replace /> },
 			{ path: "files", element: <FilesharePage /> },
-			{ path: "recent", element: <CipboardPage /> },
+			{ path: "сlipboard", element: <CipboardPage /> },
 		],
 	},
   {

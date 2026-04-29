@@ -8,7 +8,9 @@ export async function createClipboardApi(
 ): Promise<HttpSuccessResponse<Clipboard>> {
   const result = await axiosClientNexus.post<
     HttpSuccessResponse<ClipboardPayload>
-  >("/clipboards/", message);
+  >("/clipboards/", {
+    message: message.text
+  });
 
   const p = result.data.data;
 

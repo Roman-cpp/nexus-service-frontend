@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import s from "./../../fileshare/ui/FilesharePage.module.css";
 import { listClipboardsApi, useClipboardPaste } from "@/entities/clipboard";
-import type { Clipboard } from "@/entities/clipboard"
+import type { Clipboard } from "@/entities/clipboard";
+import { toast } from "@/core/toast";
 
 export function CipboardPage() {
 
@@ -12,12 +13,11 @@ export function CipboardPage() {
   useEffect(() => {
     const data = async () => {
       const res = await listClipboardsApi()
-
       setClipboards(res.data)
     }
 
     data();
-  })
+  }, [])
 	return (
 		<>
 			<div className={s.sectionLabel}>Сообщения</div>
@@ -31,7 +31,7 @@ export function CipboardPage() {
 									className={s.copyBtn}
 									onClick={() => {
 										navigator.clipboard.writeText(msg.text);
-										// showToast("Скопировано");
+										toast({ title: "Скопировано", variant: "success" });
 									}}
 								>
 									Копировать
