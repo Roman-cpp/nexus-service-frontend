@@ -1,0 +1,112 @@
+.root {
+	font-family: var(--font);
+	min-height: 100vh;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--bg);
+	color: var(--text);
+	font-size: 14px;
+	line-height: 1.5;
+	padding: 24px;
+}
+
+.card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	max-width: 360px;
+	width: 100%;
+}
+
+.logoWrap {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 48px;
+}
+
+.logoMark {
+	width: 32px;
+	height: 32px;
+	border-radius: 9px;
+	background: var(--accent);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+
+.logoMark svg {
+	width: 16px;
+	height: 16px;
+	stroke: white;
+	fill: none;
+	stroke-width: 2.2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.logoName {
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--text);
+	letter-spacing: -0.02em;
+}
+
+.code {
+	font-size: 96px;
+	font-weight: 700;
+	color: var(--accent);
+	letter-spacing: -0.04em;
+	line-height: 1;
+	margin-bottom: 20px;
+	font-feature-settings: "tnum";
+}
+
+.title {
+	font-size: 20px;
+	font-weight: 600;
+	color: var(--text);
+	letter-spacing: -0.02em;
+	margin-bottom: 8px;
+}
+
+.sub {
+	font-size: 14px;
+	color: var(--text-muted);
+	line-height: 1.6;
+	margin-bottom: 32px;
+}
+
+.btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 10px 20px;
+	background: var(--accent);
+	color: white;
+	border: none;
+	border-radius: var(--radius-sm);
+	font-family: var(--font);
+	font-size: 14px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background 0.15s;
+	text-decoration: none;
+}
+
+.btn:hover {
+	background: var(--accent-dark);
+}
+
+.btn svg {
+	width: 14px;
+	height: 14px;
+	stroke: white;
+	fill: none;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}

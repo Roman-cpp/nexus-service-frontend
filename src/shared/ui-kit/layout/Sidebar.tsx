@@ -1,5 +1,16 @@
 import { NavLink } from "react-router";
+import { useSessionStore } from "@/core/auth/store/useSessionStore";
+import { selectUser } from "@/core/auth/store/useSessionStore.selectors";
 import s from "./Sidebar.module.css";
+
+function getInitials(name: string): string {
+	return name
+		.split(" ")
+		.slice(0, 2)
+		.map((w) => w[0])
+		.join("")
+		.toUpperCase();
+}
 
 const NAV_MAIN = [
 	{
@@ -27,6 +38,8 @@ const NAV_MAIN = [
 ];
 
 export function SidebarContent() {
+	const user = useSessionStore(selectUser);
+
 	return (
 		<>
 			<div className={s.logo}>
@@ -90,13 +103,21 @@ export function SidebarContent() {
 				))}
 			</div> */}
 
-			{/* <div className={s.footer}>
-				<div className={s.storageLabel}>Хранилище</div>
-				<div className={s.storageBar}>
-					<div className={s.storageFill} />
-				</div>
-				<div className={s.storageInfo}>4.2 ГБ / 10 ГБ</div>
-			</div> */}
+			{user && (
+				<NavLink
+					to="/profile"
+					className={({ isActive }) =>
+						`${s.userCard} ${isActive ? s.userCardActive : ""}`
+					}
+					style={{ textDecoration: "none" }}
+				>
+					<div className={s.userAvatar}>{getInitials(user.name)}</div>
+					<div className={s.userInfo}>
+						<div className={s.userName}>{user.name}</div>
+						<div className={s.userEmail}>{user.email}</div>
+					</div>
+				</NavLink>
+			)}
 		</>
 	);
 }

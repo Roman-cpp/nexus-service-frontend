@@ -1,5 +1,17 @@
+import { NavLink } from "react-router";
+import { useSessionStore } from "@/core/auth/store/useSessionStore";
+import { selectUser } from "@/core/auth/store/useSessionStore.selectors";
 import { toast } from "@/core/toast";
 import s from "./Topbar.module.css";
+
+function getInitials(name: string): string {
+	return name
+		.split(" ")
+		.slice(0, 2)
+		.map((w) => w[0])
+		.join("")
+		.toUpperCase();
+}
 
 interface Props {
 	onMenuClick: () => void;
@@ -36,6 +48,8 @@ function showDemoToast() {
 }
 
 export function Topbar({ onMenuClick, onUpload }: Props) {
+	const user = useSessionStore(selectUser);
+
 	return (
 		<header className={s.topbar}>
 			<button className={s.hamburger} onClick={onMenuClick} aria-label="Меню">
@@ -72,6 +86,17 @@ export function Topbar({ onMenuClick, onUpload }: Props) {
 					</svg>
 					<span className={s.btnLabel}>Загрузить</span>
 				</button>
+				{user && (
+					<NavLink
+						to="/profile"
+						className={({ isActive }) =>
+							`${s.avatarBtn} ${isActive ? s.avatarBtnActive : ""}`
+						}
+						aria-label="Профиль"
+					>
+						{getInitials(user.name)}
+					</NavLink>
+				)}
 			</div>
 		</header>
 	);

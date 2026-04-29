@@ -1,0 +1,187 @@
+.sectionLabel {
+	font-size: 11px;
+	color: var(--text-faint);
+	margin-bottom: 10px;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	font-weight: 500;
+}
+
+/* ── Avatar card ── */
+
+.avatarCard {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	padding: 16px 18px;
+	box-shadow: var(--shadow);
+	margin-bottom: 20px;
+}
+
+.avatar {
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	background: var(--accent);
+	color: white;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 17px;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	flex-shrink: 0;
+	user-select: none;
+}
+
+.avatarInfo {
+	flex: 1;
+	min-width: 0;
+}
+
+.avatarName {
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--text);
+	letter-spacing: -0.01em;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.avatarEmail {
+	font-size: 12px;
+	color: var(--text-muted);
+	margin-top: 2px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.roleBadge {
+	flex-shrink: 0;
+	font-size: 11px;
+	font-weight: 500;
+	color: var(--accent-dark);
+	background: var(--accent-light);
+	border-radius: 100px;
+	padding: 3px 10px;
+}
+
+/* ── Info card ── */
+
+.card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+	overflow: hidden;
+	margin-bottom: 20px;
+}
+
+.field {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 11px 18px;
+	border-bottom: 1px solid var(--border);
+}
+
+.field:last-child {
+	border-bottom: none;
+}
+
+.fieldLabel {
+	font-size: 13px;
+	color: var(--text-muted);
+	flex-shrink: 0;
+}
+
+.fieldValue {
+	font-size: 13px;
+	color: var(--text);
+	text-align: right;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.fieldValueMono {
+	font-family: var(--mono);
+	font-size: 12px;
+	color: var(--text-faint);
+}
+
+/* ── Danger row ── */
+
+.dangerRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 13px 18px;
+}
+
+.dangerText {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.dangerTitle {
+	font-size: 13px;
+	color: var(--text);
+	font-weight: 500;
+}
+
+.dangerSub {
+	font-size: 12px;
+	color: var(--text-muted);
+}
+
+.logoutBtn {
+	flex-shrink: 0;
+	padding: 7px 16px;
+	border-radius: var(--radius-sm);
+	border: 1px solid var(--border-md);
+	background: var(--surface);
+	color: #c0392b;
+	font-family: var(--font);
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+	transition:
+		background 0.12s,
+		border-color 0.12s;
+}
+
+.logoutBtn:hover:not(:disabled) {
+	background: #fdf2f2;
+	border-color: #e8b4b4;
+}
+
+.logoutBtn:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+@media (prefers-color-scheme: dark) {
+	.logoutBtn:hover:not(:disabled) {
+		background: #2d1a1a;
+		border-color: #6b3030;
+	}
+}
+
+@media (max-width: 480px) {
+	.avatarCard {
+		flex-wrap: wrap;
+	}
+
+	.roleBadge {
+		order: -1;
+	}
+}
