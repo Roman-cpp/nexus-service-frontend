@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { Transfer, StatusColor } from "../model/types";
 import s from "./TransferItem.module.css";
 
@@ -14,7 +13,6 @@ interface Props {
 }
 
 export function TransferItem({ transfer }: Props) {
-	const [copied, setCopied] = useState(false);
 
 	// const handleCopy = (e: React.MouseEvent) => {
 	// 	e.stopPropagation();
@@ -30,10 +28,10 @@ export function TransferItem({ transfer }: Props) {
 			<span className={s.size}>{transfer.size}</span>
 			<span className={s.time}>{transfer.time}</span>
 			<button
-				className={`${s.copyBtn} ${copied ? s.copied : ""}`}
+				className={`${s.copyBtn}`}
 				// onClick={handleCopy}
 			>
-				{copied ? "Скопировано!" : "Копировать ссылку"}
+				Копировать ссылку
 			</button>
 		</div>
 	);

@@ -4,21 +4,21 @@ import type { Clipboard, UpdateClipboardDTO } from "../model/clipboard.type";
 import type { ClipboardPayload } from "./type/type";
 
 export async function updateClipboardApi(
-  id: string,
-  input: UpdateClipboardDTO,
+	id: string,
+	input: UpdateClipboardDTO,
 ): Promise<HttpSuccessResponse<Clipboard>> {
-  const result = await axiosClientNexus.put<
-    HttpSuccessResponse<ClipboardPayload>
-  >(`/clipboards/${id}`, input);
+	const result = await axiosClientNexus.put<
+		HttpSuccessResponse<ClipboardPayload>
+	>(`/clipboards/${id}`, input);
 
-  const p = result.data.data;
+	const p = result.data.data;
 
-  return {
-    data: {
-      id: p.id,
-      text: p.text,
-      createdAt: p.created_at,
-      updatedAt: p.updated_at,
-    },
-  };
+	return {
+		data: {
+			id: p.id,
+			message: p.message,
+			createdAt: p.created_at,
+			updatedAt: p.updated_at,
+		},
+	};
 }

@@ -4,6 +4,7 @@ export type StatusColor = "green" | "blue" | "amber";
 
 export interface FileItem {
 	id: string;
+	token: string;
 	name: string;
 	size: string;
 	date: string;

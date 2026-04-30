@@ -5,31 +5,15 @@ import { selectUser } from "@/core/auth/store/useSessionStore.selectors";
 import { actionClearSession } from "@/core/auth/store/useSessionStore.actions";
 import { logoutApi } from "@/core/auth/api/logout-api";
 import s from "./ProfilePage.module.css";
-import type { User } from "@/core/auth/model/user.type";
 
 const ROLE_LABEL: Record<string, string> = {
 	admin: "Администратор",
 	trader: "Трейдер",
 };
 
-function getInitials(name: string): string {
-	return name
-		.split(" ")
-		.slice(0, 2)
-		.map((w) => w[0])
-		.join("")
-		.toUpperCase();
-}
-
 export function ProfilePage() {
-	//const user = useSessionStore(selectUser);
+	const user = useSessionStore(selectUser);
 
-  const user: User = {
-    id: "dff",
-    email: "dfdf",
-    name: 'dfdf',
-    role: "admin",
-  }
 	const clearSession = useSessionStore(actionClearSession);
 	const navigate = useNavigate();
 	const [loggingOut, setLoggingOut] = useState(false);
@@ -51,18 +35,20 @@ export function ProfilePage() {
 			<div className={s.sectionLabel}>Профиль</div>
 
 			<div className={s.avatarCard}>
-				<div className={s.avatar}>{getInitials(user.name)}</div>
+				<div className={s.avatar}>{user.firstName}</div>
 				<div className={s.avatarInfo}>
-					<div className={s.avatarName}>{user.name}</div>
+					<div className={s.avatarName}>{user.firstName}</div>
 					<div className={s.avatarEmail}>{user.email}</div>
 				</div>
-				<span className={s.roleBadge}>{ROLE_LABEL[user.role] ?? user.role}</span>
+				<span className={s.roleBadge}>
+					{ROLE_LABEL[user.role] ?? user.role}
+				</span>
 			</div>
 
 			<div className={s.sectionLabel}>Данные аккаунта</div>
 
 			<div className={s.card}>
-				<Field label="Имя" value={user.name} />
+				<Field label="Имя" value={user.firstName} />
 				<Field label="Электронная почта" value={user.email} />
 				<Field label="Роль" value={ROLE_LABEL[user.role] ?? user.role} />
 				<Field label="ID пользователя" value={user.id} mono />

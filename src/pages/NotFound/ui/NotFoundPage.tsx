@@ -24,7 +24,10 @@ export function NotFoundPage() {
 					Запрошенная страница не существует или была перемещена.
 				</p>
 
-				<button className={s.btn} onClick={() => navigate("/", { replace: true })}>
+				<button
+					className={s.btn}
+					onClick={() => navigate("/", { replace: true })}
+				>
 					<svg viewBox="0 0 16 16" aria-hidden="true">
 						<path d="M10 12L6 8l4-4" />
 					</svg>

@@ -5,19 +5,18 @@ import type { Clipboard } from "@/entities/clipboard";
 import { toast } from "@/core/toast";
 
 export function CipboardPage() {
+	const [clipboards, setClipboards] = useState<Clipboard[]>([]);
 
-  const [clipboards, setClipboards] = useState<Clipboard[]>([]);
+	useClipboardPaste();
 
-  useClipboardPaste()
+	useEffect(() => {
+		const data = async () => {
+			const res = await listClipboardsApi();
+			setClipboards(res.data);
+		};
 
-  useEffect(() => {
-    const data = async () => {
-      const res = await listClipboardsApi()
-      setClipboards(res.data)
-    }
-
-    data();
-  }, [])
+		data();
+	}, []);
 	return (
 		<>
 			<div className={s.sectionLabel}>Сообщения</div>
@@ -25,12 +24,12 @@ export function CipboardPage() {
 				<tbody>
 					{clipboards.map((msg) => (
 						<tr key={msg.id} className={s.msgRow}>
-							<td className={s.msgCell}>{msg.text}</td>
+							<td className={s.msgCell}>{msg.message}</td>
 							<td className={s.msgAction}>
 								<button
 									className={s.copyBtn}
 									onClick={() => {
-										navigator.clipboard.writeText(msg.text);
+										navigator.clipboard.writeText(msg.message);
 										toast({ title: "Скопировано", variant: "success" });
 									}}
 								>

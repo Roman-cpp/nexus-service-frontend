@@ -2,17 +2,17 @@ import { useEffect } from "react";
 import { createClipboardApi } from "../api/create-clipboard-api";
 
 export function useClipboardPaste() {
-  useEffect(() => {
-    const handlePaste = async (e: KeyboardEvent) => {
-      if (!(e.ctrlKey && e.code === "KeyV")) return;
+	useEffect(() => {
+		const handlePaste = async (e: KeyboardEvent) => {
+			if (!(e.ctrlKey && e.code === "KeyV")) return;
 
-      const text = await navigator.clipboard.readText();
-      console.log("[clipboard paste]", text);
+			const text = await navigator.clipboard.readText();
+			console.log("[clipboard paste]", text);
 
-      await createClipboardApi({ text });
-    };
+			await createClipboardApi({ text });
+		};
 
-    window.addEventListener("keydown", handlePaste);
-    return () => window.removeEventListener("keydown", handlePaste);
-  }, []);
+		window.addEventListener("keydown", handlePaste);
+		return () => window.removeEventListener("keydown", handlePaste);
+	}, []);
 }

@@ -1,15 +1,14 @@
 export interface Clipboard {
-  id: string;
-  text: string;
-  createdAt: string;
-  updatedAt: string;
+	id: string;
+	message: string;
+	createdAt: string;
+	updatedAt: string;
 }
 
 export interface CreateClipboardDTO {
-  text: string;
+	text: string;
 }
 
 export interface UpdateClipboardDTO {
-  text: string;
+	text: string;
 }
-

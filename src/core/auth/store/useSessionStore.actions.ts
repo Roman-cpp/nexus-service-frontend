@@ -1,6 +1,7 @@
 import type { SessionStore } from "./useSessionStore";
 
-export const actionSetAccessToken = (state: SessionStore) => state.setAccessToken;
+export const actionSetAccessToken = (state: SessionStore) =>
+	state.setAccessToken;
 
 export const actionSetUser = (state: SessionStore) => state.setUser;
 

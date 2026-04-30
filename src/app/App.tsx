@@ -4,11 +4,11 @@ import { Toaster } from "@/core/toast";
 
 function App() {
 	return (
-    <>
-    <RouterProvider router={router} />
-    <Toaster/>
-    </>
-  );
+		<>
+			<RouterProvider router={router} />
+			<Toaster />
+		</>
+	);
 }
 
 export default App;

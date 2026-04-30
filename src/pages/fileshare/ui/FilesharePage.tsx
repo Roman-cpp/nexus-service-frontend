@@ -1,126 +1,76 @@
-import { useState } from "react";
-import type { FileItem, Transfer } from "../model/types";
+import { useState, useEffect } from "react";
+import { listFilesharesApi, downloadFileshareApi } from "@/entities/fileshare";
+import type { FileShareListItem } from "@/entities/fileshare";
+import type { FileItem, FileType } from "../model/types";
 import { FileCard } from "./FileCard";
-import { TransferItem } from "./TransferItem";
 import s from "./FilesharePage.module.css";
-import { toast } from "@/core/toast";
 
-const FILES: FileItem[] = [
-	{
-		id: "1",
-		name: "Отчёт Q2.pdf",
-		size: "2.3 МБ",
-		date: "Сегодня",
-		downloads: 12,
-		type: "pdf",
-		access: "public",
-	},
-	{
-		id: "2",
-		name: "banner-new.png",
-		size: "840 КБ",
-		date: "Вчера",
-		downloads: 3,
-		type: "img",
-		access: "private",
-	},
-	{
-		id: "3",
-		name: "договор.docx",
-		size: "128 КБ",
-		date: "2 дня назад",
-		downloads: 7,
-		type: "doc",
-		access: "public",
-	},
-	{
-		id: "4",
-		name: "archive.zip",
-		size: "15.7 МБ",
-		date: "Вчера",
-		downloads: 1,
-		type: "zip",
-		access: "private",
-	},
-	{
-		id: "5",
-		name: "demo-video.mp4",
-		size: "78 МБ",
-		date: "Сегодня",
-		downloads: 5,
-		type: "vid",
-		access: "public",
-	},
-	{
-		id: "6",
-		name: "data-2024.csv",
-		size: "1.2 МБ",
-		date: "3 дня назад",
-		downloads: 9,
-		type: "doc",
-		access: "public",
-	},
-];
+function formatBytes(bytes: number): string {
+	if (bytes < 1024) return `${bytes} Б`;
+	if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} КБ`;
+	return `${(bytes / (1024 * 1024)).toFixed(1)} МБ`;
+}
 
-const TRANSFERS: Transfer[] = [
-	{
-		id: "1",
-		name: "презентация-финал.pptx",
-		size: "4.1 МБ",
-		time: "только что",
-		status: "green",
-	},
-	{
-		id: "2",
-		name: "dataset-january-2024.csv",
-		size: "890 КБ",
-		time: "3 мин назад",
-		status: "blue",
-	},
-	{
-		id: "3",
-		name: "video-overview-product.mp4",
-		size: "78 МБ",
-		time: "12 мин назад",
-		status: "amber",
-	},
-];
+function formatDate(iso: string): string {
+	const date = new Date(iso);
+	const now = new Date();
+	const diffDays = Math.floor(
+		(now.setHours(0, 0, 0, 0) - date.setHours(0, 0, 0, 0)) / 86400000,
+	);
+	if (diffDays === 0) return "Сегодня";
+	if (diffDays === 1) return "Вчера";
+	return `${diffDays} дн. назад`;
+}
+
+function contentTypeToFileType(contentType: string): FileType {
+	if (contentType === "application/pdf") return "pdf";
+	if (contentType.startsWith("image/")) return "img";
+	if (contentType.startsWith("video/")) return "vid";
+	if (contentType.includes("zip") || contentType.includes("archive"))
+		return "zip";
+	return "doc";
+}
+
+function toFileItem(f: FileShareListItem): FileItem {
+	return {
+		id: f.id,
+		token: f.token,
+		name: f.fileName,
+		size: formatBytes(f.size),
+		date: formatDate(f.createdAt),
+		downloads: f.downloads,
+		type: contentTypeToFileType(f.contentType),
+		access: "public",
+	};
+}
+
+
 
 export function FilesharePage() {
-	const [selectedFile, setSelectedFile] = useState<FileItem>(FILES[0]);
+	const [files, setFiles] = useState<FileItem[]>([]);
+	const [selectedId, setSelectedId] = useState<string | null>(null);
+
+	useEffect(() => {
+		listFilesharesApi().then((res) => {
+			const mapped = res.data.map(toFileItem);
+			setFiles(mapped);
+			if (mapped.length > 0) setSelectedId(mapped[0].id);
+		});
+	}, []);
 
 	return (
 		<>
 			<div className={s.sectionLabel}>Недавние файлы</div>
 			<div className={s.filesGrid}>
-				{FILES.map((file) => (
+				{files.map((file) => (
 					<FileCard
 						key={file.id}
 						file={file}
-						selected={selectedFile.id === file.id}
-						onSelect={() => setSelectedFile(file)}
-					/>
-				))}
-			</div>
-      <button onClick={() => {
-        toast({
-  title: "Файл загружен",
-  description: "report.pdf успешно сохранён",
-  variant: "success",          // "default" | "success" | "error" | "info"
-  action: { label: "Открыть", onClick: () => console.log("/files/123") },
-});
-      }}>
-        dd
-      </button>
-
-			<div className={s.divider} />
-			<div className={s.sectionLabel}>Активные передачи</div>
-			<div className={s.transferList}>
-				{TRANSFERS.map((transfer) => (
-					<TransferItem
-						key={transfer.id}
-						transfer={transfer}
-						// onCopyLink={() => showToast("Ссылка скопирована")}
+						selected={selectedId === file.id}
+						onSelect={() => {
+							setSelectedId(file.id);
+							downloadFileshareApi(file.token);
+						}}
 					/>
 				))}
 			</div>

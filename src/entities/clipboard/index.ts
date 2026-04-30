@@ -6,6 +6,4 @@ export { deleteClipboardApi } from "./api/delete-clipboard-api";
 
 export { useClipboardPaste } from "./lib/useClipboardPaste";
 
-export type {
-  Clipboard,
-} from "./model/clipboard.type";
+export type { Clipboard } from "./model/clipboard.type";

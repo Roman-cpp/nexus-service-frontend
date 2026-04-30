@@ -1,0 +1,39 @@
+export interface FileShare {
+	id: string;
+	fileName: string;
+	size: number;
+	contentType: string;
+	token: string;
+	expiresAt: string | null;
+	maxDownloads: number | null;
+	downloads: number;
+	createdAt: string;
+}
+
+export interface FileShareListItem {
+	id: string;
+	fileName: string;
+	size: number;
+	contentType: string;
+	token: string;
+	downloads: number;
+	createdAt: string;
+}
+
+export interface FileSharePagination {
+	total: number;
+	page: number;
+	limit: number;
+	totalPages: number;
+}
+
+export interface FileShareList {
+	data: FileShareListItem[];
+	pagination: FileSharePagination;
+}
+
+export interface UploadFileShareDTO {
+	file: File;
+	expiresAt?: string;
+	maxDownloads?: number;
+}

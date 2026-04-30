@@ -2,7 +2,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { loginApi } from "@/core/auth/api/login-api";
 import { useSessionStore } from "@/core/auth/store/useSessionStore";
-import { actionSetAuth, actionSetIsAuth } from "@/core/auth/store/useSessionStore.actions";
+import {
+	actionSetIsAuth,
+} from "@/core/auth/store/useSessionStore.actions";
 import s from "./AuthPage.module.css";
 
 export function LoginPage() {
@@ -20,7 +22,7 @@ export function LoginPage() {
 		setLoading(true);
 		setError(null);
 		try {
-			const res = await loginApi({ email, password });
+			await loginApi({ email, password });
 			setIsAuth(true);
 			navigate("/files", { replace: true });
 		} catch {

@@ -1,18 +1,18 @@
 export interface HttpSuccessResponse<T> {
-  data: T;
+	data: T;
 }
 
 export interface HttpErrorResponse {
-  error: HttpError;
+	error: HttpError;
 }
 
 interface HttpError {
-  code: string;
-  details?: Detail[] | string;
-  message: string;
+	code: string;
+	details?: Detail[] | string;
+	message: string;
 }
 
 interface Detail {
-  path: string;
-  message: string;
+	path: string;
+	message: string;
 }
