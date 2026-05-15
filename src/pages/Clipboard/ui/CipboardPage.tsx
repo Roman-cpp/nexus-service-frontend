@@ -1,11 +1,17 @@
 import { useEffect, useState } from "react";
 import s from "./../../fileshare/ui/FilesharePage.module.css";
-import { listClipboardsApi, useClipboardPaste } from "@/entities/clipboard";
+import {
+	listClipboardsApi,
+	createClipboardApi,
+	useClipboardPaste,
+} from "@/entities/clipboard";
 import type { Clipboard } from "@/entities/clipboard";
 import { toast } from "@/core/toast";
 
 export function CipboardPage() {
 	const [clipboards, setClipboards] = useState<Clipboard[]>([]);
+	const [inputText, setInputText] = useState("");
+	const [sending, setSending] = useState(false);
 
 	useClipboardPaste();
 
@@ -17,8 +23,38 @@ export function CipboardPage() {
 
 		data();
 	}, []);
+
+	const handleSend = async () => {
+		const text = inputText.trim();
+		if (!text) return;
+		setSending(true);
+		try {
+			const res = await createClipboardApi({ text });
+			setClipboards((prev) => [res.data, ...prev]);
+			setInputText("");
+			toast({ title: "Сохранено", variant: "success" });
+		} catch {
+			toast({ title: "Ошибка сохранения", variant: "error" });
+		} finally {
+			setSending(false);
+		}
+	};
+
 	return (
 		<>
+			<div className={s.inputRow}>
+				<input
+					className={s.textInput}
+					type="text"
+					placeholder="Введите текст..."
+					value={inputText}
+					onChange={(e) => setInputText(e.target.value)}
+					onKeyDown={(e) => e.key === "Enter" && handleSend()}
+				/>
+				<button className={s.sendBtn} onClick={handleSend} disabled={sending}>
+					Отправить
+				</button>
+			</div>
 			<div className={s.sectionLabel}>Сообщения</div>
 			<table className={s.msgTable}>
 				<tbody>

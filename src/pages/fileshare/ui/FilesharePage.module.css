@@ -156,6 +156,51 @@
 	color: #fff;
 }
 
+.inputRow {
+	display: flex;
+	gap: 8px;
+	margin-bottom: 16px;
+}
+
+.textInput {
+	flex: 1;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	padding: 7px 12px;
+	font-size: 13px;
+	font-family: var(--mono);
+	color: var(--text);
+	outline: none;
+	transition: border-color 0.15s;
+}
+
+.textInput:focus {
+	border-color: var(--accent);
+}
+
+.sendBtn {
+	background: var(--accent);
+	color: #fff;
+	border: none;
+	border-radius: var(--radius-sm);
+	padding: 7px 16px;
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: opacity 0.15s;
+	white-space: nowrap;
+}
+
+.sendBtn:hover {
+	opacity: 0.85;
+}
+
+.sendBtn:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
 @media (max-width: 1024px) {
 	.sidebar {
 		display: none;
