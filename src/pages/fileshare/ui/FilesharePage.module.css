@@ -156,6 +156,24 @@
 	color: #fff;
 }
 
+.deleteBtn {
+	background: transparent;
+	color: var(--error, #e53e3e);
+	border: none;
+	border-radius: var(--radius-sm);
+	padding: 5px 12px;
+	font-size: 12px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background 0.15s, color 0.15s;
+	margin-left: 4px;
+}
+
+.deleteBtn:hover {
+	background: var(--error, #e53e3e);
+	color: #fff;
+}
+
 .inputRow {
 	display: flex;
 	gap: 8px;

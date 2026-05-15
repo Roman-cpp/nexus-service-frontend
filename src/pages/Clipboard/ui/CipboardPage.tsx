@@ -3,6 +3,7 @@ import s from "./../../fileshare/ui/FilesharePage.module.css";
 import {
 	listClipboardsApi,
 	createClipboardApi,
+	deleteClipboardApi,
 	useClipboardPaste,
 } from "@/entities/clipboard";
 import type { Clipboard } from "@/entities/clipboard";
@@ -23,6 +24,16 @@ export function CipboardPage() {
 
 		data();
 	}, []);
+
+	const handleDelete = async (id: string) => {
+		try {
+			await deleteClipboardApi(id);
+			setClipboards((prev) => prev.filter((c) => c.id !== id));
+			toast({ title: "Удалено", variant: "success" });
+		} catch {
+			toast({ title: "Ошибка удаления", variant: "error" });
+		}
+	};
 
 	const handleSend = async () => {
 		const text = inputText.trim();
@@ -70,6 +81,12 @@ export function CipboardPage() {
 									}}
 								>
 									Копировать
+								</button>
+								<button
+									className={s.deleteBtn}
+									onClick={() => handleDelete(msg.id)}
+								>
+									Удалить
 								</button>
 							</td>
 						</tr>
