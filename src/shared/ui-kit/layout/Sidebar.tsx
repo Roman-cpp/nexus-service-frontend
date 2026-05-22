@@ -24,6 +24,15 @@ const NAV_MAIN = [
 			</svg>
 		),
 	},
+	{
+		path: "/bookmarks",
+		label: "Закладки",
+		icon: (
+			<svg viewBox="0 0 16 16">
+				<path d="M4 2h8v12l-4-3-4 3V2z" />
+			</svg>
+		),
+	},
 ];
 
 export function SidebarContent() {

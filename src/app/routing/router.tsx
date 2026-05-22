@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from "react-router";
 import { Layout } from "../../shared/ui-kit/layout/Layout";
 import { FilesharePage } from "../../pages/fileshare/ui/FilesharePage";
 import { CipboardPage } from "../../pages/Clipboard/ui/CipboardPage";
+import { BookmarksPage } from "../../pages/Bookmarks/ui/BookmarksPage";
 import { NotFoundPage } from "../../pages/NotFound/ui/NotFoundPage";
 import { ProfilePage } from "../../pages/Profile/ui/ProfilePage";
 import { authLoader, guestLoader } from "./loaders";
@@ -15,6 +16,7 @@ const routeConfig = [
 			{ index: true, element: <Navigate to="/сlipboard" replace /> },
 			{ path: "files", element: <FilesharePage /> },
 			{ path: "сlipboard", element: <CipboardPage /> },
+			{ path: "bookmarks", element: <BookmarksPage /> },
 			{ path: "profile", element: <ProfilePage /> },
 		],
 	},
