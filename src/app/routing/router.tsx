@@ -6,6 +6,7 @@ import { BookmarksPage } from "../../pages/Bookmarks/ui/BookmarksPage";
 import { NotFoundPage } from "../../pages/NotFound/ui/NotFoundPage";
 import { ProfilePage } from "../../pages/Profile/ui/ProfilePage";
 import { authLoader, guestLoader } from "./loaders";
+import { FileshareTestPage } from "@/pages/fileshare";
 
 const routeConfig = [
 	{
@@ -16,6 +17,7 @@ const routeConfig = [
 			{ index: true, element: <Navigate to="/сlipboard" replace /> },
 			{ path: "files", element: <FilesharePage /> },
 			{ path: "сlipboard", element: <CipboardPage /> },
+      { path: "files-test", element: <FileshareTestPage /> },
 			{ path: "bookmarks", element: <BookmarksPage /> },
 			{ path: "profile", element: <ProfilePage /> },
 		],
