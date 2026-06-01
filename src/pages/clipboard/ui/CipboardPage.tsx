@@ -1,54 +1,34 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import s from "./../../fileshare/ui/FilesharePage.module.css";
-import {
-	listClipboardsApi,
-	createClipboardApi,
-	deleteClipboardApi,
-	useClipboardPaste,
-} from "@/entities/clipboard";
-import type { Clipboard } from "@/entities/clipboard";
+import { useClipboardPaste, useClipboardStore } from "@/entities/clipboard";
 import { toast } from "@/core/toast";
 
 export function CipboardPage() {
-	const [clipboards, setClipboards] = useState<Clipboard[]>([]);
 	const [inputText, setInputText] = useState("");
-	const [sending, setSending] = useState(false);
+
+	const {
+		clipboardItems: clipboards,
+		createClipboard,
+		deleteClipboard,
+		isCreating,
+	} = useClipboardStore();
 
 	useClipboardPaste();
 
-	useEffect(() => {
-		const data = async () => {
-			const res = await listClipboardsApi();
-			setClipboards(res.data);
-		};
-
-		data();
-	}, []);
-
-	const handleDelete = async (id: string) => {
-		try {
-			await deleteClipboardApi(id);
-			setClipboards((prev) => prev.filter((c) => c.id !== id));
-			toast({ title: "Удалено", variant: "success" });
-		} catch {
-			toast({ title: "Ошибка удаления", variant: "error" });
-		}
+	const handleDelete = (id: string) => {
+		deleteClipboard(id);
 	};
 
-	const handleSend = async () => {
+	const handleSend = () => {
 		const text = inputText.trim();
 		if (!text) return;
-		setSending(true);
-		try {
-			const res = await createClipboardApi({ text });
-			setClipboards((prev) => [res.data, ...prev]);
-			setInputText("");
-			toast({ title: "Сохранено", variant: "success" });
-		} catch {
-			toast({ title: "Ошибка сохранения", variant: "error" });
-		} finally {
-			setSending(false);
-		}
+
+		createClipboard(
+			{ text },
+			{
+				onSuccess: () => setInputText(""),
+			},
+		);
 	};
 
 	return (
@@ -62,7 +42,12 @@ export function CipboardPage() {
 					onChange={(e) => setInputText(e.target.value)}
 					onKeyDown={(e) => e.key === "Enter" && handleSend()}
 				/>
-				<button className={s.sendBtn} onClick={handleSend} disabled={sending}>
+				<button
+					type="button"
+					className={s.sendBtn}
+					onClick={handleSend}
+					disabled={isCreating}
+				>
 					Отправить
 				</button>
 			</div>
@@ -74,6 +59,7 @@ export function CipboardPage() {
 							<td className={s.msgCell}>{msg.message}</td>
 							<td className={s.msgAction}>
 								<button
+									type="button"
 									className={s.copyBtn}
 									onClick={() => {
 										navigator.clipboard.writeText(msg.message);
@@ -83,6 +69,7 @@ export function CipboardPage() {
 									Копировать
 								</button>
 								<button
+									type="button"
 									className={s.deleteBtn}
 									onClick={() => handleDelete(msg.id)}
 								>

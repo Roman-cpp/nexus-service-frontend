@@ -1,10 +1,10 @@
 import { axiosClientNexus } from "@/core/http-client";
 import type { HttpSuccessResponse } from "@/shared/model";
-import type { Clipboard } from "../model/clipboard.type";
+import type { ClipboardItem } from "../model/clipboard.type";
 import type { ClipboardPayload } from "./type/type";
 
-export async function listClipboardsApi(): Promise<
-	HttpSuccessResponse<Clipboard[]>
+export async function getClipboardsApi(): Promise<
+	HttpSuccessResponse<ClipboardItem[]>
 > {
 	const result =
 		await axiosClientNexus.get<HttpSuccessResponse<ClipboardPayload[]>>(

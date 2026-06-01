@@ -1,14 +1,10 @@
-export interface Clipboard {
+export interface ClipboardItem {
 	id: string;
 	message: string;
 	createdAt: string;
 	updatedAt: string;
 }
 
-export interface CreateClipboardDTO {
-	text: string;
-}
-
-export interface UpdateClipboardDTO {
+export interface CreateClipboardItemDTO {
 	text: string;
 }

@@ -1,20 +1,14 @@
 import { axiosClientNexus } from "@/core/http-client";
 import type { HttpSuccessResponse } from "@/shared/model";
-import type { FileShare, UploadFileShareDTO } from "../model/fileshare.type";
+import type { FileShare } from "../model/file.type";
 import type { FileSharePayload } from "./type/type";
 
-export async function uploadFileshareApi(
-	dto: UploadFileShareDTO,
+export async function getFileshareApi(
+	id: string,
 ): Promise<HttpSuccessResponse<FileShare>> {
-	const form = new FormData();
-	form.append("file", dto.file);
-	if (dto.expiresAt !== undefined) form.append("expires_at", dto.expiresAt);
-	if (dto.maxDownloads !== undefined)
-		form.append("max_downloads", String(dto.maxDownloads));
-
-	const result = await axiosClientNexus.post<
+	const result = await axiosClientNexus.get<
 		HttpSuccessResponse<FileSharePayload>
-	>("/files", form, { headers: { "Content-Type": "multipart/form-data" } });
+	>(`/files/${id}`);
 
 	const p = result.data.data;
 

@@ -1,32 +1,14 @@
-import { forwardRef, useState } from "react";
-import { uploadFileshareApi } from "@/entities/fileshare";
-import { toast } from "@/core/toast";
+import { forwardRef } from "react";
+import { useFileshareStore } from "@/entities/fileshares/file";
 
 export const UploadFileTrigger = forwardRef<HTMLInputElement>((_, ref) => {
-	const [uploading, setUploading] = useState(false);
+	const { uploadFileshare, isUploading } = useFileshareStore();
 
-	const handleChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const file = e.target.files?.[0];
 		if (!file) return;
 
-		setUploading(true);
-		try {
-			await uploadFileshareApi({ file });
-			toast({
-				title: "Файл загружен",
-				description: file.name,
-				variant: "success",
-			});
-		} catch {
-			toast({
-				title: "Ошибка загрузки",
-				description: file.name,
-				variant: "error",
-			});
-		} finally {
-			setUploading(false);
-			e.target.value = "";
-		}
+		uploadFileshare({ file }, { onSettled: () => (e.target.value = "") });
 	};
 
 	return (
@@ -34,7 +16,7 @@ export const UploadFileTrigger = forwardRef<HTMLInputElement>((_, ref) => {
 			ref={ref}
 			type="file"
 			hidden
-			disabled={uploading}
+			disabled={isUploading}
 			onChange={handleChange}
 		/>
 	);

@@ -22,13 +22,19 @@ const PLACEHOLDER_CATALOGS: Catalog[] = [
 ];
 
 const PLACEHOLDER_BOOKMARKS: Bookmark[] = [
-	{ id: "1", title: "Пример закладки", url: "https://example.com", catalogId: "c1" },
+	{
+		id: "1",
+		title: "Пример закладки",
+		url: "https://example.com",
+		catalogId: "c1",
+	},
 ];
 
 export function BookmarksPage() {
 	const [catalogs, setCatalogs] = useState<Catalog[]>(PLACEHOLDER_CATALOGS);
 	const [bookmarks, setBookmarks] = useState<Bookmark[]>(PLACEHOLDER_BOOKMARKS);
-	const [activeCatalogId, setActiveCatalogId] = useState<string>(ALL_CATALOG_ID);
+	const [activeCatalogId, setActiveCatalogId] =
+		useState<string>(ALL_CATALOG_ID);
 
 	const [isCreatingCatalog, setIsCreatingCatalog] = useState(false);
 	const [newCatalogName, setNewCatalogName] = useState("");

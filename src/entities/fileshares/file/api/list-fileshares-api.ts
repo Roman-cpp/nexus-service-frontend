@@ -1,5 +1,5 @@
 import { axiosClientNexus } from "@/core/http-client";
-import type { FileShareList } from "../model/fileshare.type";
+import type { FileShareList } from "../model/file.type";
 import type { FileShareListPayload } from "./type/type";
 
 interface ListParams {

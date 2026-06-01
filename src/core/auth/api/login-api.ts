@@ -12,8 +12,8 @@ interface LoginApiPayload {
 		user_id: string;
 		email: string;
 		first_name: string;
-    last_name: string;
-    patronymic?: string;
+		last_name: string;
+		patronymic?: string;
 		role: UserRole;
 	};
 	access_token: string;
@@ -40,8 +40,8 @@ export async function loginApi(
 			user: {
 				id: payload.user.user_id,
 				firstName: payload.user.first_name,
-        lastName: payload.user.last_name,
-        patronymic: payload.user.patronymic,
+				lastName: payload.user.last_name,
+				patronymic: payload.user.patronymic,
 				email: payload.user.email,
 				role: payload.user.role,
 			},

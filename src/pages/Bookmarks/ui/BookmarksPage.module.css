@@ -14,7 +14,10 @@
 	font-size: 12px;
 	font-weight: 500;
 	cursor: pointer;
-	transition: background 0.15s, color 0.15s, border-color 0.15s;
+	transition:
+		background 0.15s,
+		color 0.15s,
+		border-color 0.15s;
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;

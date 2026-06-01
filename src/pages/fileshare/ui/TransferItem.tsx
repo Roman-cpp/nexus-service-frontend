@@ -13,7 +13,6 @@ interface Props {
 }
 
 export function TransferItem({ transfer }: Props) {
-
 	// const handleCopy = (e: React.MouseEvent) => {
 	// 	e.stopPropagation();
 	// 	setCopied(true);
