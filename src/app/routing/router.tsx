@@ -1,9 +1,9 @@
 import { createBrowserRouter, Navigate } from "react-router";
-import { Layout } from "../../shared/ui-kit/layout/Layout";
-import { CipboardPage } from "../../pages/clipboard/ui/CipboardPage";
-import { BookmarksPage } from "../../pages/bookmarks/ui/BookmarksPage";
-import { NotFoundPage } from "../../pages/NotFound/ui/NotFoundPage";
-import { ProfilePage } from "../../pages/profile/ui/ProfilePage";
+import { Layout } from "@/widgets/layout";
+import { CipboardPage } from "@/pages/clipboard";
+import { BookmarksPage } from "@/pages/bookmarks";
+import { NotFoundPage } from "@/pages/not-found";
+import { ProfilePage } from "@/pages/profile";
 import { authLoader, guestLoader } from "./loaders";
 import { FilesharePage } from "@/pages/fileshare";
 
@@ -25,7 +25,7 @@ const routeConfig = [
 		path: "login",
 		loader: guestLoader,
 		lazy: async () => ({
-			Component: (await import("@/pages/Login")).LoginPage,
+			Component: (await import("@/pages/login")).LoginPage,
 		}),
 	},
 	{

@@ -1,0 +1,329 @@
+.sectionLabel {
+	font-size: 11px;
+	color: var(--text-faint);
+	margin-bottom: 10px;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	font-weight: 500;
+}
+
+.divider {
+	height: 1px;
+	background: var(--border);
+	margin: 8px 0 16px;
+}
+
+.filesGrid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+	gap: 10px;
+	margin-bottom: 24px;
+}
+
+.transferList {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.msgTable {
+	width: 100%;
+	border-collapse: collapse;
+	margin-bottom: 24px;
+	background: var(--surface);
+	border-radius: var(--radius);
+	overflow: hidden;
+	box-shadow: var(--shadow);
+}
+
+.msgRow {
+	border-bottom: 1px solid var(--border);
+}
+
+.msgRow:last-child {
+	border-bottom: none;
+}
+
+.msgCell {
+	padding: 10px 14px;
+	font-family: var(--mono);
+	font-size: 12px;
+	color: var(--text-muted);
+	word-break: break-all;
+}
+
+.msgAction {
+	padding: 8px 12px;
+	text-align: right;
+	white-space: nowrap;
+	width: 1%;
+}
+
+.copyBtn {
+	background: var(--accent-light);
+	color: var(--accent);
+	border: none;
+	border-radius: var(--radius-sm);
+	padding: 5px 12px;
+	font-size: 12px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background 0.15s;
+}
+
+.copyBtn:hover {
+	background: var(--accent);
+	color: #fff;
+}
+
+.deleteBtn {
+	background: transparent;
+	color: var(--error, #e53e3e);
+	border: none;
+	border-radius: var(--radius-sm);
+	padding: 5px 12px;
+	font-size: 12px;
+	font-weight: 500;
+	cursor: pointer;
+	transition:
+		background 0.15s,
+		color 0.15s;
+	margin-left: 4px;
+}
+
+.deleteBtn:hover {
+	background: var(--error, #e53e3e);
+	color: #fff;
+}
+
+.inputRow {
+	display: flex;
+	gap: 8px;
+	margin-bottom: 16px;
+}
+
+.textInput {
+	flex: 1;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	padding: 7px 12px;
+	font-size: 13px;
+	font-family: var(--mono);
+	color: var(--text);
+	outline: none;
+	transition: border-color 0.15s;
+}
+
+.textInput:focus {
+	border-color: var(--accent);
+}
+
+.sendBtn {
+	background: var(--accent);
+	color: #fff;
+	border: none;
+	border-radius: var(--radius-sm);
+	padding: 7px 16px;
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: opacity 0.15s;
+	white-space: nowrap;
+}
+
+.sendBtn:hover {
+	opacity: 0.85;
+}
+
+.sendBtn:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 16px;
+	gap: 12px;
+}
+
+.breadcrumb {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	flex-wrap: wrap;
+}
+
+.breadcrumbEntry {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+}
+
+.sep {
+	color: var(--text-faint);
+	font-size: 13px;
+	padding: 0 2px;
+}
+
+.crumbBtn {
+	background: none;
+	border: none;
+	padding: 3px 6px;
+	font-size: 13px;
+	color: var(--accent);
+	cursor: pointer;
+	border-radius: var(--radius-sm);
+	transition: background 0.12s;
+	font-family: var(--font);
+}
+
+.crumbBtn:hover:not(:disabled) {
+	background: var(--accent-light);
+}
+
+.crumbActive {
+	color: var(--text);
+	cursor: default;
+	font-weight: 500;
+}
+
+.newFolderBtn {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	padding: 6px 12px;
+	font-size: 13px;
+	font-family: var(--font);
+	color: var(--text-muted);
+	cursor: pointer;
+	white-space: nowrap;
+	transition:
+		border-color 0.12s,
+		color 0.12s;
+	flex-shrink: 0;
+}
+
+.newFolderBtn:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+.createRow {
+	display: flex;
+	gap: 8px;
+	margin-bottom: 16px;
+	align-items: center;
+}
+
+.cancelBtn {
+	background: none;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	padding: 7px 14px;
+	font-size: 13px;
+	font-family: var(--font);
+	color: var(--text-muted);
+	cursor: pointer;
+	white-space: nowrap;
+	transition: border-color 0.12s;
+}
+
+.cancelBtn:hover {
+	border-color: var(--border-md);
+}
+
+.folderGrid {
+	margin-bottom: 20px;
+}
+
+.folderCard {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	padding: 14px 12px 12px;
+	cursor: pointer;
+	transition:
+		border-color 0.12s,
+		box-shadow 0.12s,
+		transform 0.1s;
+	user-select: none;
+}
+
+.folderCard:hover {
+	border-color: var(--border-md);
+	box-shadow: var(--shadow-md);
+	transform: translateY(-1px);
+}
+
+.folderCard[data-selected="true"] {
+	border-color: var(--accent);
+}
+
+.folderThumb {
+	width: 36px;
+	height: 36px;
+	border-radius: 10px;
+	margin-bottom: 10px;
+	background: #e8f0fc;
+	color: #2b5bbf;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.folderThumb svg {
+	width: 18px;
+	height: 18px;
+}
+
+.folderName {
+	font-size: 12px;
+	font-weight: 500;
+	color: var(--text);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.folderCount {
+	font-size: 11px;
+	color: var(--text-faint);
+	margin-top: 2px;
+	font-family: var(--mono);
+}
+
+.empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	padding: 60px 20px;
+	color: var(--text-faint);
+	font-size: 13px;
+}
+
+.empty svg {
+	width: 48px;
+	height: 48px;
+	opacity: 0.35;
+}
+
+@media (max-width: 1024px) {
+	.filesGrid {
+		grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+	}
+}
+
+@media (max-width: 640px) {
+	.filesGrid {
+		grid-template-columns: repeat(2, 1fr);
+		gap: 8px;
+	}
+}

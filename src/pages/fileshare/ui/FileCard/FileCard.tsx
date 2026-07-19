@@ -1,0 +1,85 @@
+import type { FileItem, FileType } from "../../model/types";
+import s from "./FileCard.module.css";
+
+const THUMB_CLASS: Record<FileType, string> = {
+	pdf: s.pdf,
+	img: s.img,
+	doc: s.doc,
+	zip: s.zip,
+	vid: s.vid,
+};
+
+const FILE_ICONS: Record<FileType, React.ReactNode> = {
+	pdf: (
+		<svg viewBox="0 0 16 16">
+			<path d="M4 2h6l3 3v9a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1z" />
+			<path d="M10 2v4h3" />
+		</svg>
+	),
+	img: (
+		<svg viewBox="0 0 16 16">
+			<rect x="2" y="3" width="12" height="10" rx="1" />
+			<circle cx="5.5" cy="6.5" r="1" />
+			<path d="M2 11l3-3 3 3 2-2 4 3" />
+		</svg>
+	),
+	doc: (
+		<svg viewBox="0 0 16 16">
+			<path d="M4 2h6l3 3v9a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1z" />
+			<path d="M10 2v4h3" />
+			<path d="M5 8h6M5 10h4" />
+		</svg>
+	),
+	zip: (
+		<svg viewBox="0 0 16 16">
+			<path d="M4 2h6l3 3v9a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1z" />
+			<path d="M10 2v4h3" />
+			<path d="M8 6v6M6 8h4" />
+		</svg>
+	),
+	vid: (
+		<svg viewBox="0 0 16 16">
+			<rect x="2" y="3" width="9" height="10" rx="1" />
+			<path d="M11 7l3-2v6l-3-2" />
+		</svg>
+	),
+};
+
+interface Props {
+	file: FileItem;
+	selected: boolean;
+	onSelect: () => void;
+	onDelete: () => void;
+}
+
+export function FileCard({ file, selected, onSelect, onDelete }: Props) {
+	return (
+		<div
+			className={`${s.card} ${selected ? s.selected : ""}`}
+			onClick={onSelect}
+		>
+			<div className={`${s.thumb} ${THUMB_CLASS[file.type]}`}>
+				{FILE_ICONS[file.type]}
+			</div>
+			<div className={s.name}>{file.name}</div>
+			<div className={s.size}>{file.size}</div>
+			<span
+				className={`${s.badge} ${file.access === "public" ? s.badgePub : s.badgePriv}`}
+			>
+				{file.access === "public" ? "Общий" : "Личный"}
+			</span>
+			{selected && (
+				<button
+					type="button"
+					className={s.deleteBtn}
+					onClick={(e) => {
+						e.stopPropagation();
+						onDelete();
+					}}
+				>
+					Удалить
+				</button>
+			)}
+		</div>
+	);
+}
