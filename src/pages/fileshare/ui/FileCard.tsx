@@ -49,9 +49,10 @@ interface Props {
 	file: FileItem;
 	selected: boolean;
 	onSelect: () => void;
+	onDelete: () => void;
 }
 
-export function FileCard({ file, selected, onSelect }: Props) {
+export function FileCard({ file, selected, onSelect, onDelete }: Props) {
 	return (
 		<div
 			className={`${s.card} ${selected ? s.selected : ""}`}
@@ -67,6 +68,18 @@ export function FileCard({ file, selected, onSelect }: Props) {
 			>
 				{file.access === "public" ? "Общий" : "Личный"}
 			</span>
+			{selected && (
+				<button
+					type="button"
+					className={s.deleteBtn}
+					onClick={(e) => {
+						e.stopPropagation();
+						onDelete();
+					}}
+				>
+					Удалить
+				</button>
+			)}
 		</div>
 	);
 }

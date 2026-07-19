@@ -4,6 +4,7 @@ export interface FileSharePayload {
 	size: number;
 	content_type: string;
 	token: string;
+	catalog_id?: string | null;
 	expires_at: string | null;
 	max_downloads: number | null;
 	downloads: number;
@@ -16,6 +17,7 @@ export interface FileShareListItemPayload {
 	size: number;
 	content_type: string;
 	token: string;
+	catalog_id?: string | null;
 	downloads: number;
 	created_at: string;
 }

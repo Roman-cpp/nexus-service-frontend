@@ -4,6 +4,7 @@ export interface FileShare {
 	size: number;
 	contentType: string;
 	token: string;
+	catalogId: string | null;
 	expiresAt: string | null;
 	maxDownloads: number | null;
 	downloads: number;
@@ -16,6 +17,7 @@ export interface FileShareListItem {
 	size: number;
 	contentType: string;
 	token: string;
+	catalogId: string | null;
 	downloads: number;
 	createdAt: string;
 }
@@ -34,6 +36,7 @@ export interface FileShareList {
 
 export interface UploadFileShareDTO {
 	file: File;
+	catalogId?: string | null;
 	expiresAt?: string;
 	maxDownloads?: number;
 }

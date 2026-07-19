@@ -8,6 +8,7 @@ export async function uploadFileshareApi(
 ): Promise<HttpSuccessResponse<FileShare>> {
 	const form = new FormData();
 	form.append("file", dto.file);
+	if (dto.catalogId) form.append("catalog_id", dto.catalogId);
 	if (dto.expiresAt !== undefined) form.append("expires_at", dto.expiresAt);
 	if (dto.maxDownloads !== undefined)
 		form.append("max_downloads", String(dto.maxDownloads));
@@ -25,6 +26,7 @@ export async function uploadFileshareApi(
 			size: p.size,
 			contentType: p.content_type,
 			token: p.token,
+			catalogId: p.catalog_id ?? null,
 			expiresAt: p.expires_at,
 			maxDownloads: p.max_downloads,
 			downloads: p.downloads,

@@ -13,6 +13,7 @@ import type {
 interface FileshareFilters {
 	page?: number;
 	limit?: number;
+	catalogId?: string | null;
 }
 
 // 1. Query Keys — иерархия: сущность → тип → параметры

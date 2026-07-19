@@ -94,3 +94,23 @@
 	background: var(--surface2);
 	color: var(--text-muted);
 }
+
+.deleteBtn {
+	display: block;
+	width: 100%;
+	background: none;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	padding: 5px 0;
+	margin-top: 8px;
+	font-size: 11px;
+	font-family: var(--font);
+	color: var(--text-muted);
+	cursor: pointer;
+	transition: border-color 0.12s, color 0.12s;
+}
+
+.deleteBtn:hover {
+	border-color: #c0392b;
+	color: #c0392b;
+}

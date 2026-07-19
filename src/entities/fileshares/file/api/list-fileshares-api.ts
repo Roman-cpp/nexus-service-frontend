@@ -5,13 +5,18 @@ import type { FileShareListPayload } from "./type/type";
 interface ListParams {
 	page?: number;
 	limit?: number;
+	catalogId?: string | null;
 }
 
 export async function listFilesharesApi(
 	params?: ListParams,
 ): Promise<FileShareList> {
 	const result = await axiosClientNexus.get<FileShareListPayload>("/files", {
-		params,
+		params: {
+			page: params?.page,
+			limit: params?.limit,
+			catalog_id: params?.catalogId ?? undefined,
+		},
 	});
 
 	const raw = result.data;
@@ -23,6 +28,7 @@ export async function listFilesharesApi(
 			size: p.size,
 			contentType: p.content_type,
 			token: p.token,
+			catalogId: p.catalog_id ?? null,
 			downloads: p.downloads,
 			createdAt: p.created_at,
 		})),

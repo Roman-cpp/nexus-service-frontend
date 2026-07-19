@@ -19,6 +19,7 @@ export async function getFileshareApi(
 			size: p.size,
 			contentType: p.content_type,
 			token: p.token,
+			catalogId: p.catalog_id ?? null,
 			expiresAt: p.expires_at,
 			maxDownloads: p.max_downloads,
 			downloads: p.downloads,

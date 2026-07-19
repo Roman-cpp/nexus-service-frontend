@@ -1,7 +1,7 @@
 import { createBrowserRouter, Navigate } from "react-router";
 import { Layout } from "../../shared/ui-kit/layout/Layout";
 import { CipboardPage } from "../../pages/clipboard/ui/CipboardPage";
-import { BookmarksPage } from "../../pages/Bookmarks/ui/BookmarksPage";
+import { BookmarksPage } from "../../pages/bookmarks/ui/BookmarksPage";
 import { NotFoundPage } from "../../pages/NotFound/ui/NotFoundPage";
 import { ProfilePage } from "../../pages/profile/ui/ProfilePage";
 import { authLoader, guestLoader } from "./loaders";

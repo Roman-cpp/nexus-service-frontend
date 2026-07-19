@@ -1,4 +1,7 @@
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router";
+import type { Catalog } from "@/entities/fileshares/catalog";
+import { useCatalogStore } from "@/entities/fileshares/catalog";
 import {
 	downloadFileshareApi,
 	useFileshareStore,
@@ -8,17 +11,6 @@ import type { FileItem, FileType } from "../model/types";
 import { FileCard } from "./FileCard";
 import s from "./FileshareTestPage.module.css";
 import ps from "./FilesharePage.module.css";
-
-interface FolderItem {
-	id: string;
-	name: string;
-	parentId: string | null;
-	itemCount: number;
-}
-
-interface MockFileItem extends FileItem {
-	folderId: string | null;
-}
 
 function formatBytes(bytes: number): string {
 	if (bytes < 1024) return `${bytes} Б`;
@@ -46,7 +38,7 @@ function contentTypeToFileType(contentType: string): FileType {
 	return "doc";
 }
 
-function toMockFileItem(f: FileShareListItem): MockFileItem {
+function toFileItem(f: FileShareListItem): FileItem {
 	return {
 		id: f.id,
 		token: f.token,
@@ -56,18 +48,8 @@ function toMockFileItem(f: FileShareListItem): MockFileItem {
 		downloads: f.downloads,
 		type: contentTypeToFileType(f.contentType),
 		access: "public",
-		folderId: null,
 	};
 }
-
-const MOCK_FOLDERS: FolderItem[] = [
-	{ id: "f1", name: "Документы", parentId: null, itemCount: 5 },
-	{ id: "f2", name: "Фотографии", parentId: null, itemCount: 12 },
-	{ id: "f3", name: "Видео", parentId: null, itemCount: 3 },
-	{ id: "f4", name: "Отчёты 2024", parentId: "f1", itemCount: 8 },
-	{ id: "f5", name: "Контракты", parentId: "f1", itemCount: 4 },
-	{ id: "f6", name: "Личные фото", parentId: "f2", itemCount: 7 },
-];
 
 const FOLDER_ICON = (
 	<svg
@@ -88,13 +70,19 @@ interface BreadcrumbEntry {
 }
 
 export function FilesharePage() {
-	const [folders, setFolders] = useState<FolderItem[]>(MOCK_FOLDERS);
-	const { files: rawFiles } = useFileshareStore();
-	const files = useMemo<MockFileItem[]>(
-		() => rawFiles.map(toMockFileItem),
+	const [searchParams, setSearchParams] = useSearchParams();
+	const catalogId = searchParams.get("catalogId");
+
+	const { catalogs: currentFolders, createCatalog, deleteCatalog } =
+		useCatalogStore({ parentId: catalogId });
+	const { files: rawFiles, deleteFileshare } = useFileshareStore({
+		filters: { catalogId },
+	});
+	const currentFiles = useMemo<FileItem[]>(
+		() => rawFiles.map(toFileItem),
 		[rawFiles],
 	);
-	const [currentFolderId, setCurrentFolderId] = useState<string | null>(null);
+
 	const [breadcrumb, setBreadcrumb] = useState<BreadcrumbEntry[]>([
 		{ id: null, name: "Главная" },
 	]);
@@ -102,18 +90,19 @@ export function FilesharePage() {
 	const [showInput, setShowInput] = useState(false);
 	const [newName, setNewName] = useState("");
 
-	const currentFolders = folders.filter((f) => f.parentId === currentFolderId);
-	const currentFiles = files.filter((f) => f.folderId === currentFolderId);
-
-	function navigateInto(folder: FolderItem) {
-		setCurrentFolderId(folder.id);
+	function navigateInto(folder: Catalog) {
+		setSearchParams({ catalogId: folder.id });
 		setBreadcrumb((prev) => [...prev, { id: folder.id, name: folder.name }]);
 		setSelectedId(null);
 	}
 
 	function navigateToCrumb(index: number) {
 		const crumb = breadcrumb[index];
-		setCurrentFolderId(crumb.id);
+		if (crumb.id) {
+			setSearchParams({ catalogId: crumb.id });
+		} else {
+			setSearchParams({});
+		}
 		setBreadcrumb((prev) => prev.slice(0, index + 1));
 		setSelectedId(null);
 	}
@@ -121,15 +110,15 @@ export function FilesharePage() {
 	function createFolder() {
 		const name = newName.trim();
 		if (!name) return;
-		const folder: FolderItem = {
-			id: `f${Date.now()}`,
-			name,
-			parentId: currentFolderId,
-			itemCount: 0,
-		};
-		setFolders((prev) => [...prev, folder]);
-		setNewName("");
-		setShowInput(false);
+		createCatalog(
+			{ name, parentId: catalogId },
+			{
+				onSuccess: () => {
+					setNewName("");
+					setShowInput(false);
+				},
+			},
+		);
 	}
 
 	function handleKeyDown(e: React.KeyboardEvent) {
@@ -230,7 +219,19 @@ export function FilesharePage() {
 							>
 								<div className={s.folderThumb}>{FOLDER_ICON}</div>
 								<div className={s.folderName}>{folder.name}</div>
-								<div className={s.folderCount}>{folder.itemCount} эл.</div>
+								{selectedId === folder.id && (
+									<button
+										type="button"
+										className={s.cancelBtn}
+										onClick={(e) => {
+											e.stopPropagation();
+											deleteCatalog(folder.id);
+											setSelectedId(null);
+										}}
+									>
+										Удалить
+									</button>
+								)}
 							</div>
 						))}
 					</div>
@@ -249,6 +250,10 @@ export function FilesharePage() {
 								onSelect={() => {
 									setSelectedId(file.id);
 									downloadFileshareApi(file.token);
+								}}
+								onDelete={() => {
+									deleteFileshare(file.id);
+									setSelectedId(null);
 								}}
 							/>
 						))}
