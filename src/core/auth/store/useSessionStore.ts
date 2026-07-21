@@ -1,23 +1,19 @@
 import { create, type StateCreator } from "zustand";
 import { devtools } from "zustand/middleware";
-import { refreshTokenApi } from "../api/refresh-token-api";
+import { getMeApi } from "../api/get-me-api";
 import type { User } from "../model/user.type";
 
 type SessionState = {
 	user: User | null;
 	isAuth: boolean;
-	acessToken: string | null;
 
 	isLoading: boolean;
 };
 
 type SessionActions = {
-	fetchToken: () => Promise<void>;
-	refreshToken: () => Promise<void>;
-	setAuth: (user: User, acessToken: string) => void;
+	loadSession: () => Promise<void>;
+	setAuth: (user: User) => void;
 	setUser: (user: User) => void;
-	setAccessToken: (acessToken: string) => void;
-	setIsAuth: (isAuth: boolean) => void;
 	clearSession: () => void;
 };
 
@@ -25,7 +21,6 @@ export type SessionStore = SessionState & SessionActions;
 
 const initialState: SessionState = {
 	user: null,
-	acessToken: null,
 	isAuth: false,
 
 	isLoading: false,
@@ -33,41 +28,22 @@ const initialState: SessionState = {
 
 const createSessionSlice: StateCreator<SessionStore> = (set) => ({
 	...initialState,
-	fetchToken: async () => {
+	loadSession: async () => {
 		set({ isLoading: true });
 
 		try {
-			const res = await refreshTokenApi();
+			const res = await getMeApi();
 
-			set({
-				acessToken: res.data.accessToken,
-				isAuth: true,
-				isLoading: false,
-			});
+			set({ user: res.data.user, isAuth: true, isLoading: false });
 		} catch {
-			set({ acessToken: null, isAuth: false, isLoading: false });
+			set({ user: null, isAuth: false, isLoading: false });
 		}
 	},
-	refreshToken: async () => {
-		try {
-			const res = await refreshTokenApi();
-
-			set({ acessToken: res.data.accessToken });
-		} catch {
-			set({ acessToken: null, isAuth: false });
-		}
-	},
-	setAuth: (user, acessToken) => {
-		set({ user, acessToken, isAuth: true });
+	setAuth: (user) => {
+		set({ user, isAuth: true });
 	},
 	setUser: (user) => {
 		set({ user, isAuth: true });
-	},
-	setAccessToken: (acessToken: string) => {
-		set({ acessToken });
-	},
-	setIsAuth: (isAuth: boolean) => {
-		set({ isAuth });
 	},
 	clearSession: () => {
 		set(initialState);

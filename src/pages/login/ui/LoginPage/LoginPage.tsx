@@ -21,7 +21,7 @@ export function LoginPage() {
 		setError(null);
 		try {
 			const res = await loginApi({ email, password });
-			setAuth(res.data.user, res.data.accessToken);
+			setAuth(res.data.user);
 			navigate("/files", { replace: true });
 		} catch {
 			setError("Неверный email или пароль");

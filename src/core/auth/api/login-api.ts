@@ -1,5 +1,5 @@
 import type { HttpSuccessResponse } from "@/shared/model";
-import type { User, Role as UserRole } from "../model/user.type";
+import type { User } from "../model/user.type";
 import { axiosClientAuth } from "./axios-client-auth";
 
 interface LoginCredentials {
@@ -9,23 +9,20 @@ interface LoginCredentials {
 
 interface LoginApiPayload {
 	user: {
-		user_id: string;
+		id: string;
 		email: string;
 		first_name: string;
 		last_name: string;
-		patronymic?: string;
-		role: UserRole;
+		patronymic: string | null;
 	};
-	access_token: string;
-	refresh_token: string;
 }
 
 interface LoginResponse {
 	user: User;
-	accessToken: string;
-	refreshToken: string;
 }
 
+// Токены доступа и обновления бэкенд выдаёт только через httpOnly-куки
+// (Set-Cookie на этот же ответ) — в теле их нет.
 export async function loginApi(
 	credentials: LoginCredentials,
 ): Promise<HttpSuccessResponse<LoginResponse>> {
@@ -33,20 +30,17 @@ export async function loginApi(
 		HttpSuccessResponse<LoginApiPayload>
 	>(`/auth/login`, credentials);
 
-	const payload = result.data.data;
+	const payload = result.data.data.user;
 
 	return {
 		data: {
 			user: {
-				id: payload.user.user_id,
-				firstName: payload.user.first_name,
-				lastName: payload.user.last_name,
-				patronymic: payload.user.patronymic,
-				email: payload.user.email,
-				role: payload.user.role,
+				id: payload.id,
+				firstName: payload.first_name,
+				lastName: payload.last_name,
+				patronymic: payload.patronymic,
+				email: payload.email,
 			},
-			accessToken: payload.access_token,
-			refreshToken: payload.refresh_token,
 		},
 	};
 }

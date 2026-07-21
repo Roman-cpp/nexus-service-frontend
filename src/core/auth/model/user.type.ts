@@ -3,8 +3,5 @@ export interface User {
 	email: string;
 	firstName: string;
 	lastName: string;
-	patronymic?: string;
-	role: Role;
+	patronymic?: string | null;
 }
-
-export type Role = "admin" | "trader";

@@ -3,9 +3,8 @@ import {
 	logErrorResponse,
 	logSuccessfulResponse,
 } from "../../http-client/axios-client/lib/axios-dev-logger";
+import { refreshTokenApi } from "../api/refresh-token-api";
 import { clearSession } from "./clearSession";
-import { getToken } from "./getToken";
-import { refreshToken } from "./refreshToken";
 
 declare module "axios" {
 	interface InternalAxiosRequestConfig {
@@ -35,7 +34,9 @@ function processQueue(error: unknown) {
 
 /**
  * Axios-инстанс с baseURL сервиса за gateway + общей логикой:
- * Bearer-токен на запрос, dev-логирование, single-flight refresh на 401.
+ * dev-логирование, single-flight refresh на 401. Авторизация полностью
+ * на httpOnly-куках (withCredentials) — access-токен в JS не хранится
+ * и вручную не проставляется.
  */
 export function createApiClient(baseURL: string): AxiosInstance {
 	const instance = axios.create({
@@ -49,11 +50,6 @@ export function createApiClient(baseURL: string): AxiosInstance {
 
 	instance.interceptors.request.use((config) => {
 		config.metadata = { startTime: Date.now() };
-
-		const token = getToken();
-		if (token) {
-			config.headers.Authorization = `Bearer ${token}`;
-		}
 
 		return config;
 	});
@@ -90,19 +86,19 @@ export function createApiClient(baseURL: string): AxiosInstance {
 				isRefreshing = true;
 
 				try {
-					await refreshToken();
-
-					const newToken = getToken();
-					if (!newToken) {
-						throw new Error("No token after refresh");
-					}
+					await refreshTokenApi();
 
 					processQueue(null);
 					return instance(originalRequest);
 				} catch (refreshError) {
 					processQueue(refreshError);
+					// Редирект не форсируем здесь: это фоновый запрос, а не навигация.
+					// Хард-релоад на /login запускал бы весь бутстрап заново (включая
+					// собственный loadSession → 401 → refresh → 401 → редирект),
+					// т.е. бесконечный цикл перезагрузок для гостя без сессии.
+					// isAuth сбрасывается, и ближайший authLoader/guestLoader сам
+					// решит, нужен ли SPA-редирект на /login.
 					clearSession();
-					window.location.href = "/login";
 					return Promise.reject(refreshError);
 				} finally {
 					isRefreshing = false;

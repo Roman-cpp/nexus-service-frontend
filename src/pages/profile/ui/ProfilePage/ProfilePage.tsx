@@ -6,11 +6,6 @@ import { actionClearSession } from "@/core/auth/store/useSessionStore.actions";
 import { logoutApi } from "@/core/auth/api/logout-api";
 import s from "./ProfilePage.module.css";
 
-const ROLE_LABEL: Record<string, string> = {
-	admin: "Администратор",
-	trader: "Трейдер",
-};
-
 export function ProfilePage() {
 	const user = useSessionStore(selectUser);
 
@@ -40,9 +35,6 @@ export function ProfilePage() {
 					<div className={s.avatarName}>{user.firstName}</div>
 					<div className={s.avatarEmail}>{user.email}</div>
 				</div>
-				<span className={s.roleBadge}>
-					{ROLE_LABEL[user.role] ?? user.role}
-				</span>
 			</div>
 
 			<div className={s.sectionLabel}>Данные аккаунта</div>
@@ -50,7 +42,6 @@ export function ProfilePage() {
 			<div className={s.card}>
 				<Field label="Имя" value={user.firstName} />
 				<Field label="Электронная почта" value={user.email} />
-				<Field label="Роль" value={ROLE_LABEL[user.role] ?? user.role} />
 				<Field label="ID пользователя" value={user.id} mono />
 			</div>
 
