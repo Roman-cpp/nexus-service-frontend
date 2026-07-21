@@ -1,5 +1,12 @@
 import { redirect } from "react-router";
-import { fetchToken, getMeApi, getUser, isAuth, setUser } from "@/core/auth";
+import {
+	clearSession,
+	fetchToken,
+	getMeApi,
+	getUser,
+	isAuth,
+	setUser,
+} from "@/core/auth";
 
 export const authLoader = async () => {
 	if (!isAuth()) await fetchToken();
@@ -10,6 +17,9 @@ export const authLoader = async () => {
 			const res = await getMeApi();
 			setUser(res.data.user);
 		} catch {
+			// isAuth важно сбросить здесь: иначе guestLoader увидит isAuth=true
+			// и тут же отредиректит обратно на "/", получится вечный пинг-понг
+			clearSession();
 			return redirect("/login");
 		}
 	}

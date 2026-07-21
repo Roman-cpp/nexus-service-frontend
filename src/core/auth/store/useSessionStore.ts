@@ -37,9 +37,13 @@ const createSessionSlice: StateCreator<SessionStore> = (set) => ({
 		set({ isLoading: true });
 
 		try {
-			await refreshTokenApi();
+			const res = await refreshTokenApi();
 
-			set({ isAuth: true, isLoading: false });
+			set({
+				acessToken: res.data.accessToken,
+				isAuth: true,
+				isLoading: false,
+			});
 		} catch {
 			set({ acessToken: null, isAuth: false, isLoading: false });
 		}
