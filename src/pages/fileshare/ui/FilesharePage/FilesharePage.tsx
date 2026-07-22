@@ -8,6 +8,7 @@ import {
 } from "@/entities/fileshares/file";
 import type { FileShareListItem } from "@/entities/fileshares/file";
 import type { FileItem, FileType } from "../../model/types";
+import { ConfirmDialog } from "../ConfirmDialog";
 import { FileCard } from "../FileCard";
 import s from "./FilesharePage.module.css";
 
@@ -88,6 +89,22 @@ export function FilesharePage() {
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 	const [showInput, setShowInput] = useState(false);
 	const [newName, setNewName] = useState("");
+	const [pendingDelete, setPendingDelete] = useState<
+		| { kind: "file"; id: string; name: string }
+		| { kind: "folder"; id: string; name: string }
+		| null
+	>(null);
+
+	function confirmDelete() {
+		if (!pendingDelete) return;
+		if (pendingDelete.kind === "file") {
+			deleteFileshare(pendingDelete.id);
+		} else {
+			deleteCatalog(pendingDelete.id);
+		}
+		setSelectedId(null);
+		setPendingDelete(null);
+	}
 
 	function navigateInto(folder: Catalog) {
 		setSearchParams({ catalogId: folder.id });
@@ -224,8 +241,11 @@ export function FilesharePage() {
 										className={s.cancelBtn}
 										onClick={(e) => {
 											e.stopPropagation();
-											deleteCatalog(folder.id);
-											setSelectedId(null);
+											setPendingDelete({
+												kind: "folder",
+												id: folder.id,
+												name: folder.name,
+											});
 										}}
 									>
 										Удалить
@@ -251,8 +271,11 @@ export function FilesharePage() {
 									downloadFileshareApi(file.token);
 								}}
 								onDelete={() => {
-									deleteFileshare(file.id);
-									setSelectedId(null);
+									setPendingDelete({
+										kind: "file",
+										id: file.id,
+										name: file.name,
+									});
 								}}
 							/>
 						))}
@@ -275,6 +298,22 @@ export function FilesharePage() {
 					<span>Каталог пуст</span>
 				</div>
 			)}
+
+			<ConfirmDialog
+				open={pendingDelete !== null}
+				title={
+					pendingDelete?.kind === "folder"
+						? "Удалить каталог?"
+						: "Удалить файл?"
+				}
+				description={
+					pendingDelete
+						? `«${pendingDelete.name}» будет удалён безвозвратно.`
+						: undefined
+				}
+				onConfirm={confirmDelete}
+				onCancel={() => setPendingDelete(null)}
+			/>
 		</>
 	);
 }

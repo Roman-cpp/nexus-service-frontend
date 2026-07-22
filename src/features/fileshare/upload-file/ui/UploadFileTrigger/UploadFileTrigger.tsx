@@ -8,19 +8,20 @@ export const UploadFileTrigger = forwardRef<HTMLInputElement>((_, ref) => {
 	const catalogId = searchParams.get("catalogId");
 
 	const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-		const file = e.target.files?.[0];
-		if (!file) return;
+		const files = Array.from(e.target.files ?? []);
+		e.target.value = "";
+		if (files.length === 0) return;
 
-		uploadFileshare(
-			{ file, catalogId },
-			{ onSettled: () => (e.target.value = "") },
-		);
+		for (const file of files) {
+			uploadFileshare({ file, catalogId });
+		}
 	};
 
 	return (
 		<input
 			ref={ref}
 			type="file"
+			multiple
 			hidden
 			disabled={isUploading}
 			onChange={handleChange}

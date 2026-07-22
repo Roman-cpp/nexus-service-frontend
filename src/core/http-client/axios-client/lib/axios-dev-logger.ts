@@ -8,8 +8,16 @@ const METHOD_COLORS: Record<string, string> = {
 	DELETE: "color: #e06c75",
 };
 
-function logPayload(data: string | undefined) {
-	console.log("Payload:", data ? JSON.parse(data) : null);
+function logPayload(data: unknown) {
+	if (typeof data !== "string") {
+		console.log("Payload:", data ?? null);
+		return;
+	}
+	try {
+		console.log("Payload:", data ? JSON.parse(data) : null);
+	} catch {
+		console.log("Payload:", data);
+	}
 }
 
 export function logSuccessfulResponse(response: AxiosResponse) {
