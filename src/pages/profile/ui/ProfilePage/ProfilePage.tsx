@@ -42,7 +42,6 @@ export function ProfilePage() {
 			<div className={s.card}>
 				<Field label="Имя" value={user.firstName} />
 				<Field label="Электронная почта" value={user.email} />
-				<Field label="ID пользователя" value={user.id} mono />
 			</div>
 
 			<div className={s.sectionLabel}>Действия</div>

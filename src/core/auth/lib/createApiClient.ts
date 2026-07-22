@@ -13,23 +13,24 @@ declare module "axios" {
 	}
 }
 
-// Общий на все клиенты: если два запроса из разных сервисов словят 401
-// одновременно, refresh должен выполниться один раз, а не по разу на клиента.
-let isRefreshing = false;
-let failedQueue: Array<{
-	resolve: () => void;
-	reject: (err: unknown) => void;
-}> = [];
-
-function processQueue(error: unknown) {
-	for (const item of failedQueue) {
-		if (error) {
-			item.reject(error);
-		} else {
-			item.resolve();
-		}
+// Сериализуем refresh через именованный Web Lock — это мьютекс на уровне
+// браузера, а не JS-переменная одного модуля, поэтому работает и между
+// вкладками одного origin. Это важно: бэкенд ротирует refresh_token при
+// каждом вызове и детектит повторное использование как угон сессии — если
+// две вкладки почти одновременно рефрешат один и тот же (уже устаревший
+// у одной из них) токен, вторая попытка получает invalid_token и по
+// детектору кражи обнуляет ВСЕ сессии пользователя. При сериализации через
+// лок каждый вызов читает актуальную на этот момент refresh-куку (она не
+// кешируется в JS), поэтому лишний "повторный" refresh просто ещё раз
+// успешно ротирует токен, а не ловит false-positive угон.
+async function singleFlightRefresh(): Promise<void> {
+	if (typeof navigator !== "undefined" && "locks" in navigator) {
+		await navigator.locks.request("nexus-auth-refresh", () =>
+			refreshTokenApi(),
+		);
+		return;
 	}
-	failedQueue = [];
+	await refreshTokenApi();
 }
 
 /**
@@ -76,22 +77,12 @@ export function createApiClient(baseURL: string): AxiosInstance {
 				!originalRequest._retry &&
 				!isRefreshCall
 			) {
-				if (isRefreshing) {
-					return new Promise<void>((resolve, reject) => {
-						failedQueue.push({ resolve, reject });
-					}).then(() => instance(originalRequest));
-				}
-
 				originalRequest._retry = true;
-				isRefreshing = true;
 
 				try {
-					await refreshTokenApi();
-
-					processQueue(null);
+					await singleFlightRefresh();
 					return instance(originalRequest);
 				} catch (refreshError) {
-					processQueue(refreshError);
 					// Редирект не форсируем здесь: это фоновый запрос, а не навигация.
 					// Хард-релоад на /login запускал бы весь бутстрап заново (включая
 					// собственный loadSession → 401 → refresh → 401 → редирект),
@@ -100,8 +91,6 @@ export function createApiClient(baseURL: string): AxiosInstance {
 					// решит, нужен ли SPA-редирект на /login.
 					clearSession();
 					return Promise.reject(refreshError);
-				} finally {
-					isRefreshing = false;
 				}
 			}
 
