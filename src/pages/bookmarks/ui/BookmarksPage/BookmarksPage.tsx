@@ -272,7 +272,7 @@ export function BookmarksPage() {
 		<>
 			{error && <div className={b.emptyState}>{error}</div>}
 
-			<div className={b.sectionLabel}>Каталоги</div>
+			<div className={b.sectionLabel}>Каталоги555</div>
 			<div className={b.catalogRow}>
 				<button
 					type="button"
