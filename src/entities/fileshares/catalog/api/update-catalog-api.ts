@@ -6,10 +6,9 @@ export async function updateCatalogApi(
 	id: string,
 	dto: UpdateCatalogDTO,
 ): Promise<Catalog> {
-	const result = await axiosClientNexus.put<CatalogPayload>(
-		`/catalogs/${id}`,
-		{ name: dto.name },
-	);
+	const result = await axiosClientNexus.put<CatalogPayload>(`/catalogs/${id}`, {
+		name: dto.name,
+	});
 
 	const p = result.data;
 

@@ -3,13 +3,13 @@ import type { User } from "../model/user.type";
 import { axiosClientAuth } from "./axios-client-auth";
 
 interface GetMeApiPayload {
-  user: {
-    id: string;
-    email: string;
-    first_name: string;
-    last_name: string;
-    patronymic: string | null;
-  }
+	user: {
+		id: string;
+		email: string;
+		first_name: string;
+		last_name: string;
+		patronymic: string | null;
+	};
 }
 
 interface GetMeResponse {

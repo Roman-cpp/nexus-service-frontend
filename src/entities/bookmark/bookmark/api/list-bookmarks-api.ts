@@ -13,17 +13,14 @@ interface ListParams {
 export async function listBookmarksApi(
 	params?: ListParams,
 ): Promise<BookmarkList> {
-	const result = await axiosClientNexus.get<BookmarkListPayload>(
-		"/bookmarks",
-		{
-			params: {
-				page: params?.page,
-				limit: params?.limit,
-				group_id: params?.groupId,
-				tag: params?.tag,
-			},
+	const result = await axiosClientNexus.get<BookmarkListPayload>("/bookmarks", {
+		params: {
+			page: params?.page,
+			limit: params?.limit,
+			group_id: params?.groupId,
+			tag: params?.tag,
 		},
-	);
+	});
 
 	const raw = result.data;
 

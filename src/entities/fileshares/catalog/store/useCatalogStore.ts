@@ -4,7 +4,11 @@ import { createCatalogApi } from "../api/create-catalog-api";
 import { deleteCatalogApi } from "../api/delete-catalog-api";
 import { listCatalogsApi } from "../api/list-catalogs-api";
 import { updateCatalogApi } from "../api/update-catalog-api";
-import type { Catalog, CreateCatalogDTO, UpdateCatalogDTO } from "../model/catalog.type";
+import type {
+	Catalog,
+	CreateCatalogDTO,
+	UpdateCatalogDTO,
+} from "../model/catalog.type";
 
 export const catalogKeys = {
 	all: ["catalogs"] as const,
@@ -33,8 +37,7 @@ export const useCatalogStore = ({ parentId }: UseCatalogStoreParams) => {
 			queryClient.invalidateQueries({ queryKey: catalogKeys.lists() });
 		},
 		onError: (error: unknown) => {
-			const description =
-				error instanceof Error ? error.message : undefined;
+			const description = error instanceof Error ? error.message : undefined;
 			toast({
 				title: "Ошибка создания каталога",
 				description,

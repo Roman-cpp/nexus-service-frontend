@@ -7,9 +7,10 @@ import type { GroupPayload } from "./type/type";
 export async function createGroupApi(
 	input: CreateGroupDTO,
 ): Promise<HttpSuccessResponse<Group>> {
-	const result = await axiosClientNexus.post<
-		HttpSuccessResponse<GroupPayload>
-	>("/bookmarks/groups", input);
+	const result = await axiosClientNexus.post<HttpSuccessResponse<GroupPayload>>(
+		"/bookmarks/groups",
+		input,
+	);
 
 	const p = result.data.data;
 

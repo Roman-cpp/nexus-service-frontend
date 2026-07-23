@@ -13,6 +13,7 @@ import {
 	deleteGroupApi,
 	listGroupsApi,
 } from "@/entities/bookmark/group";
+import { ConfirmDialog } from "../ConfirmDialog";
 import b from "./BookmarksPage.module.css";
 
 const ALL_CATALOG_ID = "__all__";
@@ -105,6 +106,11 @@ export function BookmarksPage() {
 	const [editCatalogId, setEditCatalogId] = useState<string>(NO_CATALOG_ID);
 	const [isSavingEdit, setIsSavingEdit] = useState(false);
 
+	const [pendingDeleteBookmark, setPendingDeleteBookmark] =
+		useState<Bookmark | null>(null);
+	const [pendingDeleteCatalog, setPendingDeleteCatalog] =
+		useState<Group | null>(null);
+
 	const loadBookmarks = async () => {
 		const list = await listBookmarksApi({ limit: BOOKMARKS_LIMIT });
 		setBookmarks(list.data);
@@ -163,6 +169,12 @@ export function BookmarksPage() {
 		}
 	};
 
+	const handleConfirmDeleteCatalog = async () => {
+		if (!pendingDeleteCatalog) return;
+		await handleDeleteCatalog(pendingDeleteCatalog.id);
+		setPendingDeleteCatalog(null);
+	};
+
 	const handleCreateBookmark = async () => {
 		const trimmedTitle = title.trim();
 		const trimmedUrl = url.trim();
@@ -191,6 +203,12 @@ export function BookmarksPage() {
 		} catch {
 			setError("Не удалось удалить закладку");
 		}
+	};
+
+	const handleConfirmDeleteBookmark = async () => {
+		if (!pendingDeleteBookmark) return;
+		await handleDeleteBookmark(pendingDeleteBookmark.id);
+		setPendingDeleteBookmark(null);
 	};
 
 	const handleStartEdit = (bm: Bookmark) => {
@@ -278,7 +296,7 @@ export function BookmarksPage() {
 							className={b.chipDelete}
 							onClick={(e) => {
 								e.stopPropagation();
-								handleDeleteCatalog(c.id);
+								setPendingDeleteCatalog(c);
 							}}
 							aria-label={`Удалить каталог ${c.name}`}
 						>
@@ -505,7 +523,7 @@ export function BookmarksPage() {
 									<button
 										type="button"
 										className={`${b.iconBtn} ${b.iconBtnDanger}`}
-										onClick={() => handleDeleteBookmark(bm.id)}
+										onClick={() => setPendingDeleteBookmark(bm)}
 										aria-label="Удалить закладку"
 										title="Удалить закладку"
 									>
@@ -517,6 +535,30 @@ export function BookmarksPage() {
 					})}
 				</div>
 			)}
+
+			<ConfirmDialog
+				open={pendingDeleteBookmark !== null}
+				title="Удалить закладку?"
+				description={
+					pendingDeleteBookmark
+						? `«${pendingDeleteBookmark.title}» будет удалена безвозвратно.`
+						: undefined
+				}
+				onConfirm={handleConfirmDeleteBookmark}
+				onCancel={() => setPendingDeleteBookmark(null)}
+			/>
+
+			<ConfirmDialog
+				open={pendingDeleteCatalog !== null}
+				title="Удалить каталог?"
+				description={
+					pendingDeleteCatalog
+						? `«${pendingDeleteCatalog.name}» будет удалён безвозвратно.`
+						: undefined
+				}
+				onConfirm={handleConfirmDeleteCatalog}
+				onCancel={() => setPendingDeleteCatalog(null)}
+			/>
 		</>
 	);
 }

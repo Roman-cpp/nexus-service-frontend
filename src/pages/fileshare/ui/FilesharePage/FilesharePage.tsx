@@ -73,8 +73,11 @@ export function FilesharePage() {
 	const [searchParams, setSearchParams] = useSearchParams();
 	const catalogId = searchParams.get("catalogId");
 
-	const { catalogs: currentFolders, createCatalog, deleteCatalog } =
-		useCatalogStore({ parentId: catalogId });
+	const {
+		catalogs: currentFolders,
+		createCatalog,
+		deleteCatalog,
+	} = useCatalogStore({ parentId: catalogId });
 	const { files: rawFiles, deleteFileshare } = useFileshareStore({
 		filters: { catalogId },
 	});
