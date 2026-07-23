@@ -23,10 +23,10 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             set -e
-            cd "${{ vars.DEPLOY_PATH }}"
+            cd "${{ vars.DEPLOY_PATH }}/services/nexus-service-frontend"
             git fetch origin main
             git reset --hard origin/main
             cd "${{ vars.DEPLOY_PATH }}"
-            docker compose -f docker-compose-prod.yml --env-file .env.prod \
+            docker compose -f docker-compose-prod.yml \
               up -d --build nexus-service-frontend
             docker image prune -f
