@@ -23,7 +23,7 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             set -e
-            cd "${{ vars.DEPLOY_PATH }}/services/nexus-service-frontend"
+            cd "${{ vars.DEPLOY_PATH }}"
             git fetch origin main
             git reset --hard origin/main
             cd "${{ vars.DEPLOY_PATH }}"
