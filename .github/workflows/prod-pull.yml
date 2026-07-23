@@ -12,6 +12,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment: prod
     steps:
       - name: Pull & rebuild frontend on server
         uses: appleboy/ssh-action@v1.0.3
