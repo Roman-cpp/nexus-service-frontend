@@ -24,6 +24,10 @@ export const fileshareKeys = {
 		[...fileshareKeys.lists(), filters] as const,
 	details: () => [...fileshareKeys.all, "detail"] as const,
 	detail: (id: string) => [...fileshareKeys.details(), id] as const,
+	texts: () => [...fileshareKeys.all, "text"] as const,
+	text: (token: string) => [...fileshareKeys.texts(), token] as const,
+	blobs: () => [...fileshareKeys.all, "blob"] as const,
+	blob: (token: string) => [...fileshareKeys.blobs(), token] as const,
 };
 
 interface UseFileshareStoreParams {

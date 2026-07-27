@@ -1,0 +1,27 @@
+.viewport {
+	display: flex;
+	flex: 1;
+	min-height: 0;
+	background: var(--surface2);
+}
+
+/* У фрейма нет собственной высоты, а у модалки задан только `max-height`
+   (см. Modal.module.css) — процентам не от чего считаться. Поэтому повторяем
+   ту же формулу и вычитаем шапку с футером окна. */
+.frame {
+	width: 100%;
+	height: calc(min(86vh, 900px) - 114px);
+	min-height: 240px;
+	border: none;
+	display: block;
+}
+
+.state {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 240px;
+	font-family: var(--font);
+	font-size: 13px;
+	color: var(--text-muted);
+}

@@ -2,13 +2,26 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import type { Catalog } from "@/entities/fileshares/catalog";
 import { useCatalogStore } from "@/entities/fileshares/catalog";
+import type { FileShareListItem } from "@/entities/fileshares/file";
 import {
 	downloadFileshareApi,
+	isImageFile,
+	isMarkdownFile,
+	isPdfFile,
 	useFileshareStore,
 } from "@/entities/fileshares/file";
-import type { FileShareListItem } from "@/entities/fileshares/file";
+import type {
+	ImagePreviewTarget,
+	MarkdownPreviewTarget,
+	PdfPreviewTarget,
+} from "@/features/fileshare";
+import {
+	ImagePreviewModal,
+	MarkdownPreviewModal,
+	PdfPreviewModal,
+} from "@/features/fileshare";
+import { ConfirmDialog } from "@/shared/ui-kit/overlays";
 import type { FileItem, FileType } from "../../model/types";
-import { ConfirmDialog } from "../ConfirmDialog";
 import { FileCard } from "../FileCard";
 import s from "./FilesharePage.module.css";
 
@@ -29,9 +42,10 @@ function formatDate(iso: string): string {
 	return `${diffDays} дн. назад`;
 }
 
-function contentTypeToFileType(contentType: string): FileType {
-	if (contentType === "application/pdf") return "pdf";
-	if (contentType.startsWith("image/")) return "img";
+function toFileType(fileName: string, contentType: string): FileType {
+	if (isMarkdownFile(fileName, contentType)) return "md";
+	if (isPdfFile(fileName, contentType)) return "pdf";
+	if (isImageFile(fileName, contentType)) return "img";
 	if (contentType.startsWith("video/")) return "vid";
 	if (contentType.includes("zip") || contentType.includes("archive"))
 		return "zip";
@@ -46,7 +60,7 @@ function toFileItem(f: FileShareListItem): FileItem {
 		size: formatBytes(f.size),
 		date: formatDate(f.createdAt),
 		downloads: f.downloads,
-		type: contentTypeToFileType(f.contentType),
+		type: toFileType(f.fileName, f.contentType),
 		access: "public",
 	};
 }
@@ -97,6 +111,25 @@ export function FilesharePage() {
 		| { kind: "folder"; id: string; name: string }
 		| null
 	>(null);
+	const [preview, setPreview] = useState<MarkdownPreviewTarget | null>(null);
+	const [imagePreview, setImagePreview] = useState<ImagePreviewTarget | null>(
+		null,
+	);
+	const [pdfPreview, setPdfPreview] = useState<PdfPreviewTarget | null>(null);
+
+	/** Markdown, картинки и PDF открываем в модалке, остальное сразу скачиваем. */
+	function openFile(file: FileItem) {
+		setSelectedId(file.id);
+		if (file.type === "md") {
+			setPreview({ token: file.token, name: file.name });
+		} else if (file.type === "img") {
+			setImagePreview({ token: file.token, name: file.name });
+		} else if (file.type === "pdf") {
+			setPdfPreview({ token: file.token, name: file.name });
+		} else {
+			downloadFileshareApi(file.token);
+		}
+	}
 
 	function confirmDelete() {
 		if (!pendingDelete) return;
@@ -269,10 +302,7 @@ export function FilesharePage() {
 								key={file.id}
 								file={file}
 								selected={selectedId === file.id}
-								onSelect={() => {
-									setSelectedId(file.id);
-									downloadFileshareApi(file.token);
-								}}
+								onSelect={() => openFile(file)}
 								onDelete={() => {
 									setPendingDelete({
 										kind: "file",
@@ -317,6 +347,15 @@ export function FilesharePage() {
 				onConfirm={confirmDelete}
 				onCancel={() => setPendingDelete(null)}
 			/>
+
+			<MarkdownPreviewModal file={preview} onClose={() => setPreview(null)} />
+
+			<ImagePreviewModal
+				file={imagePreview}
+				onClose={() => setImagePreview(null)}
+			/>
+
+			<PdfPreviewModal file={pdfPreview} onClose={() => setPdfPreview(null)} />
 		</>
 	);
 }

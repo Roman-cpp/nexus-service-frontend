@@ -13,7 +13,7 @@ import {
 	deleteGroupApi,
 	listGroupsApi,
 } from "@/entities/bookmark/group";
-import { ConfirmDialog } from "../ConfirmDialog";
+import { ConfirmDialog } from "@/shared/ui-kit/overlays";
 import b from "./BookmarksPage.module.css";
 
 const ALL_CATALOG_ID = "__all__";

@@ -1,0 +1,60 @@
+.viewport {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	justify-content: center;
+	min-height: 0;
+	/* В исходном размере картинка вылезает за окно — прокручиваем её здесь,
+	   а не растягиваем модалку. */
+	overflow: auto;
+	padding: 18px 22px 28px;
+	background: var(--surface2);
+}
+
+.zoomBtn {
+	display: block;
+	margin: auto;
+	padding: 0;
+	background: none;
+	border: none;
+	cursor: zoom-in;
+	line-height: 0;
+}
+
+.zoomBtn[aria-pressed="true"] {
+	cursor: zoom-out;
+}
+
+.imageFit {
+	display: block;
+	max-width: 100%;
+	/* Высота модалки (см. Modal.module.css) минус её шапка, футер и отступы
+	   вьюпорта — иначе «вписанная» картинка всё равно уезжала бы под футер.
+	   Процентами не выйдет: у окна не фиксированная высота, а max-height,
+	   поэтому проценты внутри не от чего считать. */
+	max-height: calc(min(86vh, 900px) - 160px);
+	object-fit: contain;
+	border-radius: var(--radius-sm);
+}
+
+.imageFull {
+	display: block;
+	max-width: none;
+	border-radius: var(--radius-sm);
+}
+
+.state {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 240px;
+	font-family: var(--font);
+	font-size: 13px;
+	color: var(--text-muted);
+}
+
+@media (max-width: 720px) {
+	.viewport {
+		padding: 14px 16px 22px;
+	}
+}

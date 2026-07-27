@@ -15,6 +15,24 @@ export default defineConfig(({ mode }) => {
 				"@": path.resolve(__dirname, "./src"),
 			},
 		},
+		// Зависимости просмотра markdown грузятся лениво, поэтому Vite
+		// обнаружил бы их только в момент первого открытия модалки — и тут же
+		// запустил бы переоптимизацию с перезагрузкой страницы через HMR.
+		// Перечисляем их явно, чтобы пребандл случился на старте dev-сервера.
+		optimizeDeps: {
+			include: [
+				"react-markdown",
+				"remark-gfm",
+				"@shikijs/rehype/core",
+				"shiki/core",
+				"shiki/engine/javascript",
+				"@shikijs/themes/github-light",
+				"@shikijs/themes/github-dark",
+				"@shikijs/langs/typescript",
+				"@shikijs/langs/tsx",
+				"@shikijs/langs/css",
+			],
+		},
 		server: {
 			proxy: {
 				"/api": {

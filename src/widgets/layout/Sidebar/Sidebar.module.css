@@ -48,16 +48,24 @@
 	font-weight: 500;
 }
 
+/* Класс применяется и к NavLink, и к <button> (триггер модалки документации),
+   поэтому здесь же сброс собственных стилей кнопки. */
 .navItem {
 	display: flex;
 	align-items: center;
 	gap: 10px;
+	width: 100%;
 	padding: 8px 10px;
+	border: none;
+	background: none;
 	border-radius: var(--radius-sm);
 	cursor: pointer;
 	color: var(--text-muted);
+	font-family: var(--font);
 	font-size: 13px;
 	font-weight: 400;
+	text-align: left;
+	text-decoration: none;
 	margin-bottom: 2px;
 	transition:
 		background 0.12s,
