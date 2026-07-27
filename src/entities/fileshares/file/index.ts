@@ -9,6 +9,7 @@ export { uploadFileshareApi } from "./api/upload-fileshare-api";
 export { isImageFile } from "./lib/isImageFile";
 export { isMarkdownFile } from "./lib/isMarkdownFile";
 export { isPdfFile } from "./lib/isPdfFile";
+export { isTextFile } from "./lib/isTextFile";
 export type {
 	FileShare,
 	FileShareList,

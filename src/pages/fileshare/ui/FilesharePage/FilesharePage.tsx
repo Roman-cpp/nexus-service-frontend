@@ -8,17 +8,20 @@ import {
 	isImageFile,
 	isMarkdownFile,
 	isPdfFile,
+	isTextFile,
 	useFileshareStore,
 } from "@/entities/fileshares/file";
 import type {
 	ImagePreviewTarget,
 	MarkdownPreviewTarget,
 	PdfPreviewTarget,
+	TextPreviewTarget,
 } from "@/features/fileshare";
 import {
 	ImagePreviewModal,
 	MarkdownPreviewModal,
 	PdfPreviewModal,
+	TextPreviewModal,
 } from "@/features/fileshare";
 import { ConfirmDialog } from "@/shared/ui-kit/overlays";
 import type { FileItem, FileType } from "../../model/types";
@@ -46,6 +49,7 @@ function toFileType(fileName: string, contentType: string): FileType {
 	if (isMarkdownFile(fileName, contentType)) return "md";
 	if (isPdfFile(fileName, contentType)) return "pdf";
 	if (isImageFile(fileName, contentType)) return "img";
+	if (isTextFile(fileName, contentType)) return "txt";
 	if (contentType.startsWith("video/")) return "vid";
 	if (contentType.includes("zip") || contentType.includes("archive"))
 		return "zip";
@@ -116,12 +120,20 @@ export function FilesharePage() {
 		null,
 	);
 	const [pdfPreview, setPdfPreview] = useState<PdfPreviewTarget | null>(null);
+	const [textPreview, setTextPreview] = useState<TextPreviewTarget | null>(
+		null,
+	);
 
-	/** Markdown, картинки и PDF открываем в модалке, остальное сразу скачиваем. */
+	/**
+	 * Markdown, текст, картинки и PDF открываем в модалке, остальное сразу
+	 * скачиваем.
+	 */
 	function openFile(file: FileItem) {
 		setSelectedId(file.id);
 		if (file.type === "md") {
 			setPreview({ token: file.token, name: file.name });
+		} else if (file.type === "txt") {
+			setTextPreview({ token: file.token, name: file.name });
 		} else if (file.type === "img") {
 			setImagePreview({ token: file.token, name: file.name });
 		} else if (file.type === "pdf") {
@@ -349,6 +361,11 @@ export function FilesharePage() {
 			/>
 
 			<MarkdownPreviewModal file={preview} onClose={() => setPreview(null)} />
+
+			<TextPreviewModal
+				file={textPreview}
+				onClose={() => setTextPreview(null)}
+			/>
 
 			<ImagePreviewModal
 				file={imagePreview}

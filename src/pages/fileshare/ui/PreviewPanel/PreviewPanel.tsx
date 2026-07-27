@@ -8,6 +8,7 @@ const THUMB_CLASS: Record<FileType, string> = {
 	zip: s.zip,
 	vid: s.vid,
 	md: s.md,
+	txt: s.txt,
 };
 
 const PREVIEW_ICONS: Record<FileType, React.ReactNode> = {
@@ -49,6 +50,13 @@ const PREVIEW_ICONS: Record<FileType, React.ReactNode> = {
 			<rect x="1.5" y="4" width="13" height="8" rx="1" />
 			<path d="M4 10V6l2 2 2-2v4" />
 			<path d="M10.5 6v4M9 8.5l1.5 1.5L12 8.5" />
+		</svg>
+	),
+	txt: (
+		<svg viewBox="0 0 16 16">
+			<path d="M4 2h6l3 3v9a1 1 0 01-1 1H4a1 1 0 01-1-1V3a1 1 0 011-1z" />
+			<path d="M10 2v4h3" />
+			<path d="M5 8h6M5 10h6M5 12h4" />
 		</svg>
 	),
 };
