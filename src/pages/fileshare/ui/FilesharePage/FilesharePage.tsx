@@ -14,12 +14,14 @@ import {
 import type {
 	ImagePreviewTarget,
 	MarkdownPreviewTarget,
+	MediaPreviewTarget,
 	PdfPreviewTarget,
 	TextPreviewTarget,
 } from "@/features/fileshare";
 import {
 	ImagePreviewModal,
 	MarkdownPreviewModal,
+	MediaPreviewModal,
 	PdfPreviewModal,
 	TextPreviewModal,
 } from "@/features/fileshare";
@@ -51,6 +53,7 @@ function toFileType(fileName: string, contentType: string): FileType {
 	if (isImageFile(fileName, contentType)) return "img";
 	if (isTextFile(fileName, contentType)) return "txt";
 	if (contentType.startsWith("video/")) return "vid";
+	if (contentType.startsWith("audio/")) return "aud";
 	if (contentType.includes("zip") || contentType.includes("archive"))
 		return "zip";
 	return "doc";
@@ -123,10 +126,13 @@ export function FilesharePage() {
 	const [textPreview, setTextPreview] = useState<TextPreviewTarget | null>(
 		null,
 	);
+	const [mediaPreview, setMediaPreview] = useState<MediaPreviewTarget | null>(
+		null,
+	);
 
 	/**
-	 * Markdown, текст, картинки и PDF открываем в модалке, остальное сразу
-	 * скачиваем.
+	 * Markdown, текст, картинки, PDF, видео и аудио открываем в модалке,
+	 * остальное сразу скачиваем.
 	 */
 	function openFile(file: FileItem) {
 		setSelectedId(file.id);
@@ -138,6 +144,12 @@ export function FilesharePage() {
 			setImagePreview({ token: file.token, name: file.name });
 		} else if (file.type === "pdf") {
 			setPdfPreview({ token: file.token, name: file.name });
+		} else if (file.type === "vid" || file.type === "aud") {
+			setMediaPreview({
+				token: file.token,
+				name: file.name,
+				kind: file.type === "vid" ? "video" : "audio",
+			});
 		} else {
 			downloadFileshareApi(file.token);
 		}
@@ -373,6 +385,11 @@ export function FilesharePage() {
 			/>
 
 			<PdfPreviewModal file={pdfPreview} onClose={() => setPdfPreview(null)} />
+
+			<MediaPreviewModal
+				file={mediaPreview}
+				onClose={() => setMediaPreview(null)}
+			/>
 		</>
 	);
 }

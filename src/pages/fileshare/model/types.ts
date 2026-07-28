@@ -1,4 +1,12 @@
-export type FileType = "pdf" | "img" | "doc" | "zip" | "vid" | "md" | "txt";
+export type FileType =
+	| "pdf"
+	| "img"
+	| "doc"
+	| "zip"
+	| "vid"
+	| "aud"
+	| "md"
+	| "txt";
 export type AccessType = "public" | "private";
 export type StatusColor = "green" | "blue" | "amber";
 

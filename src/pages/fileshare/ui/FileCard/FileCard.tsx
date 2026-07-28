@@ -7,6 +7,7 @@ const THUMB_CLASS: Record<FileType, string> = {
 	doc: s.doc,
 	zip: s.zip,
 	vid: s.vid,
+	aud: s.aud,
 	md: s.md,
 	txt: s.txt,
 };
@@ -43,6 +44,13 @@ const FILE_ICONS: Record<FileType, React.ReactNode> = {
 		<svg viewBox="0 0 16 16">
 			<rect x="2" y="3" width="9" height="10" rx="1" />
 			<path d="M11 7l3-2v6l-3-2" />
+		</svg>
+	),
+	aud: (
+		<svg viewBox="0 0 16 16">
+			<path d="M6 10V3l6-1.5V9" />
+			<circle cx="4.5" cy="10.5" r="1.6" />
+			<circle cx="10.5" cy="9" r="1.6" />
 		</svg>
 	),
 	md: (

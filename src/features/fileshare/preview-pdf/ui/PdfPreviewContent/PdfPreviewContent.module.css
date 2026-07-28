@@ -15,13 +15,3 @@
 	border: none;
 	display: block;
 }
-
-.state {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	min-height: 240px;
-	font-family: var(--font);
-	font-size: 13px;
-	color: var(--text-muted);
-}

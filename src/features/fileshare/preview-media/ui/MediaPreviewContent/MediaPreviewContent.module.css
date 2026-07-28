@@ -1,0 +1,42 @@
+.viewport {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	justify-content: center;
+	min-height: 0;
+	padding: 18px 22px 28px;
+	background: var(--surface2);
+}
+
+/* Высота модалки (см. Modal.module.css) минус её шапка, футер и отступы
+   вьюпорта: у окна не фиксированная высота, а max-height, поэтому проценты
+   внутри не от чего считать. */
+.video {
+	display: block;
+	max-width: 100%;
+	max-height: calc(min(86vh, 900px) - 160px);
+	border-radius: var(--radius-sm);
+	background: #000;
+}
+
+.audio {
+	display: block;
+	width: 100%;
+	max-width: 520px;
+}
+
+.state {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 240px;
+	font-family: var(--font);
+	font-size: 13px;
+	color: var(--text-muted);
+}
+
+@media (max-width: 720px) {
+	.viewport {
+		padding: 14px 16px 22px;
+	}
+}

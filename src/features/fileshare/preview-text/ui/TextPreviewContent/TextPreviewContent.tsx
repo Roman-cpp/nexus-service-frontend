@@ -1,4 +1,8 @@
-import { useFileshareTextStore } from "@/entities/fileshares/file";
+import {
+	TEXT_PREVIEW_LIMIT,
+	useFileshareTextStore,
+} from "@/entities/fileshares/file";
+import { Notice } from "@/shared/ui-kit/data-display";
 import s from "./TextPreviewContent.module.css";
 
 interface Props {
@@ -6,7 +10,8 @@ interface Props {
 }
 
 export function TextPreviewContent({ token }: Props) {
-	const { text, isTextLoading, isTextError } = useFileshareTextStore({ token });
+	const { text, isTextTruncated, isTextLoading, isTextError } =
+		useFileshareTextStore({ token });
 
 	if (isTextLoading) {
 		return <div className={s.state}>Загрузка…</div>;
@@ -22,6 +27,12 @@ export function TextPreviewContent({ token }: Props) {
 
 	return (
 		<div className={s.content}>
+			{isTextTruncated && (
+				<Notice>
+					Показаны первые {TEXT_PREVIEW_LIMIT / 1024} КБ файла — скачайте его,
+					чтобы увидеть целиком.
+				</Notice>
+			)}
 			<pre className={s.text}>{text}</pre>
 		</div>
 	);

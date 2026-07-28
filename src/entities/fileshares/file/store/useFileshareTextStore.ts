@@ -23,7 +23,9 @@ export const useFileshareTextStore = ({
 	});
 
 	return {
-		text: text.data ?? null,
+		text: text.data?.text ?? null,
+		/** Показано только начало файла — остальное за кнопкой «Скачать». */
+		isTextTruncated: text.data?.truncated ?? false,
 		isTextLoading: text.isPending,
 		isTextError: text.isError,
 	};

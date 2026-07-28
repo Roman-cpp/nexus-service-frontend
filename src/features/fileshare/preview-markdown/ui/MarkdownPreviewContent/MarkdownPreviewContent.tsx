@@ -1,5 +1,8 @@
-import { useFileshareTextStore } from "@/entities/fileshares/file";
-import { Markdown } from "@/shared/ui-kit/data-display";
+import {
+	TEXT_PREVIEW_LIMIT,
+	useFileshareTextStore,
+} from "@/entities/fileshares/file";
+import { Markdown, Notice } from "@/shared/ui-kit/data-display";
 import s from "./MarkdownPreviewContent.module.css";
 
 interface Props {
@@ -7,7 +10,8 @@ interface Props {
 }
 
 export function MarkdownPreviewContent({ token }: Props) {
-	const { text, isTextLoading, isTextError } = useFileshareTextStore({ token });
+	const { text, isTextTruncated, isTextLoading, isTextError } =
+		useFileshareTextStore({ token });
 
 	if (isTextLoading) {
 		return <div className={s.state}>Загрузка…</div>;
@@ -19,6 +23,13 @@ export function MarkdownPreviewContent({ token }: Props) {
 
 	return (
 		<div className={s.content}>
+			{isTextTruncated && (
+				<Notice>
+					Показаны первые {TEXT_PREVIEW_LIMIT / 1024} КБ файла — скачайте его,
+					чтобы увидеть целиком. Разметка в конце может отрисоваться
+					неполностью.
+				</Notice>
+			)}
 			<Markdown content={text} />
 		</div>
 	);

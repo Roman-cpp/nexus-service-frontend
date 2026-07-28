@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useFileshareImageStore } from "@/entities/fileshares/file";
+import { getFilesharePreviewUrl } from "@/entities/fileshares/file";
 import s from "./ImagePreviewContent.module.css";
 
 interface Props {
@@ -9,16 +9,13 @@ interface Props {
 }
 
 export function ImagePreviewContent({ token, name }: Props) {
-	const { imageUrl, isImageLoading, isImageError } = useFileshareImageStore({
-		token,
-	});
 	const [isZoomed, setIsZoomed] = useState(false);
+	// Своего состояния загрузки нет: картинку тянет сам браузер, и он же
+	// кеширует её между открытиями модалки. Отслеживаем только сбой — на
+	// битый файл и на 415 для типа без превью (например, SVG).
+	const [isFailed, setIsFailed] = useState(false);
 
-	if (isImageLoading) {
-		return <div className={s.state}>Загрузка…</div>;
-	}
-
-	if (isImageError || imageUrl === null) {
+	if (isFailed) {
 		return <div className={s.state}>Не удалось открыть изображение</div>;
 	}
 
@@ -35,8 +32,10 @@ export function ImagePreviewContent({ token, name }: Props) {
 			>
 				<img
 					className={isZoomed ? s.imageFull : s.imageFit}
-					src={imageUrl}
+					src={getFilesharePreviewUrl(token)}
 					alt={name}
+					decoding="async"
+					onError={() => setIsFailed(true)}
 				/>
 			</button>
 		</div>

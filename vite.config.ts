@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
+import { VitePWA } from "vite-plugin-pwa";
 import path from "path";
 
 // https://vite.dev/config/
@@ -9,7 +10,62 @@ export default defineConfig(({ mode }) => {
 		env.VITE_SERVICE_GATEWAY_DEV_PROXY_TARGET ?? "http://localhost:8080";
 
 	return {
-		plugins: [react()],
+		plugins: [
+			react(),
+			VitePWA({
+				// Новая сборка активируется сама, без тоста «доступна новая версия»:
+				// приложение не держит несохранённого состояния, ради которого стоило
+				// бы откладывать перезагрузку.
+				registerType: "autoUpdate",
+				// Регистрация SW вставляется в бандл — main.tsx править не нужно.
+				injectRegister: "auto",
+				// Файлы из public/, на которые нет ссылок в бандле: иконки манифеста
+				// плагин добавляет сам, а эти два — нет.
+				includeAssets: ["favicon.svg", "img/apple-touch-icon.png"],
+				manifest: {
+					name: "Fileshare",
+					short_name: "Fileshare",
+					description: "Файлы, буфер обмена и закладки в одном месте",
+					lang: "ru",
+					start_url: "/",
+					scope: "/",
+					display: "standalone",
+					orientation: "any",
+					// Манифест не умеет в prefers-color-scheme, поэтому здесь светлая
+					// тема; тёмную подхватывает <meta name="theme-color" media=…>
+					// в index.html.
+					background_color: "#f7f6f2",
+					theme_color: "#f7f6f2",
+					icons: [
+						{
+							src: "img/pwa-192x192.png",
+							sizes: "192x192",
+							type: "image/png",
+						},
+						{
+							src: "img/pwa-512x512.png",
+							sizes: "512x512",
+							type: "image/png",
+						},
+						{
+							src: "img/maskable-512x512.png",
+							sizes: "512x512",
+							type: "image/png",
+							purpose: "maskable",
+						},
+					],
+				},
+				workbox: {
+					// SPA-фолбэк: /files, /bookmarks и прочие маршруты отдают
+					// index.html, дальше разбирает React Router.
+					navigateFallback: "/index.html",
+					// Без этого SW вернул бы HTML вместо ответа бэкенда. Все запросы
+					// проекта — и API, и скачивание с предпросмотром файлов — идут под
+					// /api (см. VITE_SERVICE_*), поэтому одного правила достаточно.
+					navigateFallbackDenylist: [/^\/api/],
+				},
+			}),
+		],
 		resolve: {
 			alias: {
 				"@": path.resolve(__dirname, "./src"),
