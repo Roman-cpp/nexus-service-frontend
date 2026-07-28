@@ -35,7 +35,12 @@ const NAV_MAIN = [
 	},
 ];
 
-export function SidebarContent() {
+type SidebarContentProps = {
+	/** Вызывается после перехода по ссылке — в мобильном drawer'е закрывает панель. */
+	onNavigate?: () => void;
+};
+
+export function SidebarContent({ onNavigate }: SidebarContentProps) {
 	return (
 		<>
 			<div className={s.logo}>
@@ -58,6 +63,7 @@ export function SidebarContent() {
 							`${s.navItem} ${isActive ? s.navItemActive : ""}`
 						}
 						style={{ textDecoration: "none" }}
+						onClick={onNavigate}
 					>
 						{item.icon}
 						{item.label}

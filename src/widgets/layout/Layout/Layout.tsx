@@ -18,7 +18,7 @@ export function Layout() {
 				onClick={() => setDrawerOpen(false)}
 			/>
 			<div className={`${s.drawer} ${drawerOpen ? s.drawerOpen : ""}`}>
-				<SidebarContent />
+				<SidebarContent onNavigate={() => setDrawerOpen(false)} />
 			</div>
 			<aside className={s.sidebar}>
 				<SidebarContent />
