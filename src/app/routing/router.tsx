@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from "react-router";
 import { Layout } from "@/widgets/layout";
 import { CipboardPage } from "@/pages/clipboard";
 import { BookmarksPage } from "@/pages/bookmarks";
+import { CalendarPage } from "@/pages/calendar";
 import { NotFoundPage } from "@/pages/not-found";
 import { ProfilePage } from "@/pages/profile";
 import { authLoader, guestLoader } from "./loaders";
@@ -17,6 +18,7 @@ const routeConfig = [
 			{ path: "files", element: <FilesharePage /> },
 			{ path: "сlipboard", element: <CipboardPage /> },
 			{ path: "bookmarks", element: <BookmarksPage /> },
+			{ path: "calendar", element: <CalendarPage /> },
 			{ path: "profile", element: <ProfilePage /> },
 		],
 	},
