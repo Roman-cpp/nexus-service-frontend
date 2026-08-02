@@ -43,6 +43,15 @@ const NAV_MAIN = [
 			</svg>
 		),
 	},
+	{
+		path: "/chat",
+		label: "Чаты",
+		icon: (
+			<svg viewBox="0 0 16 16">
+				<path d="M2.5 3.5h11a1 1 0 011 1v6a1 1 0 01-1 1H6l-3.5 2.5v-2.5h-.5a1 1 0 01-1-1v-6a1 1 0 011-1z" />
+			</svg>
+		),
+	},
 ];
 
 type SidebarContentProps = {

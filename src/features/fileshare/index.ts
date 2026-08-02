@@ -8,4 +8,4 @@ export type { PdfPreviewTarget } from "./preview-pdf";
 export { PdfPreviewModal } from "./preview-pdf";
 export type { TextPreviewTarget } from "./preview-text";
 export { TextPreviewModal } from "./preview-text";
-export { UploadFileTrigger } from "./upload-file";
+export { FileDropZone, UploadFileTrigger } from "./upload-file";

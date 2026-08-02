@@ -19,6 +19,7 @@ import type {
 	TextPreviewTarget,
 } from "@/features/fileshare";
 import {
+	FileDropZone,
 	ImagePreviewModal,
 	MarkdownPreviewModal,
 	MediaPreviewModal,
@@ -208,7 +209,7 @@ export function FilesharePage() {
 	const isEmpty = currentFolders.length === 0 && currentFiles.length === 0;
 
 	return (
-		<>
+		<FileDropZone catalogId={catalogId}>
 			<div className={s.toolbar}>
 				<nav className={s.breadcrumb}>
 					{breadcrumb.map((crumb, i) => (
@@ -353,6 +354,9 @@ export function FilesharePage() {
 						<path d="M6 14a4 4 0 014-4h7.757a2 2 0 011.414.586L22 14H38a4 4 0 014 4v18a4 4 0 01-4 4H10a4 4 0 01-4-4V14z" />
 					</svg>
 					<span>Каталог пуст</span>
+					<span className={s.emptyHint}>
+						Перетащите файлы сюда, чтобы загрузить
+					</span>
 				</div>
 			)}
 
@@ -390,6 +394,6 @@ export function FilesharePage() {
 				file={mediaPreview}
 				onClose={() => setMediaPreview(null)}
 			/>
-		</>
+		</FileDropZone>
 	);
 }

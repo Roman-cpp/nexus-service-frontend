@@ -1,0 +1,120 @@
+.zone {
+	position: relative;
+	min-height: 100%;
+}
+
+.overlay {
+	position: fixed;
+	z-index: 150;
+	/* Оверлей не должен перехватывать drag-события у зоны. */
+	pointer-events: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+	border-radius: var(--radius-lg);
+	border: 1.5px dashed var(--accent);
+	background: color-mix(in srgb, var(--accent) 12%, transparent);
+	backdrop-filter: blur(1px);
+	animation: dropFadeIn 0.12s ease-out;
+}
+
+.card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	padding: 20px 28px;
+	border-radius: var(--radius);
+	background: var(--surface);
+	border: 1px solid var(--border);
+	box-shadow: var(--shadow-md);
+	text-align: center;
+}
+
+.iconWrap {
+	width: 40px;
+	height: 40px;
+	border-radius: 12px;
+	background: var(--accent-light);
+	color: var(--accent);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-bottom: 6px;
+}
+
+.iconWrap svg {
+	width: 18px;
+	height: 18px;
+}
+
+.title {
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--text);
+}
+
+.sub {
+	font-size: 12px;
+	color: var(--text-faint);
+}
+
+.progress {
+	position: fixed;
+	left: 24px;
+	bottom: 24px;
+	z-index: 140;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 14px;
+	border-radius: var(--radius);
+	background: var(--surface);
+	border: 1px solid var(--border-md);
+	box-shadow: var(--shadow-md);
+	font-size: 12px;
+	color: var(--text-muted);
+	font-family: var(--mono);
+}
+
+.spinner {
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	border: 2px solid var(--border-md);
+	border-top-color: var(--accent);
+	animation: dropSpin 0.7s linear infinite;
+}
+
+@keyframes dropFadeIn {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+@keyframes dropSpin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (max-width: 640px) {
+	.progress {
+		left: 14px;
+		bottom: 14px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.overlay {
+		animation: none;
+	}
+
+	.spinner {
+		animation-duration: 2s;
+	}
+}
