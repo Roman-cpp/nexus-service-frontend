@@ -10,12 +10,14 @@ export { listFilesharesApi } from "./api/list-fileshares-api";
 export { updateFileshareApi } from "./api/update-fileshare-api";
 export { uploadFileshareApi } from "./api/upload-fileshare-api";
 
+export { describeUploadError } from "./lib/describeUploadError";
 export { getFileshareDownloadUrl } from "./lib/getFileshareDownloadUrl";
 export { getFilesharePreviewUrl } from "./lib/getFilesharePreviewUrl";
 export { isImageFile } from "./lib/isImageFile";
 export { isMarkdownFile } from "./lib/isMarkdownFile";
 export { isPdfFile } from "./lib/isPdfFile";
 export { isTextFile } from "./lib/isTextFile";
+export { MAX_UPLOAD_SIZE, validateUploadFile } from "./lib/validateUploadFile";
 export type {
 	FileShare,
 	FileShareList,

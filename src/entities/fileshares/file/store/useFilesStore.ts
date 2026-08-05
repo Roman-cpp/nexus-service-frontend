@@ -5,6 +5,8 @@ import { getFileshareApi } from "../api/get-fileshare-api";
 import { listFilesharesApi } from "../api/list-fileshares-api";
 import { updateFileshareApi } from "../api/update-fileshare-api";
 import { uploadFileshareApi } from "../api/upload-fileshare-api";
+import { describeUploadError } from "../lib/describeUploadError";
+import { validateUploadFile } from "../lib/validateUploadFile";
 import type {
 	FileShare,
 	FileShareList,
@@ -55,8 +57,12 @@ export const useFileshareStore = ({
 
 	// 3. Мутации
 	const uploadFileshare = useMutation({
-		mutationFn: async (dto: UploadFileShareDTO) =>
-			(await uploadFileshareApi(dto)).data,
+		mutationFn: async (dto: UploadFileShareDTO) => {
+			const problem = validateUploadFile(dto.file);
+			if (problem) throw new Error(problem);
+
+			return (await uploadFileshareApi(dto)).data;
+		},
 		onSuccess: (_data, vars) => {
 			toast({
 				title: "Файл загружен",
@@ -65,10 +71,10 @@ export const useFileshareStore = ({
 			});
 			queryClient.invalidateQueries({ queryKey: fileshareKeys.lists() });
 		},
-		onError: (_error, vars) => {
+		onError: (error, vars) => {
 			toast({
-				title: "Ошибка загрузки",
-				description: vars.file.name,
+				title: `Не удалось загрузить «${vars.file.name}»`,
+				description: describeUploadError(error),
 				variant: "error",
 			});
 		},
