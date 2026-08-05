@@ -33,6 +33,46 @@ const NAV_MAIN = [
 			</svg>
 		),
 	},
+	{
+		path: "/calendar",
+		label: "Календарь",
+		icon: (
+			<svg viewBox="0 0 16 16">
+				<rect x="2" y="3" width="12" height="11" rx="1" />
+				<path d="M2 6.5h12M5.5 2v2.5M10.5 2v2.5" />
+			</svg>
+		),
+	},
+	// {
+	// 	path: "/notes",
+	// 	label: "Заметки",
+	// 	icon: (
+	// 		<svg viewBox="0 0 16 16">
+	// 			<path d="M3.5 2.5h6L12.5 5.5v8h-9z" />
+	// 			<path d="M9.5 2.5v3h3" />
+	// 			<path d="M5.5 8.5h5M5.5 11h3" />
+	// 		</svg>
+	// 	),
+	// },
+	// {
+	// 	path: "/tasks",
+	// 	label: "Задачи",
+	// 	icon: (
+	// 		<svg viewBox="0 0 16 16">
+	// 			<rect x="2.5" y="2.5" width="11" height="11" rx="1.5" />
+	// 			<path d="M5.5 8l1.8 1.8L11 6" />
+	// 		</svg>
+	// 	),
+	// },
+	// {
+	// 	path: "/chat",
+	// 	label: "Чаты",
+	// 	icon: (
+	// 		<svg viewBox="0 0 16 16">
+	// 			<path d="M2.5 3.5h11a1 1 0 011 1v6a1 1 0 01-1 1H6l-3.5 2.5v-2.5h-.5a1 1 0 01-1-1v-6a1 1 0 011-1z" />
+	// 		</svg>
+	// 	),
+	// },
 ];
 
 type SidebarContentProps = {

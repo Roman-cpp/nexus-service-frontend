@@ -9,6 +9,7 @@ export { getFileshareApi } from "./api/get-fileshare-api";
 export { listFilesharesApi } from "./api/list-fileshares-api";
 export { uploadFileshareApi } from "./api/upload-fileshare-api";
 
+export { getFileshareDownloadUrl } from "./lib/getFileshareDownloadUrl";
 export { getFilesharePreviewUrl } from "./lib/getFilesharePreviewUrl";
 export { isImageFile } from "./lib/isImageFile";
 export { isMarkdownFile } from "./lib/isMarkdownFile";

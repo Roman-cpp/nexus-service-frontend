@@ -315,6 +315,15 @@
 	opacity: 0.35;
 }
 
+.empty span + span {
+	margin-top: -6px;
+}
+
+.emptyHint {
+	font-size: 12px;
+	opacity: 0.8;
+}
+
 @media (max-width: 1024px) {
 	.filesGrid {
 		grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));

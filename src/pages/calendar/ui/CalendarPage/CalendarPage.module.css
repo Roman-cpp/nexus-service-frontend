@@ -1,0 +1,417 @@
+/* ── Панель управления месяцем ── */
+
+.toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 16px;
+}
+
+.monthTitle {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	font-size: 17px;
+	font-weight: 600;
+	color: var(--text);
+}
+
+.monthYear {
+	font-size: 13px;
+	font-family: var(--mono);
+	font-weight: 400;
+	color: var(--text-faint);
+}
+
+.toolbarActions {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-shrink: 0;
+}
+
+.iconBtn {
+	width: 30px;
+	height: 30px;
+	border-radius: var(--radius-sm);
+	border: 1px solid var(--border);
+	background: var(--surface);
+	color: var(--text-muted);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	transition:
+		background 0.15s,
+		color 0.15s,
+		border-color 0.15s;
+}
+
+.iconBtn:hover {
+	border-color: var(--accent);
+	color: var(--text);
+}
+
+.iconBtn svg {
+	width: 14px;
+	height: 14px;
+	stroke: currentColor;
+	fill: none;
+	stroke-width: 1.6;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.todayBtn {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	color: var(--text-muted);
+	padding: 6px 14px;
+	font-size: 12px;
+	font-weight: 500;
+	cursor: pointer;
+	white-space: nowrap;
+	transition:
+		color 0.15s,
+		border-color 0.15s;
+}
+
+.todayBtn:hover {
+	border-color: var(--accent);
+	color: var(--text);
+}
+
+/* ── Сетка календаря ── */
+
+.calendarCard {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+	overflow: hidden;
+	margin-bottom: 24px;
+}
+
+.weekdayRow {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	border-bottom: 1px solid var(--border);
+	background: var(--surface2);
+}
+
+.weekday {
+	padding: 8px 6px;
+	text-align: center;
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+}
+
+.day {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 4px;
+	min-height: 92px;
+	padding: 6px 8px;
+	border: none;
+	border-right: 1px solid var(--border);
+	border-bottom: 1px solid var(--border);
+	background: var(--surface);
+	font-family: inherit;
+	text-align: left;
+	cursor: pointer;
+	transition: background 0.12s;
+}
+
+.day:nth-child(7n) {
+	border-right: none;
+}
+
+.day:nth-last-child(-n + 7) {
+	border-bottom: none;
+}
+
+.day:hover {
+	background: var(--surface2);
+}
+
+.dayNumber {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	font-size: 12.5px;
+	font-weight: 500;
+	color: var(--text);
+	flex-shrink: 0;
+}
+
+.dayWeekend .dayNumber {
+	color: var(--text-muted);
+}
+
+.dayOutside {
+	background: var(--bg);
+	/* Дни соседних месяцев приглушены — заметку тушим через переменную, чтобы
+	   не плодить вложенные селекторы. */
+	--day-note-opacity: 0.6;
+}
+
+.dayOutside .dayNumber {
+	color: var(--text-faint);
+}
+
+.dayToday .dayNumber {
+	background: var(--accent);
+	color: #fff;
+	font-weight: 600;
+}
+
+.dayWithNote::after {
+	content: "";
+	position: absolute;
+	top: 12px;
+	right: 8px;
+	width: 5px;
+	height: 5px;
+	border-radius: 50%;
+	background: var(--accent);
+}
+
+.dayNote {
+	opacity: var(--day-note-opacity, 1);
+	font-size: 11px;
+	line-height: 1.35;
+	color: var(--accent-dark, var(--accent));
+	background: var(--accent-light);
+	border-radius: 6px;
+	padding: 3px 6px;
+	overflow: hidden;
+	display: -webkit-box;
+	-webkit-line-clamp: 3;
+	-webkit-box-orient: vertical;
+	word-break: break-word;
+}
+
+/* ── Список замечаний месяца ── */
+
+.sectionLabel {
+	font-size: 11px;
+	color: var(--text-faint);
+	margin-bottom: 10px;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	font-weight: 500;
+}
+
+.card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+	overflow: hidden;
+	margin-bottom: 24px;
+}
+
+.noteRow {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	padding: 10px 16px;
+	border: none;
+	border-bottom: 1px solid var(--border);
+	background: transparent;
+	font-family: inherit;
+	text-align: left;
+	cursor: pointer;
+	transition: background 0.12s;
+}
+
+.noteRow:last-child {
+	border-bottom: none;
+}
+
+.noteRow:hover {
+	background: var(--surface2);
+}
+
+.noteDate {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	width: 34px;
+	height: 34px;
+	border-radius: 10px;
+	background: var(--accent-light);
+	color: var(--accent-dark, var(--accent));
+	flex-shrink: 0;
+}
+
+.noteDay {
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1;
+}
+
+.noteWeekday {
+	font-size: 9px;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	opacity: 0.75;
+}
+
+.noteText {
+	flex: 1;
+	min-width: 0;
+	font-size: 13.5px;
+	color: var(--text);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.emptyState {
+	padding: 32px 24px;
+	text-align: center;
+	color: var(--text-faint);
+	font-size: 13px;
+	background: var(--surface);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+	margin-bottom: 24px;
+}
+
+.emptyIcon {
+	display: block;
+	margin: 0 auto 10px;
+	width: 30px;
+	height: 30px;
+	color: var(--text-faint);
+	opacity: 0.6;
+}
+
+.emptyIcon svg {
+	width: 100%;
+	height: 100%;
+	stroke: currentColor;
+	fill: none;
+	stroke-width: 1.3;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+/* ── Окно редактирования замечания ── */
+
+.noteInput {
+	width: 100%;
+	resize: vertical;
+	background: var(--surface);
+	border: 1px solid var(--border-md, var(--border));
+	border-radius: var(--radius-sm);
+	padding: 10px 12px;
+	font-size: 13px;
+	font-family: var(--mono);
+	line-height: 1.5;
+	color: var(--text);
+	outline: none;
+	transition: border-color 0.15s;
+}
+
+.noteInput:focus {
+	border-color: var(--accent);
+}
+
+.modalFooter {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+.deleteBtn {
+	margin-right: auto;
+	background: transparent;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	color: var(--text-muted);
+	padding: 7px 14px;
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+	transition:
+		background 0.15s,
+		color 0.15s;
+}
+
+.deleteBtn:hover {
+	background: rgba(229, 62, 62, 0.12);
+	color: var(--error, #e53e3e);
+}
+
+.cancelBtn {
+	background: transparent;
+	color: var(--text-muted);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	padding: 7px 14px;
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background 0.15s;
+	white-space: nowrap;
+}
+
+.cancelBtn:hover {
+	background: var(--border);
+}
+
+.saveBtn {
+	background: var(--accent);
+	color: #fff;
+	border: none;
+	border-radius: var(--radius-sm);
+	padding: 7px 16px;
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: opacity 0.15s;
+	white-space: nowrap;
+}
+
+.saveBtn:hover {
+	opacity: 0.85;
+}
+
+@media (max-width: 640px) {
+	.day {
+		min-height: 64px;
+		padding: 4px 5px;
+	}
+
+	.dayNote {
+		display: none;
+	}
+
+	.dayWithNote::after {
+		top: auto;
+		bottom: 8px;
+		left: 50%;
+		right: auto;
+		transform: translateX(-50%);
+	}
+}
