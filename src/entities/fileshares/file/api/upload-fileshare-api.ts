@@ -15,7 +15,14 @@ export async function uploadFileshareApi(
 
 	const result = await axiosClientNexus.post<
 		HttpSuccessResponse<FileSharePayload>
-	>("/files", form, { headers: { "Content-Type": "multipart/form-data" } });
+	>("/files", form, {
+		headers: { "Content-Type": "multipart/form-data" },
+		// Общий таймаут клиента (15 с) отсчитывается на весь запрос, включая
+		// отправку тела, и рвёт загрузку на полпути: с телефона по мобильной
+		// сети в 15 секунд укладывается разве что фотография. Ждём столько,
+		// сколько нужно, — обрыв связи запрос всё равно завершит ошибкой.
+		timeout: 0,
+	});
 
 	const p = result.data.data;
 

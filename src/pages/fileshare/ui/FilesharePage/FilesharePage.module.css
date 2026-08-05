@@ -154,12 +154,15 @@
 	align-items: center;
 	gap: 2px;
 	flex-wrap: wrap;
+	/* крошки не должны раздвигать панель шире экрана */
+	min-width: 0;
 }
 
 .breadcrumbEntry {
 	display: flex;
 	align-items: center;
 	gap: 2px;
+	min-width: 0;
 }
 
 .sep {
@@ -178,6 +181,11 @@
 	border-radius: var(--radius-sm);
 	transition: background 0.12s;
 	font-family: var(--font);
+	/* длинное имя каталога сжимается до многоточия, а не рвёт строку панели */
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .crumbBtn:hover:not(:disabled) {
@@ -249,6 +257,9 @@
 	border-radius: var(--radius);
 	padding: 14px 12px 12px;
 	cursor: pointer;
+	/* см. комментарий в FileCard.module.css: длинное имя каталога иначе
+	   распирает колонку сетки шире экрана */
+	min-width: 0;
 	transition:
 		border-color 0.12s,
 		box-shadow 0.12s,
@@ -371,5 +382,30 @@
 	.filesGrid {
 		grid-template-columns: repeat(2, 1fr);
 		gap: 8px;
+	}
+
+	/* в строку панель уже не помещается: крошки сверху, кнопка под ними */
+	.toolbar {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 10px;
+	}
+
+	.newFolderBtn {
+		justify-content: center;
+	}
+
+	/* поле занимает всю ширину, кнопки делят строку под ним пополам */
+	.createRow {
+		flex-wrap: wrap;
+	}
+
+	.createRow .textInput {
+		flex-basis: 100%;
+	}
+
+	.createRow .sendBtn,
+	.createRow .cancelBtn {
+		flex: 1;
 	}
 }
