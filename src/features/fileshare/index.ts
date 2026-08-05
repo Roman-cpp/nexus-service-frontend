@@ -1,3 +1,4 @@
+export { CopyLinkButton } from "./copy-link";
 export type { ImagePreviewTarget } from "./preview-image";
 export { ImagePreviewModal } from "./preview-image";
 export type { MarkdownPreviewTarget } from "./preview-markdown";

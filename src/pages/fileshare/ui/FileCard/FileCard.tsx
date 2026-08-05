@@ -1,3 +1,4 @@
+import { CopyLinkButton } from "@/features/fileshare";
 import type { FileItem, FileType } from "../../model/types";
 import s from "./FileCard.module.css";
 
@@ -93,16 +94,19 @@ export function FileCard({ file, selected, onSelect, onDelete }: Props) {
 				{file.access === "public" ? "Общий" : "Личный"}
 			</span>
 			{selected && (
-				<button
-					type="button"
-					className={s.deleteBtn}
-					onClick={(e) => {
-						e.stopPropagation();
-						onDelete();
-					}}
-				>
-					Удалить
-				</button>
+				<>
+					<CopyLinkButton token={file.token} className={s.copyBtn} />
+					<button
+						type="button"
+						className={s.deleteBtn}
+						onClick={(e) => {
+							e.stopPropagation();
+							onDelete();
+						}}
+					>
+						Удалить
+					</button>
+				</>
 			)}
 		</div>
 	);

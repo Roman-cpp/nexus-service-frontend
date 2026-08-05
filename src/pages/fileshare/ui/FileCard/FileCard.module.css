@@ -107,6 +107,30 @@
 	color: var(--text-muted);
 }
 
+/* Соседние вертикальные margin'ы схлопываются, поэтому между .copyBtn и
+   .deleteBtn остаётся ровно 8px, а не 16px. */
+.copyBtn {
+	display: block;
+	width: 100%;
+	background: none;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	padding: 5px 0;
+	margin-top: 8px;
+	font-size: 11px;
+	font-family: var(--font);
+	color: var(--text-muted);
+	cursor: pointer;
+	transition:
+		border-color 0.12s,
+		color 0.12s;
+}
+
+.copyBtn:hover {
+	border-color: var(--accent);
+	color: var(--accent-dark);
+}
+
 .deleteBtn {
 	display: block;
 	width: 100%;
