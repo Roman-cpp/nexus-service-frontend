@@ -1,4 +1,5 @@
-import { CopyLinkButton } from "@/features/fileshare";
+import type { ContextMenuAnchor } from "@/shared/ui-kit/overlays";
+import { anchorFromElement, anchorFromPointer } from "@/shared/ui-kit/overlays";
 import type { FileItem, FileType } from "../../model/types";
 import s from "./FileCard.module.css";
 
@@ -70,19 +71,47 @@ const FILE_ICONS: Record<FileType, React.ReactNode> = {
 	),
 };
 
+const MENU_ICON = (
+	<svg viewBox="0 0 16 16" aria-hidden="true">
+		<circle cx="3.5" cy="8" r="1.2" />
+		<circle cx="8" cy="8" r="1.2" />
+		<circle cx="12.5" cy="8" r="1.2" />
+	</svg>
+);
+
 interface Props {
 	file: FileItem;
 	selected: boolean;
 	onSelect: () => void;
-	onDelete: () => void;
+	/** Контекстное меню: правый клик по карточке или кнопка «…». */
+	onMenu: (anchor: ContextMenuAnchor) => void;
 }
 
-export function FileCard({ file, selected, onSelect, onDelete }: Props) {
+export function FileCard({ file, selected, onSelect, onMenu }: Props) {
 	return (
 		<div
 			className={`${s.card} ${selected ? s.selected : ""}`}
 			onClick={onSelect}
+			onContextMenu={(e) => {
+				e.preventDefault();
+				onMenu(anchorFromPointer(e));
+			}}
 		>
+			{/* кнопка дублирует правый клик: на тач-устройствах его нет,
+			    а с клавиатуры до меню иначе не добраться */}
+			<button
+				type="button"
+				className={s.menuBtn}
+				aria-label={`Действия с файлом «${file.name}»`}
+				title="Действия"
+				onClick={(e) => {
+					e.stopPropagation();
+					onMenu(anchorFromElement(e.currentTarget));
+				}}
+			>
+				{MENU_ICON}
+			</button>
+
 			<div className={`${s.thumb} ${THUMB_CLASS[file.type]}`}>
 				{FILE_ICONS[file.type]}
 			</div>
@@ -93,21 +122,6 @@ export function FileCard({ file, selected, onSelect, onDelete }: Props) {
 			>
 				{file.access === "public" ? "Общий" : "Личный"}
 			</span>
-			{selected && (
-				<>
-					<CopyLinkButton token={file.token} className={s.copyBtn} />
-					<button
-						type="button"
-						className={s.deleteBtn}
-						onClick={(e) => {
-							e.stopPropagation();
-							onDelete();
-						}}
-					>
-						Удалить
-					</button>
-				</>
-			)}
 		</div>
 	);
 }

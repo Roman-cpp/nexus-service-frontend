@@ -1,0 +1,66 @@
+.body {
+	padding: 16px;
+}
+
+.input {
+	width: 100%;
+	padding: 8px 10px;
+	font-family: var(--font);
+	font-size: 13px;
+	color: var(--text);
+	background: var(--surface);
+	border: 1px solid var(--border-md);
+	border-radius: var(--radius-sm);
+	outline: none;
+	transition: border-color 0.12s;
+}
+
+.input:focus {
+	border-color: var(--accent);
+}
+
+.hint {
+	margin: 8px 0 0;
+	font-family: var(--font);
+	font-size: 12px;
+	line-height: 1.4;
+	color: var(--text-faint);
+}
+
+.cancelBtn {
+	background: none;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	padding: 7px 14px;
+	font-family: var(--font);
+	font-size: 13px;
+	color: var(--text-muted);
+	cursor: pointer;
+	transition: border-color 0.12s;
+}
+
+.cancelBtn:hover {
+	border-color: var(--border-md);
+}
+
+.submitBtn {
+	background: var(--accent);
+	color: #fff;
+	border: none;
+	border-radius: var(--radius-sm);
+	padding: 7px 14px;
+	font-family: var(--font);
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: opacity 0.12s;
+}
+
+.submitBtn:hover:not(:disabled) {
+	opacity: 0.85;
+}
+
+.submitBtn:disabled {
+	opacity: 0.5;
+	cursor: default;
+}

@@ -15,18 +15,32 @@ import type {
 	ImagePreviewTarget,
 	MarkdownPreviewTarget,
 	MediaPreviewTarget,
+	MoveFileTarget,
 	PdfPreviewTarget,
+	RenameTarget,
 	TextPreviewTarget,
 } from "@/features/fileshare";
 import {
+	copyFileshareLink,
 	FileDropZone,
 	ImagePreviewModal,
 	MarkdownPreviewModal,
 	MediaPreviewModal,
+	MoveFileModal,
 	PdfPreviewModal,
+	RenameEntryModal,
 	TextPreviewModal,
 } from "@/features/fileshare";
-import { ConfirmDialog } from "@/shared/ui-kit/overlays";
+import type {
+	ContextMenuAnchor,
+	ContextMenuItem,
+} from "@/shared/ui-kit/overlays";
+import {
+	anchorFromElement,
+	anchorFromPointer,
+	ConfirmDialog,
+	ContextMenu,
+} from "@/shared/ui-kit/overlays";
 import type { FileItem, FileType } from "../../model/types";
 import { FileCard } from "../FileCard";
 import s from "./FilesharePage.module.css";
@@ -86,9 +100,59 @@ const FOLDER_ICON = (
 	</svg>
 );
 
+const RENAME_ICON = (
+	<svg viewBox="0 0 16 16" aria-hidden="true">
+		<path d="M11 2.5l2.5 2.5-8 8-3 .5.5-3z" />
+	</svg>
+);
+
+const MOVE_ICON = (
+	<svg viewBox="0 0 16 16" aria-hidden="true">
+		<path d="M2 4.5A1.5 1.5 0 013.5 3h2.586a1 1 0 01.707.293L8.5 5H12.5A1.5 1.5 0 0114 6.5v5A1.5 1.5 0 0112.5 13h-9A1.5 1.5 0 012 11.5v-7z" />
+		<path d="M6.5 9h4M9 7.5L10.5 9 9 10.5" />
+	</svg>
+);
+
+const MENU_ICON = (
+	<svg viewBox="0 0 16 16" aria-hidden="true">
+		<circle cx="3.5" cy="8" r="1.2" />
+		<circle cx="8" cy="8" r="1.2" />
+		<circle cx="12.5" cy="8" r="1.2" />
+	</svg>
+);
+
+const LINK_ICON = (
+	<svg viewBox="0 0 16 16" aria-hidden="true">
+		<path d="M6.5 9.5a2.5 2.5 0 003.5 0l2-2a2.5 2.5 0 00-3.5-3.5l-.8.8" />
+		<path d="M9.5 6.5a2.5 2.5 0 00-3.5 0l-2 2a2.5 2.5 0 003.5 3.5l.8-.8" />
+	</svg>
+);
+
+const TRASH_ICON = (
+	<svg viewBox="0 0 16 16" aria-hidden="true">
+		<path d="M3 4.5h10" />
+		<path d="M6.3 4.5V3a1 1 0 011-1h1.4a1 1 0 011 1v1.5" />
+		<path d="M4.5 4.5l.5 8.5a1 1 0 001 1h4a1 1 0 001-1l.5-8.5" />
+		<path d="M6.7 7.3v4M9.3 7.3v4" />
+	</svg>
+);
+
 interface BreadcrumbEntry {
 	id: string | null;
 	name: string;
+}
+
+/**
+ * Карточка, по которой вызвали меню. У файла есть ещё и токен: из него
+ * собирается публичная ссылка для пункта «Скопировать ссылку».
+ */
+type MenuTarget =
+	| { kind: "folder"; id: string; name: string }
+	| { kind: "file"; id: string; name: string; token: string };
+
+interface MenuState {
+	anchor: ContextMenuAnchor;
+	target: MenuTarget;
 }
 
 export function FilesharePage() {
@@ -99,8 +163,15 @@ export function FilesharePage() {
 		catalogs: currentFolders,
 		createCatalog,
 		deleteCatalog,
+		renameCatalog,
+		isRenamingCatalog,
 	} = useCatalogStore({ parentId: catalogId });
-	const { files: rawFiles, deleteFileshare } = useFileshareStore({
+	const {
+		files: rawFiles,
+		deleteFileshare,
+		updateFileshare,
+		isUpdating,
+	} = useFileshareStore({
 		filters: { catalogId },
 	});
 	const currentFiles = useMemo<FileItem[]>(
@@ -119,6 +190,9 @@ export function FilesharePage() {
 		| { kind: "folder"; id: string; name: string }
 		| null
 	>(null);
+	const [menu, setMenu] = useState<MenuState | null>(null);
+	const [renameTarget, setRenameTarget] = useState<RenameTarget | null>(null);
+	const [moveTarget, setMoveTarget] = useState<MoveFileTarget | null>(null);
 	const [preview, setPreview] = useState<MarkdownPreviewTarget | null>(null);
 	const [imagePreview, setImagePreview] = useState<ImagePreviewTarget | null>(
 		null,
@@ -154,6 +228,96 @@ export function FilesharePage() {
 		} else {
 			downloadFileshareApi(file.token);
 		}
+	}
+
+	function openMenu(anchor: ContextMenuAnchor, target: MenuTarget) {
+		setSelectedId(target.id);
+		setMenu({ anchor, target });
+	}
+
+	/**
+	 * У каталога — только переименование: переезжать он не умеет, для этого
+	 * пришлось бы двигать всё его поддерево, а делиться нечем — публичная
+	 * ссылка есть только у файла.
+	 */
+	// в отдельной константе, а не menu?.target по месту: так сужение по kind
+	// доживает до колбэков пунктов
+	const menuTarget = menu?.target;
+
+	const menuItems: ContextMenuItem[] = !menuTarget
+		? []
+		: menuTarget.kind === "folder"
+			? [
+					{
+						label: "Переименовать",
+						icon: RENAME_ICON,
+						onSelect: () => setRenameTarget(menuTarget),
+					},
+					{
+						label: "Удалить",
+						icon: TRASH_ICON,
+						danger: true,
+						onSelect: () => setPendingDelete(menuTarget),
+					},
+				]
+			: [
+					{
+						label: "Скопировать ссылку",
+						icon: LINK_ICON,
+						onSelect: () => {
+							void copyFileshareLink(menuTarget.token);
+						},
+					},
+					{
+						label: "Переименовать",
+						icon: RENAME_ICON,
+						onSelect: () => setRenameTarget(menuTarget),
+					},
+					{
+						label: "Переместить…",
+						icon: MOVE_ICON,
+						onSelect: () =>
+							setMoveTarget({
+								id: menuTarget.id,
+								name: menuTarget.name,
+								catalogId,
+							}),
+					},
+					{
+						label: "Удалить",
+						icon: TRASH_ICON,
+						danger: true,
+						onSelect: () => setPendingDelete(menuTarget),
+					},
+				];
+
+	function submitRename(name: string) {
+		if (!renameTarget) return;
+
+		const onSuccess = () => setRenameTarget(null);
+		if (renameTarget.kind === "folder") {
+			renameCatalog({ id: renameTarget.id, dto: { name } }, { onSuccess });
+		} else {
+			updateFileshare(
+				{ id: renameTarget.id, dto: { fileName: name } },
+				{ onSuccess },
+			);
+		}
+	}
+
+	function submitMove(targetCatalogId: string | null) {
+		if (!moveTarget) return;
+
+		updateFileshare(
+			{ id: moveTarget.id, dto: { catalogId: targetCatalogId } },
+			{
+				onSuccess: () => {
+					setMoveTarget(null);
+					// файл уехал из текущего каталога — выделять больше нечего
+					setSelectedId(null);
+				},
+			},
+		);
 	}
 
 	function confirmDelete() {
@@ -291,27 +455,38 @@ export function FilesharePage() {
 								className={s.folderCard}
 								onDoubleClick={() => navigateInto(folder)}
 								onClick={() => setSelectedId(folder.id)}
+								onContextMenu={(e) => {
+									e.preventDefault();
+									openMenu(anchorFromPointer(e), {
+										kind: "folder",
+										id: folder.id,
+										name: folder.name,
+									});
+								}}
 								data-selected={selectedId === folder.id}
 								title="Дважды нажмите для открытия"
 							>
+								{/* кнопка дублирует правый клик: на тач-устройствах его нет,
+								    а с клавиатуры до меню иначе не добраться */}
+								<button
+									type="button"
+									className={s.menuBtn}
+									aria-label={`Действия с каталогом «${folder.name}»`}
+									title="Действия"
+									onClick={(e) => {
+										e.stopPropagation();
+										openMenu(anchorFromElement(e.currentTarget), {
+											kind: "folder",
+											id: folder.id,
+											name: folder.name,
+										});
+									}}
+								>
+									{MENU_ICON}
+								</button>
+
 								<div className={s.folderThumb}>{FOLDER_ICON}</div>
 								<div className={s.folderName}>{folder.name}</div>
-								{selectedId === folder.id && (
-									<button
-										type="button"
-										className={s.cancelBtn}
-										onClick={(e) => {
-											e.stopPropagation();
-											setPendingDelete({
-												kind: "folder",
-												id: folder.id,
-												name: folder.name,
-											});
-										}}
-									>
-										Удалить
-									</button>
-								)}
 							</div>
 						))}
 					</div>
@@ -328,13 +503,14 @@ export function FilesharePage() {
 								file={file}
 								selected={selectedId === file.id}
 								onSelect={() => openFile(file)}
-								onDelete={() => {
-									setPendingDelete({
+								onMenu={(anchor) =>
+									openMenu(anchor, {
 										kind: "file",
 										id: file.id,
 										name: file.name,
-									});
-								}}
+										token: file.token,
+									})
+								}
 							/>
 						))}
 					</div>
@@ -359,6 +535,28 @@ export function FilesharePage() {
 					</span>
 				</div>
 			)}
+
+			<ContextMenu
+				open={menu !== null}
+				anchor={menu?.anchor ?? null}
+				items={menuItems}
+				label={menu?.target.name}
+				onClose={() => setMenu(null)}
+			/>
+
+			<RenameEntryModal
+				target={renameTarget}
+				isPending={isUpdating || isRenamingCatalog}
+				onSubmit={submitRename}
+				onClose={() => setRenameTarget(null)}
+			/>
+
+			<MoveFileModal
+				file={moveTarget}
+				isPending={isUpdating}
+				onSubmit={submitMove}
+				onClose={() => setMoveTarget(null)}
+			/>
 
 			<ConfirmDialog
 				open={pendingDelete !== null}
