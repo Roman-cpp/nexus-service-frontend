@@ -1,4 +1,6 @@
-import { lazy, Suspense, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { type Note, useNoteStore } from "@/entities/note";
+import { useDebouncedCallback } from "@/shared/lib";
 import { ConfirmDialog } from "@/shared/ui-kit/overlays";
 import n from "./NotesPage.module.css";
 
@@ -12,16 +14,19 @@ const NotePreview = lazy(() =>
 	})),
 );
 
-type Note = {
+type EditorMode = "edit" | "preview";
+
+/** Правка редактора до отправки на сервер. */
+interface NoteDraft {
 	id: string;
 	title: string;
 	content: string;
-	updatedAt: string;
-};
-
-type EditorMode = "edit" | "preview";
+}
 
 const UNTITLED = "Без названия";
+
+/** Пауза автосейва: правка уходит на сервер, когда пользователь перестал печатать. */
+const AUTOSAVE_DELAY = 700;
 
 const dayFormatter = new Intl.DateTimeFormat("ru-RU", {
 	day: "numeric",
@@ -56,10 +61,6 @@ function countWords(content: string): number {
 	return trimmed ? trimmed.split(/\s+/).length : 0;
 }
 
-function createId(): string {
-	return crypto.randomUUID();
-}
-
 /** Имя файла для выгрузки: заголовок в kebab-case без спецсимволов. */
 function toFileName(title: string): string {
 	const slug = title
@@ -69,71 +70,6 @@ function toFileName(title: string): string {
 		.replace(/^-+|-+$/g, "");
 	return `${slug || "note"}.md`;
 }
-
-/** Заглушка вместо серверных данных — страница пока только шаблон. */
-const MOCK_NOTES: Note[] = [
-	{
-		id: "mock-1",
-		title: "Схема API заметок",
-		content: `# Схема API заметок
-
-Черновик контракта для \`nexus-service\`.
-
-## Поля
-
-| Поле        | Тип       | Комментарий                |
-| ----------- | --------- | -------------------------- |
-| \`id\`        | uuid      | первичный ключ             |
-| \`title\`     | string    | до 200 символов            |
-| \`content\`   | text      | markdown как есть          |
-| \`updatedAt\` | timestamp | обновляется на каждом PATCH |
-
-## Эндпоинты
-
-- \`GET /api/notes\` — список с пагинацией
-- \`POST /api/notes\` — создание
-- \`PATCH /api/notes/:id\` — частичное обновление
-- \`DELETE /api/notes/:id\` — удаление
-
-> Полнотекстовый поиск пока делаем на клиенте, позже — через SQLite FTS5.
-`,
-		updatedAt: new Date(Date.now() - 3 * 86_400_000).toISOString(),
-	},
-	{
-		id: "mock-2",
-		title: "Заметки по деплою",
-		content: `## Прод
-
-Собрать и поднять стек:
-
-\`\`\`bash
-make build-prod
-docker compose -f docker-compose-prod.yml up -d
-\`\`\`
-
-Проверить, что gateway отвечает:
-
-\`\`\`bash
-curl -sf http://localhost/health && echo ok
-\`\`\`
-
-- [x] миграции применяются отдельным сервисом
-- [ ] добавить healthcheck фронтенду
-`,
-		updatedAt: new Date(Date.now() - 86_400_000).toISOString(),
-	},
-	{
-		id: "mock-3",
-		title: "Идеи",
-		content: `Быстрый список того, что стоит попробовать:
-
-1. Горячие клавиши на всех страницах
-2. Экспорт заметок в **zip**
-3. Шаринг заметки по ссылке
-`,
-		updatedAt: new Date().toISOString(),
-	},
-];
 
 function SearchIcon() {
 	return (
@@ -182,10 +118,16 @@ function NoteGlyph() {
 }
 
 export function NotesPage() {
-	const [notes, setNotes] = useState<Note[]>(MOCK_NOTES);
-	const [activeId, setActiveId] = useState<string | null>(
-		MOCK_NOTES[0]?.id ?? null,
-	);
+	const {
+		notes,
+		isNotesLoading,
+		isNotesError,
+		createNote,
+		updateNote,
+		deleteNote,
+	} = useNoteStore();
+
+	const [activeId, setActiveId] = useState<string | null>(null);
 	const [query, setQuery] = useState("");
 	const [mode, setMode] = useState<EditorMode>("preview");
 	const [pendingDelete, setPendingDelete] = useState<Note | null>(null);
@@ -194,50 +136,84 @@ export function NotesPage() {
 
 	const contentRef = useRef<HTMLTextAreaElement>(null);
 
-	const sortedNotes = useMemo(
-		() => [...notes].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
-		[notes],
-	);
+	const activeNote = notes.find((note) => note.id === activeId) ?? null;
 
+	/**
+	 * Редактор пишет в локальный черновик, а не в кеш: перерисовывать поле из
+	 * ответа автосейва нельзя — каретка прыгала бы в конец текста. С сервера
+	 * черновик берётся только при смене активной заметки.
+	 */
+	const [draft, setDraft] = useState<NoteDraft | null>(null);
+
+	useEffect(() => {
+		if (!activeNote) {
+			setDraft(null);
+			return;
+		}
+
+		setDraft((prev) =>
+			prev?.id === activeNote.id
+				? prev
+				: {
+						id: activeNote.id,
+						title: activeNote.title,
+						content: activeNote.content,
+					},
+		);
+	}, [activeNote]);
+
+	/** При первой загрузке открываем самую свежую заметку. */
+	useEffect(() => {
+		if (activeId === null && notes.length > 0) setActiveId(notes[0].id);
+	}, [activeId, notes]);
+
+	const autosave = useDebouncedCallback((next: NoteDraft) => {
+		// шлём оба поля: за время паузы пользователь мог поправить и заголовок,
+		// и текст, а дебаунс запоминает только последний вызов
+		updateNote({
+			id: next.id,
+			dto: { title: next.title, content: next.content },
+		});
+	}, AUTOSAVE_DELAY);
+
+	// список приходит с сервера отсортированным по времени изменения,
+	// поэтому здесь только фильтрация поиском
 	const visibleNotes = useMemo(() => {
 		const trimmedQuery = query.trim().toLowerCase();
-		if (!trimmedQuery) return sortedNotes;
+		if (!trimmedQuery) return notes;
 
-		return sortedNotes.filter(
+		return notes.filter(
 			(note) =>
 				note.title.toLowerCase().includes(trimmedQuery) ||
 				note.content.toLowerCase().includes(trimmedQuery),
 		);
-	}, [sortedNotes, query]);
-
-	const activeNote = notes.find((note) => note.id === activeId) ?? null;
+	}, [notes, query]);
 
 	const patchActiveNote = (patch: Partial<Pick<Note, "title" | "content">>) => {
-		if (!activeId) return;
-		setNotes((prev) =>
-			prev.map((note) =>
-				note.id === activeId
-					? { ...note, ...patch, updatedAt: new Date().toISOString() }
-					: note,
-			),
-		);
+		if (!draft) return;
+
+		const next = { ...draft, ...patch };
+		setDraft(next);
+		autosave.call(next);
 	};
 
 	const handleCreateNote = () => {
-		const note: Note = {
-			id: createId(),
-			title: "",
-			content: "",
-			updatedAt: new Date().toISOString(),
-		};
+		autosave.flush();
 
-		setNotes((prev) => [note, ...prev]);
-		setActiveId(note.id);
-		setMode("edit");
-		setIsEditorOpen(true);
+		createNote(undefined, {
+			onSuccess: (note) => {
+				setActiveId(note.id);
+				setDraft({ id: note.id, title: note.title, content: note.content });
+				setMode("edit");
+				setIsEditorOpen(true);
+			},
+		});
 	};
 
 	const handleSelectNote = (id: string) => {
+		// уходим с заметки — дописываем то, что не успел отправить автосейв
+		autosave.flush();
+
 		setActiveId(id);
 		setMode("preview");
 		setIsEditorOpen(true);
@@ -246,16 +222,20 @@ export function NotesPage() {
 	const handleConfirmDelete = () => {
 		if (!pendingDelete) return;
 
-		const rest = notes.filter((note) => note.id !== pendingDelete.id);
-		setNotes(rest);
+		// отложенный автосейв удаляемой заметки уже не нужен
+		if (pendingDelete.id === draft?.id) autosave.cancel();
+
+		deleteNote(pendingDelete.id);
+
 		if (activeId === pendingDelete.id) {
+			const rest = notes.filter((note) => note.id !== pendingDelete.id);
 			setActiveId(rest[0]?.id ?? null);
 			setIsEditorOpen(false);
 		}
 		setPendingDelete(null);
 	};
 
-	const handleDownload = (note: Note) => {
+	const handleDownload = (note: Pick<Note, "title" | "content">) => {
 		const blob = new Blob([note.content], {
 			type: "text/markdown;charset=utf-8",
 		});
@@ -356,7 +336,11 @@ export function NotesPage() {
 				<div className={n.listBody}>
 					{visibleNotes.length === 0 ? (
 						<div className={n.listEmpty}>
-							{query.trim() ? "Ничего не найдено" : "Заметок пока нет"}
+							{isNotesLoading && "Загрузка…"}
+							{isNotesError && "Не удалось загрузить заметки"}
+							{!isNotesLoading &&
+								!isNotesError &&
+								(query.trim() ? "Ничего не найдено" : "Заметок пока нет")}
 						</div>
 					) : (
 						visibleNotes.map((note) => {
@@ -388,7 +372,7 @@ export function NotesPage() {
 			</aside>
 
 			<section className={n.editor}>
-				{activeNote === null ? (
+				{activeNote === null || draft === null ? (
 					<div className={n.emptyState}>
 						<span className={n.emptyIcon}>
 							<NoteGlyph />
@@ -411,7 +395,7 @@ export function NotesPage() {
 								className={n.titleInput}
 								type="text"
 								placeholder={UNTITLED}
-								value={activeNote.title}
+								value={draft.title}
 								onChange={(e) => patchActiveNote({ title: e.target.value })}
 							/>
 
@@ -435,7 +419,7 @@ export function NotesPage() {
 							<button
 								type="button"
 								className={n.iconBtn}
-								onClick={() => handleDownload(activeNote)}
+								onClick={() => handleDownload(draft)}
 								aria-label="Скачать .md"
 								title="Скачать .md"
 							>
@@ -519,18 +503,18 @@ export function NotesPage() {
 									ref={contentRef}
 									className={n.contentInput}
 									placeholder="# Заголовок&#10;&#10;Текст заметки в формате Markdown…"
-									value={activeNote.content}
+									value={draft.content}
 									onChange={(e) => patchActiveNote({ content: e.target.value })}
 									spellCheck={false}
 								/>
-							) : activeNote.content.trim() ? (
+							) : draft.content.trim() ? (
 								/* key на Suspense: смена заметки перемонтирует просмотр,
 								   что сбрасывает прокрутку к началу без эффекта. */
 								<Suspense
-									key={activeNote.id}
+									key={draft.id}
 									fallback={<div className={n.previewFallback}>Загрузка…</div>}
 								>
-									<NotePreview content={activeNote.content} />
+									<NotePreview content={draft.content} />
 								</Suspense>
 							) : (
 								<div className={n.previewFallback}>Заметка пока пустая</div>
@@ -540,9 +524,9 @@ export function NotesPage() {
 						<div className={n.editorFooter}>
 							<span>Markdown</span>
 							<span className={n.footerDot}>·</span>
-							<span>{countWords(activeNote.content)} сл.</span>
+							<span>{countWords(draft.content)} сл.</span>
 							<span className={n.footerDot}>·</span>
-							<span>{activeNote.content.length} симв.</span>
+							<span>{draft.content.length} симв.</span>
 							<span className={n.footerSpacer} />
 							<span>Изменена {formatUpdatedAt(activeNote.updatedAt)}</span>
 						</div>
