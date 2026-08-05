@@ -1,16 +1,7 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { type Task, type TaskStatus, useTaskStore } from "@/entities/task";
 import { ConfirmDialog } from "@/shared/ui-kit/overlays";
 import t from "./TasksPage.module.css";
-
-type TaskStatus = "todo" | "in_progress" | "done";
-
-type Task = {
-	id: string;
-	title: string;
-	description: string;
-	status: TaskStatus;
-	createdAt: string;
-};
 
 const ALL_STATUS = "__all__";
 
@@ -41,35 +32,6 @@ function formatDate(iso: string): string {
 	return dateFormatter.format(new Date(iso));
 }
 
-function createId(): string {
-	return crypto.randomUUID();
-}
-
-/** Заглушка вместо серверных данных — страница пока только шаблон. */
-const MOCK_TASKS: Task[] = [
-	{
-		id: "mock-1",
-		title: "Согласовать схему API задач",
-		description: "Поля, статусы и пагинация для nexus-service",
-		status: "in_progress",
-		createdAt: new Date(Date.now() - 2 * 86_400_000).toISOString(),
-	},
-	{
-		id: "mock-2",
-		title: "Добавить миграцию таблицы tasks",
-		description: "",
-		status: "todo",
-		createdAt: new Date(Date.now() - 86_400_000).toISOString(),
-	},
-	{
-		id: "mock-3",
-		title: "Свести макет страницы задач",
-		description: "Фильтр по статусу, инлайн-редактирование, удаление",
-		status: "done",
-		createdAt: new Date().toISOString(),
-	},
-];
-
 function EditIcon() {
 	return (
 		<svg viewBox="0 0 16 16" aria-hidden="true">
@@ -99,10 +61,24 @@ function TaskGlyph() {
 }
 
 export function TasksPage() {
-	const [tasks, setTasks] = useState<Task[]>(MOCK_TASKS);
 	const [activeStatus, setActiveStatus] = useState<
 		TaskStatus | typeof ALL_STATUS
 	>(ALL_STATUS);
+
+	// фильтрует сервер: счётчики всё равно приходят по всем задачам,
+	// поэтому чипы остаются на месте при любом выбранном статусе
+	const {
+		tasks,
+		counts,
+		isTasksLoading,
+		isTasksError,
+		createTask,
+		updateTask,
+		deleteTask,
+		isCreatingTask,
+	} = useTaskStore({
+		status: activeStatus === ALL_STATUS ? null : activeStatus,
+	});
 
 	const [title, setTitle] = useState("");
 	const [description, setDescription] = useState("");
@@ -115,39 +91,28 @@ export function TasksPage() {
 
 	const [pendingDelete, setPendingDelete] = useState<Task | null>(null);
 
-	const countByStatus = (status: TaskStatus) =>
-		tasks.filter((task) => task.status === status).length;
-
-	const visibleTasks = useMemo(
-		() =>
-			activeStatus === ALL_STATUS
-				? tasks
-				: tasks.filter((task) => task.status === activeStatus),
-		[tasks, activeStatus],
-	);
-
 	const handleCreateTask = () => {
 		const trimmedTitle = title.trim();
 		if (!trimmedTitle) return;
 
-		const task: Task = {
-			id: createId(),
-			title: trimmedTitle,
-			description: description.trim(),
-			status: formStatus,
-			createdAt: new Date().toISOString(),
-		};
-
-		setTasks((prev) => [task, ...prev]);
-		setTitle("");
-		setDescription("");
-		setFormStatus("todo");
+		createTask(
+			{
+				title: trimmedTitle,
+				description: description.trim(),
+				status: formStatus,
+			},
+			{
+				onSuccess: () => {
+					setTitle("");
+					setDescription("");
+					setFormStatus("todo");
+				},
+			},
+		);
 	};
 
 	const handleChangeStatus = (id: string, status: TaskStatus) => {
-		setTasks((prev) =>
-			prev.map((task) => (task.id === id ? { ...task, status } : task)),
-		);
+		updateTask({ id, dto: { status } });
 	};
 
 	const handleStartEdit = (task: Task) => {
@@ -168,24 +133,25 @@ export function TasksPage() {
 		const trimmedTitle = editTitle.trim();
 		if (!editingId || !trimmedTitle) return;
 
-		setTasks((prev) =>
-			prev.map((task) =>
-				task.id === editingId
-					? {
-							...task,
-							title: trimmedTitle,
-							description: editDescription.trim(),
-							status: editStatus,
-						}
-					: task,
-			),
+		// строка редактирования закрывается только после успеха: иначе при
+		// ошибке сохранения набранный текст было бы уже не вернуть
+		updateTask(
+			{
+				id: editingId,
+				dto: {
+					title: trimmedTitle,
+					description: editDescription.trim(),
+					status: editStatus,
+				},
+			},
+			{ onSuccess: handleCancelEdit },
 		);
-		handleCancelEdit();
 	};
 
 	const handleConfirmDelete = () => {
 		if (!pendingDelete) return;
-		setTasks((prev) => prev.filter((task) => task.id !== pendingDelete.id));
+
+		deleteTask(pendingDelete.id);
 		if (editingId === pendingDelete.id) handleCancelEdit();
 		setPendingDelete(null);
 	};
@@ -200,7 +166,7 @@ export function TasksPage() {
 					onClick={() => setActiveStatus(ALL_STATUS)}
 				>
 					Все
-					<span className={t.chipCount}>{tasks.length}</span>
+					<span className={t.chipCount}>{counts.total}</span>
 				</button>
 
 				{STATUS_OPTIONS.map((option) => (
@@ -212,7 +178,7 @@ export function TasksPage() {
 					>
 						<span className={`${t.chipDot} ${STATUS_CLASS[option.value]}`} />
 						{option.label}
-						<span className={t.chipCount}>{countByStatus(option.value)}</span>
+						<span className={t.chipCount}>{counts[option.value]}</span>
 					</button>
 				))}
 			</div>
@@ -257,7 +223,7 @@ export function TasksPage() {
 						type="button"
 						className={t.sendBtn}
 						onClick={handleCreateTask}
-						disabled={!title.trim()}
+						disabled={!title.trim() || isCreatingTask}
 					>
 						Добавить
 					</button>
@@ -269,18 +235,22 @@ export function TasksPage() {
 				{activeStatus !== ALL_STATUS && ` · ${STATUS_LABEL[activeStatus]}`}
 			</div>
 
-			{visibleTasks.length === 0 ? (
+			{tasks.length === 0 ? (
 				<div className={t.emptyState}>
 					<span className={t.emptyIcon}>
 						<TaskGlyph />
 					</span>
-					{activeStatus === ALL_STATUS
-						? "Задач пока нет"
-						: "В этом статусе задач нет"}
+					{isTasksLoading && "Загрузка…"}
+					{isTasksError && "Не удалось загрузить задачи"}
+					{!isTasksLoading &&
+						!isTasksError &&
+						(activeStatus === ALL_STATUS
+							? "Задач пока нет"
+							: "В этом статусе задач нет")}
 				</div>
 			) : (
 				<div className={t.card}>
-					{visibleTasks.map((task) => {
+					{tasks.map((task) => {
 						if (task.id === editingId) {
 							return (
 								<div

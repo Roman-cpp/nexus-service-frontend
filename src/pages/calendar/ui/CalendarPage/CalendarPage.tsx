@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useCalendarStore } from "@/entities/calendar";
 import { Modal } from "@/shared/ui-kit/overlays";
 import c from "./CalendarPage.module.css";
 
@@ -56,21 +57,6 @@ function formatFullDate(date: Date): string {
 	return `${date.getDate()} ${MONTHS[date.getMonth()].toLowerCase()} ${date.getFullYear()}`;
 }
 
-/** Заглушка вместо серверных данных — страница пока только шаблон. */
-const MOCK_NOTES: Record<string, string> = (() => {
-	const now = new Date();
-	const day = (offset: number) =>
-		toDayKey(
-			new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset),
-		);
-
-	return {
-		[day(0)]: "Созвон по релизу в 14:00",
-		[day(2)]: "Проверить бэкапы",
-		[day(-3)]: "Не забыть про отчёт за неделю",
-	};
-})();
-
 function ChevronLeftIcon() {
 	return (
 		<svg viewBox="0 0 16 16" aria-hidden="true">
@@ -102,7 +88,6 @@ export function CalendarPage() {
 	const [viewDate, setViewDate] = useState(
 		() => new Date(today.getFullYear(), today.getMonth(), 1),
 	);
-	const [notes, setNotes] = useState<Record<string, string>>(MOCK_NOTES);
 
 	const [editingDay, setEditingDay] = useState<Date | null>(null);
 	const [draft, setDraft] = useState("");
@@ -111,6 +96,17 @@ export function CalendarPage() {
 	const month = viewDate.getMonth();
 
 	const grid = useMemo(() => buildMonthGrid(year, month), [year, month]);
+
+	// запрашивается вся сетка, а не месяц: дни соседних месяцев тоже видны
+	const range = useMemo(
+		() => ({
+			from: toDayKey(grid[0]),
+			to: toDayKey(grid[GRID_CELLS - 1]),
+		}),
+		[grid],
+	);
+
+	const { notesByDate: notes, saveNote, deleteNote } = useCalendarStore(range);
 
 	/** Замечания текущего месяца — для списка под сеткой. */
 	const monthNotes = useMemo(
@@ -138,29 +134,24 @@ export function CalendarPage() {
 
 	const handleSaveNote = () => {
 		if (!editingDay) return;
-		const key = toDayKey(editingDay);
+
+		const date = toDayKey(editingDay);
 		const text = draft.trim();
 
-		setNotes((prev) => {
-			if (!text) {
-				const { [key]: _removed, ...rest } = prev;
-				return rest;
-			}
-			return { ...prev, [key]: text };
-		});
+		// пустой текст сервер не примет — это удаление замечания
+		if (text) {
+			saveNote({ date, text });
+		} else if (notes[date]) {
+			deleteNote(date);
+		}
 
 		handleCloseDay();
 	};
 
 	const handleDeleteNote = () => {
 		if (!editingDay) return;
-		const key = toDayKey(editingDay);
 
-		setNotes((prev) => {
-			const { [key]: _removed, ...rest } = prev;
-			return rest;
-		});
-
+		deleteNote(toDayKey(editingDay));
 		handleCloseDay();
 	};
 

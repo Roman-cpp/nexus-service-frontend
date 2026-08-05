@@ -43,27 +43,27 @@ const NAV_MAIN = [
 			</svg>
 		),
 	},
-	// {
-	// 	path: "/notes",
-	// 	label: "Заметки",
-	// 	icon: (
-	// 		<svg viewBox="0 0 16 16">
-	// 			<path d="M3.5 2.5h6L12.5 5.5v8h-9z" />
-	// 			<path d="M9.5 2.5v3h3" />
-	// 			<path d="M5.5 8.5h5M5.5 11h3" />
-	// 		</svg>
-	// 	),
-	// },
-	// {
-	// 	path: "/tasks",
-	// 	label: "Задачи",
-	// 	icon: (
-	// 		<svg viewBox="0 0 16 16">
-	// 			<rect x="2.5" y="2.5" width="11" height="11" rx="1.5" />
-	// 			<path d="M5.5 8l1.8 1.8L11 6" />
-	// 		</svg>
-	// 	),
-	// },
+	{
+		path: "/notes",
+		label: "Заметки",
+		icon: (
+			<svg viewBox="0 0 16 16">
+				<path d="M3.5 2.5h6L12.5 5.5v8h-9z" />
+				<path d="M9.5 2.5v3h3" />
+				<path d="M5.5 8.5h5M5.5 11h3" />
+			</svg>
+		),
+	},
+	{
+		path: "/tasks",
+		label: "Задачи",
+		icon: (
+			<svg viewBox="0 0 16 16">
+				<rect x="2.5" y="2.5" width="11" height="11" rx="1.5" />
+				<path d="M5.5 8l1.8 1.8L11 6" />
+			</svg>
+		),
+	},
 	// {
 	// 	path: "/chat",
 	// 	label: "Чаты",
