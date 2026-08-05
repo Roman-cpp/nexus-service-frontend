@@ -1,4 +1,5 @@
 .card {
+	position: relative;
 	background: var(--surface);
 	border: 1px solid var(--border);
 	border-radius: var(--radius);
@@ -8,6 +9,42 @@
 		border-color 0.12s,
 		box-shadow 0.12s,
 		transform 0.1s;
+}
+
+.menuBtn {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	padding: 0;
+	background: none;
+	border: none;
+	border-radius: 6px;
+	color: var(--text-faint);
+	cursor: pointer;
+	opacity: 0.6;
+	transition:
+		opacity 0.12s,
+		background 0.12s;
+}
+
+.menuBtn svg {
+	width: 14px;
+	height: 14px;
+	fill: currentColor;
+	stroke: none;
+}
+
+.card:hover .menuBtn,
+.menuBtn:focus-visible {
+	opacity: 1;
+	background: var(--surface2);
+	color: var(--text-muted);
+	outline: none;
 }
 
 .card:hover {
@@ -105,50 +142,4 @@
 .badgePriv {
 	background: var(--surface2);
 	color: var(--text-muted);
-}
-
-/* Соседние вертикальные margin'ы схлопываются, поэтому между .copyBtn и
-   .deleteBtn остаётся ровно 8px, а не 16px. */
-.copyBtn {
-	display: block;
-	width: 100%;
-	background: none;
-	border: 1px solid var(--border);
-	border-radius: var(--radius-sm);
-	padding: 5px 0;
-	margin-top: 8px;
-	font-size: 11px;
-	font-family: var(--font);
-	color: var(--text-muted);
-	cursor: pointer;
-	transition:
-		border-color 0.12s,
-		color 0.12s;
-}
-
-.copyBtn:hover {
-	border-color: var(--accent);
-	color: var(--accent-dark);
-}
-
-.deleteBtn {
-	display: block;
-	width: 100%;
-	background: none;
-	border: 1px solid var(--border);
-	border-radius: var(--radius-sm);
-	padding: 5px 0;
-	margin-top: 8px;
-	font-size: 11px;
-	font-family: var(--font);
-	color: var(--text-muted);
-	cursor: pointer;
-	transition:
-		border-color 0.12s,
-		color 0.12s;
-}
-
-.deleteBtn:hover {
-	border-color: #c0392b;
-	color: #c0392b;
 }

@@ -1,1 +1,1 @@
-export { CopyLinkButton } from "./ui/CopyLinkButton";
+export { copyFileshareLink } from "./lib/copyFileshareLink";

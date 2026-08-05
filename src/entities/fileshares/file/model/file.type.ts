@@ -34,6 +34,13 @@ export interface FileShareList {
 	pagination: FileSharePagination;
 }
 
+export interface UpdateFileShareDTO {
+	/** Не задано — имя не меняется */
+	fileName?: string;
+	/** Не задано — каталог не меняется, null — перенос в корень хранилища */
+	catalogId?: string | null;
+}
+
 export interface UploadFileShareDTO {
 	file: File;
 	catalogId?: string | null;

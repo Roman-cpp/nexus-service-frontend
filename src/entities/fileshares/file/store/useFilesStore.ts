@@ -3,10 +3,12 @@ import { toast } from "@/core/toast";
 import { deleteFileshareApi } from "../api/delete-fileshare-api";
 import { getFileshareApi } from "../api/get-fileshare-api";
 import { listFilesharesApi } from "../api/list-fileshares-api";
+import { updateFileshareApi } from "../api/update-fileshare-api";
 import { uploadFileshareApi } from "../api/upload-fileshare-api";
 import type {
 	FileShare,
 	FileShareList,
+	UpdateFileShareDTO,
 	UploadFileShareDTO,
 } from "../model/file.type";
 
@@ -72,6 +74,43 @@ export const useFileshareStore = ({
 		},
 	});
 
+	/**
+	 * Переименование и перенос. Инвалидируются все списки: при переносе
+	 * меняется содержимое сразу двух каталогов — исходного и целевого.
+	 */
+	const updateFileshare = useMutation({
+		mutationFn: async ({
+			id: fileId,
+			dto,
+		}: {
+			id: string;
+			dto: UpdateFileShareDTO;
+		}) => (await updateFileshareApi(fileId, dto)).data,
+		onSuccess: (updated, vars) => {
+			toast({
+				title:
+					vars.dto.catalogId !== undefined
+						? "Файл перемещён"
+						: "Файл переименован",
+				description: updated.fileName,
+				variant: "success",
+			});
+			queryClient.invalidateQueries({
+				queryKey: fileshareKeys.detail(updated.id),
+			});
+			queryClient.invalidateQueries({ queryKey: fileshareKeys.lists() });
+		},
+		onError: (_error, vars) => {
+			toast({
+				title:
+					vars.dto.catalogId !== undefined
+						? "Не удалось переместить файл"
+						: "Не удалось переименовать файл",
+				variant: "error",
+			});
+		},
+	});
+
 	const deleteFileshare = useMutation({
 		mutationFn: async (deletedId: string) => {
 			await deleteFileshareApi(deletedId);
@@ -102,10 +141,12 @@ export const useFileshareStore = ({
 
 		// Методы
 		uploadFileshare: uploadFileshare.mutate,
+		updateFileshare: updateFileshare.mutate,
 		deleteFileshare: deleteFileshare.mutate,
 
 		// Статусы мутаций
 		isUploading: uploadFileshare.isPending,
+		isUpdating: updateFileshare.isPending,
 		isDeleting: deleteFileshare.isPending,
 	};
 };

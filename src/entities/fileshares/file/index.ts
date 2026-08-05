@@ -7,6 +7,7 @@ export {
 } from "./api/fetch-fileshare-text-api";
 export { getFileshareApi } from "./api/get-fileshare-api";
 export { listFilesharesApi } from "./api/list-fileshares-api";
+export { updateFileshareApi } from "./api/update-fileshare-api";
 export { uploadFileshareApi } from "./api/upload-fileshare-api";
 
 export { getFileshareDownloadUrl } from "./lib/getFileshareDownloadUrl";
@@ -20,6 +21,7 @@ export type {
 	FileShareList,
 	FileShareListItem,
 	FileSharePagination,
+	UpdateFileShareDTO,
 	UploadFileShareDTO,
 } from "./model/file.type";
 export { useFileshareTextStore } from "./store/useFileshareTextStore";

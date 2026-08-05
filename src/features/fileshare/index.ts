@@ -1,4 +1,6 @@
-export { CopyLinkButton } from "./copy-link";
+export { copyFileshareLink } from "./copy-link";
+export type { MoveFileTarget } from "./move-file";
+export { MoveFileModal } from "./move-file";
 export type { ImagePreviewTarget } from "./preview-image";
 export { ImagePreviewModal } from "./preview-image";
 export type { MarkdownPreviewTarget } from "./preview-markdown";
@@ -9,4 +11,6 @@ export type { PdfPreviewTarget } from "./preview-pdf";
 export { PdfPreviewModal } from "./preview-pdf";
 export type { TextPreviewTarget } from "./preview-text";
 export { TextPreviewModal } from "./preview-text";
+export type { RenameTarget } from "./rename-entry";
+export { RenameEntryModal } from "./rename-entry";
 export { FileDropZone, UploadFileTrigger } from "./upload-file";

@@ -243,6 +243,7 @@
 }
 
 .folderCard {
+	position: relative;
 	background: var(--surface);
 	border: 1px solid var(--border);
 	border-radius: var(--radius);
@@ -253,6 +254,42 @@
 		box-shadow 0.12s,
 		transform 0.1s;
 	user-select: none;
+}
+
+.menuBtn {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	padding: 0;
+	background: none;
+	border: none;
+	border-radius: 6px;
+	color: var(--text-faint);
+	cursor: pointer;
+	opacity: 0.6;
+	transition:
+		opacity 0.12s,
+		background 0.12s;
+}
+
+.menuBtn svg {
+	width: 14px;
+	height: 14px;
+	fill: currentColor;
+	stroke: none;
+}
+
+.folderCard:hover .menuBtn,
+.menuBtn:focus-visible {
+	opacity: 1;
+	background: var(--surface2);
+	color: var(--text-muted);
+	outline: none;
 }
 
 .folderCard:hover {
