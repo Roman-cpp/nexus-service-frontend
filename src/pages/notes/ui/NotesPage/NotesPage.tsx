@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { type Note, useNoteStore } from "@/entities/note";
+import { ShareNoteDialog } from "@/features/note/share-note";
 import { useDebouncedCallback } from "@/shared/lib";
 import { ConfirmDialog } from "@/shared/ui-kit/overlays";
 import n from "./NotesPage.module.css";
@@ -107,6 +108,15 @@ function BackIcon() {
 	);
 }
 
+function ShareIcon() {
+	return (
+		<svg viewBox="0 0 16 16" aria-hidden="true">
+			<path d="M6.5 9.5a2.5 2.5 0 003.5 0l2-2a2.5 2.5 0 00-3.5-3.5l-.8.8" />
+			<path d="M9.5 6.5a2.5 2.5 0 00-3.5 0l-2 2a2.5 2.5 0 003.5 3.5l.8-.8" />
+		</svg>
+	);
+}
+
 function NoteGlyph() {
 	return (
 		<svg viewBox="0 0 16 16" aria-hidden="true">
@@ -125,12 +135,16 @@ export function NotesPage() {
 		createNote,
 		updateNote,
 		deleteNote,
+		shareNote,
+		unshareNote,
+		isSharingNote,
 	} = useNoteStore();
 
 	const [activeId, setActiveId] = useState<string | null>(null);
 	const [query, setQuery] = useState("");
 	const [mode, setMode] = useState<EditorMode>("preview");
 	const [pendingDelete, setPendingDelete] = useState<Note | null>(null);
+	const [isShareOpen, setIsShareOpen] = useState(false);
 	/** На узких экранах список и редактор показываются по очереди. */
 	const [isEditorOpen, setIsEditorOpen] = useState(false);
 
@@ -199,6 +213,7 @@ export function NotesPage() {
 
 	const handleCreateNote = () => {
 		autosave.flush();
+		setIsShareOpen(false);
 
 		createNote(undefined, {
 			onSuccess: (note) => {
@@ -213,10 +228,20 @@ export function NotesPage() {
 	const handleSelectNote = (id: string) => {
 		// уходим с заметки — дописываем то, что не успел отправить автосейв
 		autosave.flush();
+		// окно ссылки привязано к активной заметке, на другой оно показывало бы
+		// чужую ссылку
+		setIsShareOpen(false);
 
 		setActiveId(id);
 		setMode("preview");
 		setIsEditorOpen(true);
+	};
+
+	const handleOpenShare = () => {
+		// получатель откроет ссылку раньше, чем доедет отложенная правка,
+		// поэтому дописываем её прямо сейчас
+		autosave.flush();
+		setIsShareOpen(true);
 	};
 
 	const handleConfirmDelete = () => {
@@ -231,6 +256,7 @@ export function NotesPage() {
 			const rest = notes.filter((note) => note.id !== pendingDelete.id);
 			setActiveId(rest[0]?.id ?? null);
 			setIsEditorOpen(false);
+			setIsShareOpen(false);
 		}
 		setPendingDelete(null);
 	};
@@ -357,6 +383,20 @@ export function NotesPage() {
 										<span className={n.noteItemTitle}>
 											{note.title.trim() || UNTITLED}
 										</span>
+										{/* расшаренные видно, не открывая заметку.
+										    role="img": голый span не принимает aria-label,
+										    а метка нужна — иначе состояние заметки видно
+										    только зрячим */}
+										{note.shareToken && (
+											<span
+												className={n.noteItemShared}
+												role="img"
+												title="Доступна по ссылке"
+												aria-label="Доступна по ссылке"
+											>
+												<ShareIcon />
+											</span>
+										)}
 										<span className={n.noteItemDate}>
 											{formatUpdatedAt(note.updatedAt)}
 										</span>
@@ -416,6 +456,19 @@ export function NotesPage() {
 								</button>
 							</div>
 
+							<button
+								type="button"
+								className={`${n.iconBtn} ${activeNote.shareToken ? n.iconBtnActive : ""}`}
+								onClick={handleOpenShare}
+								aria-label="Поделиться заметкой"
+								title={
+									activeNote.shareToken
+										? "Доступна по ссылке"
+										: "Поделиться заметкой"
+								}
+							>
+								<ShareIcon />
+							</button>
 							<button
 								type="button"
 								className={n.iconBtn}
@@ -533,6 +586,15 @@ export function NotesPage() {
 					</>
 				)}
 			</section>
+
+			<ShareNoteDialog
+				open={isShareOpen && activeNote !== null}
+				shareToken={activeNote?.shareToken ?? null}
+				isSharing={isSharingNote}
+				onShare={() => activeNote && shareNote(activeNote.id)}
+				onUnshare={() => activeNote && unshareNote(activeNote.id)}
+				onClose={() => setIsShareOpen(false)}
+			/>
 
 			<ConfirmDialog
 				open={pendingDelete !== null}

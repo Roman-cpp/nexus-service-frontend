@@ -1,0 +1,141 @@
+/*
+ * Страница открывается вне Layout, поэтому фон и типографику задаёт она сама.
+ *
+ * Фон обязан висеть здесь, на полноширинном корне, а не на самом листе:
+ * тот ограничен max-width, и всё за его краями показывало бы незакрашенный
+ * canvas документа — белые поля вокруг листа в тёмной теме.
+ *
+ * Флекс-колонка нужна состояниям загрузки и битой ссылки: они растягиваются
+ * во всю оставшуюся высоту через flex: 1. Своей 100dvh им задать нельзя —
+ * вместе с padding корня это дало бы лишний скролл.
+ */
+.root {
+	display: flex;
+	flex-direction: column;
+	font-family: var(--font);
+	background: var(--bg);
+	color: var(--text);
+	min-height: 100dvh;
+	padding: 24px 20px 40px;
+}
+
+/*
+ * Лист. Высота по содержимому: фиксированной у него нет намеренно — короткая
+ * заметка не должна разворачиваться в экран пустой бумаги.
+ *
+ * От фона отделён поверхностью и рамкой, а не контрастом яркости: пара
+ * --surface / --bg различима в обеих темах, но не режет глаз — тем же
+ * приёмом отбит сайдбар в Layout.
+ */
+.page {
+	/* ~68 знаков в строке при 15px за вычетом полей — комфортная мера */
+	width: 100%;
+	max-width: 760px;
+	margin: 0 auto;
+	padding: 28px 32px 36px;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow);
+}
+
+.header {
+	padding-bottom: 14px;
+	margin-bottom: 20px;
+	border-bottom: 1px solid var(--border);
+}
+
+.title {
+	font-size: 26px;
+	font-weight: 600;
+	letter-spacing: -0.025em;
+	line-height: 1.2;
+	margin-bottom: 6px;
+	/* заголовок задаёт пользователь: длинное слово без пробелов не должно
+	   распирать лист */
+	overflow-wrap: anywhere;
+}
+
+.date {
+	display: block;
+	font-size: 13px;
+	color: var(--text-muted);
+}
+
+/* Заметка читается целиком, а не подглядывается сбоку, — отсюда размер
+   крупнее компактного дефолта просмотрщика. */
+.content {
+	--prose-size: 15px;
+}
+
+.empty {
+	font-size: 15px;
+	color: var(--text-faint);
+}
+
+@media (max-width: 600px) {
+	.root {
+		padding: 12px 10px 28px;
+	}
+
+	.page {
+		padding: 20px 18px 24px;
+		border-radius: var(--radius);
+	}
+
+	.title {
+		font-size: 22px;
+	}
+
+	.header {
+		padding-bottom: 12px;
+		margin-bottom: 16px;
+	}
+}
+
+/* ---------- Загрузка и недействительная ссылка ---------- */
+
+/* Без листа: это не документ, а сообщение о том, что документа нет. */
+.state {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	gap: 4px;
+	color: var(--text-muted);
+}
+
+.stateIcon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 48px;
+	height: 48px;
+	margin-bottom: 12px;
+	border-radius: var(--radius);
+	background: var(--surface2);
+}
+
+.stateIcon svg {
+	width: 22px;
+	height: 22px;
+	stroke: var(--text-faint);
+	fill: none;
+	stroke-width: 1.4;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.stateTitle {
+	font-size: 18px;
+	font-weight: 600;
+	color: var(--text);
+	letter-spacing: -0.02em;
+}
+
+.stateText {
+	font-size: 14px;
+	max-width: 340px;
+}

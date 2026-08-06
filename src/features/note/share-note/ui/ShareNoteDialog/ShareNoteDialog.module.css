@@ -1,0 +1,93 @@
+.hint {
+	margin: 0;
+	font-family: var(--font);
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--text-muted);
+}
+
+.linkInput {
+	width: 100%;
+	margin-top: 12px;
+	padding: 8px 10px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	background: var(--surface2);
+	color: var(--text);
+	font-family: var(--mono);
+	font-size: 12px;
+	/* ссылка длиннее поля — переносить её нельзя, иначе выделение по клику
+	   даст текст с переводами строк */
+	text-overflow: ellipsis;
+}
+
+.linkInput:focus {
+	outline: none;
+	border-color: var(--accent);
+}
+
+.empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+	gap: 12px;
+}
+
+.emptyIcon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border-radius: var(--radius);
+	background: var(--surface2);
+}
+
+.emptyIcon svg {
+	width: 18px;
+	height: 18px;
+	stroke: var(--text-faint);
+	fill: none;
+	stroke-width: 1.4;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.primaryBtn {
+	background: var(--accent);
+	color: #fff;
+	border: none;
+	border-radius: var(--radius-sm);
+	padding: 7px 14px;
+	font-size: 13px;
+	font-weight: 500;
+	font-family: var(--font);
+	cursor: pointer;
+	transition: background 0.12s;
+}
+
+.primaryBtn:hover:not(:disabled) {
+	background: var(--accent-dark);
+}
+
+.primaryBtn:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+
+.revokeBtn {
+	background: none;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	padding: 7px 14px;
+	font-size: 13px;
+	font-family: var(--font);
+	color: #c0392b;
+	cursor: pointer;
+	transition: border-color 0.12s;
+}
+
+.revokeBtn:hover {
+	border-color: #c0392b;
+}

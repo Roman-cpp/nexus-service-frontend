@@ -1,0 +1,1 @@
+export { SharedNotePage } from "./SharedNotePage";
