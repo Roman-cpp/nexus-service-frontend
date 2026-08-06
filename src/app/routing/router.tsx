@@ -37,6 +37,18 @@ const routeConfig = [
 		}),
 	},
 	{
+		// Заметка по публичной ссылке. Сосед корневого роута, а не его ребёнок:
+		// внутри он унаследовал бы authLoader и выкидывал получателя без
+		// аккаунта на /login. Своего loader'а нет намеренно — сессия тут не
+		// проверяется вовсе.
+		// Лениво: страница тянет за собой react-markdown и Shiki.
+		path: "n/:token",
+		HydrateFallback: () => <>Loader ...</>,
+		lazy: async () => ({
+			Component: (await import("@/pages/shared-note")).SharedNotePage,
+		}),
+	},
+	{
 		path: "*",
 		element: <NotFoundPage />,
 	},

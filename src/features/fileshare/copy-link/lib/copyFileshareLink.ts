@@ -1,6 +1,6 @@
 import { toast } from "@/core/toast";
 import { getFileshareDownloadUrl } from "@/entities/fileshares/file";
-import { copyToClipboard } from "./copyToClipboard";
+import { copyToClipboard } from "@/shared/lib";
 
 /**
  * Кладёт публичную ссылку на файл в буфер обмена и сообщает результат тостом.

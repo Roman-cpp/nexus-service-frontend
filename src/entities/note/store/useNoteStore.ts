@@ -3,6 +3,8 @@ import { toast } from "@/core/toast";
 import { createNoteApi } from "../api/create-note-api";
 import { deleteNoteApi } from "../api/delete-note-api";
 import { listNotesApi } from "../api/list-notes-api";
+import { shareNoteApi } from "../api/share-note-api";
+import { unshareNoteApi } from "../api/unshare-note-api";
 import { updateNoteApi } from "../api/update-note-api";
 import type { CreateNoteDTO, UpdateNoteDTO } from "../model/note.dto";
 import type { Note, NoteList } from "../model/note.type";
@@ -36,6 +38,14 @@ export const useNoteStore = () => {
 		queryClient.setQueryData<NoteList>(noteKeys.list(), update(list));
 	};
 
+	/** Точечно подменяет одну заметку в кеше списка ответом сервера. */
+	const replaceCachedNote = (saved: Note) => {
+		setCachedList((list) => ({
+			...list,
+			data: list.data.map((note) => (note.id === saved.id ? saved : note)),
+		}));
+	};
+
 	const createNote = useMutation({
 		mutationFn: (dto?: CreateNoteDTO) => createNoteApi(dto),
 		onSuccess: () => {
@@ -66,17 +76,55 @@ export const useNoteStore = () => {
 
 			return { snapshot };
 		},
-		onSuccess: (saved) => {
-			setCachedList((list) => ({
-				...list,
-				data: list.data.map((note) => (note.id === saved.id ? saved : note)),
-			}));
-		},
+		onSuccess: replaceCachedNote,
 		onError: (_error, _variables, context) => {
 			if (context?.snapshot) {
 				queryClient.setQueryData(noteKeys.list(), context.snapshot);
 			}
 			toast({ title: "Не удалось сохранить заметку", variant: "error" });
+		},
+	});
+
+	/**
+	 * Инвалидации нет намеренно, как и у автосейва: «Поделиться» жмут прямо во
+	 * время работы над заметкой, и перезапрос списка затёр бы содержимое
+	 * редактора ответом сервера. Ответ Share содержит заметку целиком, класть
+	 * в кеш больше нечего.
+	 */
+	const shareNote = useMutation({
+		mutationFn: (id: string) => shareNoteApi(id),
+		onSuccess: replaceCachedNote,
+		onError: () => {
+			toast({ title: "Не удалось создать ссылку", variant: "error" });
+		},
+	});
+
+	const unshareNote = useMutation({
+		mutationFn: async (id: string) => {
+			await unshareNoteApi(id);
+			return id;
+		},
+		onMutate: async (id) => {
+			await queryClient.cancelQueries({ queryKey: noteKeys.lists() });
+			const snapshot = queryClient.getQueryData<NoteList>(noteKeys.list());
+
+			setCachedList((list) => ({
+				...list,
+				data: list.data.map((note) =>
+					note.id === id ? { ...note, shareToken: null } : note,
+				),
+			}));
+
+			return { snapshot };
+		},
+		onSuccess: () => {
+			toast({ title: "Доступ по ссылке отозван", variant: "success" });
+		},
+		onError: (_error, _id, context) => {
+			if (context?.snapshot) {
+				queryClient.setQueryData(noteKeys.list(), context.snapshot);
+			}
+			toast({ title: "Не удалось отозвать доступ", variant: "error" });
 		},
 	});
 
@@ -126,9 +174,12 @@ export const useNoteStore = () => {
 		createNote: createNote.mutate,
 		updateNote: updateNote.mutate,
 		deleteNote: deleteNote.mutate,
+		shareNote: shareNote.mutate,
+		unshareNote: unshareNote.mutate,
 
 		// Статусы мутаций
 		isCreatingNote: createNote.isPending,
 		isSavingNote: updateNote.isPending,
+		isSharingNote: shareNote.isPending,
 	};
 };
