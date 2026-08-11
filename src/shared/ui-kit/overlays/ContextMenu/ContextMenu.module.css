@@ -7,7 +7,7 @@
 	border: 1px solid var(--border);
 	border-radius: var(--radius-sm);
 	box-shadow: var(--shadow-md);
-	animation: popIn 0.12s ease-out;
+	animation: popIn var(--t-base) ease-out;
 }
 
 .item {
@@ -18,13 +18,13 @@
 	padding: 7px 10px;
 	background: none;
 	border: none;
-	border-radius: 6px;
+	border-radius: var(--radius-sm);
 	font-family: var(--font);
 	font-size: 13px;
 	color: var(--text);
 	text-align: left;
 	cursor: pointer;
-	transition: background 0.12s;
+	transition: background var(--t-base);
 }
 
 .item:hover,
@@ -34,7 +34,7 @@
 }
 
 .itemDanger {
-	color: #c0392b;
+	color: var(--danger);
 }
 
 .icon {
@@ -54,6 +54,7 @@
 	stroke-linejoin: round;
 }
 
+/* Опасный пункт красится целиком: иконка не должна остаться приглушённой. */
 .itemDanger .icon {
 	color: inherit;
 }

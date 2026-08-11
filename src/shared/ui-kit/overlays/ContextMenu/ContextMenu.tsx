@@ -1,54 +1,96 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+	createContext,
+	type ReactNode,
+	useCallback,
+	useContext,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import { createPortal } from "react-dom";
 import s from "./ContextMenu.module.css";
+import type { ContextMenuAnchor } from "./lib/anchor";
 
-export interface ContextMenuItem {
-	label: string;
-	onSelect: () => void;
-	icon?: React.ReactNode;
-	danger?: boolean;
+/*
+ * Составной компонент в стиле Radix-примитивов.
+ *
+ * Реализовано: portal, позиционирование от точки вызова с отражением у краёв
+ * окна, закрытие по Escape, клику мимо, прокрутке и ресайзу, стрелки вверх/вниз
+ * по пунктам, role="menu"/"menuitem".
+ *
+ * НЕ реализовано осознанно: подменю, типизация вводом первых букв,
+ * анимация выхода (закрытое меню размонтируется), возврат фокуса на элемент,
+ * который меню открыл.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Context                                                             */
+/* ------------------------------------------------------------------ */
+
+interface ContextMenuContextValue {
+	close: () => void;
 }
 
-/** Точка вызова меню — координаты курсора или касания. */
-export interface ContextMenuAnchor {
-	x: number;
-	y: number;
+const ContextMenuContext = createContext<ContextMenuContextValue | null>(null);
+
+function useContextMenuCtx(part: string): ContextMenuContextValue {
+	const ctx = useContext(ContextMenuContext);
+	if (!ctx) {
+		throw new Error(
+			`<ContextMenu.${part}> должен использоваться внутри <ContextMenu.Root>`,
+		);
+	}
+	return ctx;
 }
 
-interface Props {
-	open: boolean;
-	anchor: ContextMenuAnchor | null;
-	items: ContextMenuItem[];
-	/** Читается скринридером как имя меню: обычно имя файла или каталога. */
-	label?: string;
-	onClose: () => void;
-}
+const cx = (...parts: (string | undefined | false)[]) =>
+	parts.filter(Boolean).join(" ");
 
 /** Отступ от края окна, чтобы меню не прилипало к границе. */
 const VIEWPORT_GAP = 8;
 
-/** Меню по правому клику или касанию — от точки указателя. */
-export function anchorFromPointer(e: {
-	clientX: number;
-	clientY: number;
-}): ContextMenuAnchor {
-	return { x: e.clientX, y: e.clientY };
+/* ------------------------------------------------------------------ */
+/* Части                                                               */
+/* ------------------------------------------------------------------ */
+
+interface RootProps {
+	open: boolean;
+	/** Точка вызова: курсор или кнопка. `null` — показывать неоткуда */
+	anchor: ContextMenuAnchor | null;
+	onOpenChange: (open: boolean) => void;
+	/** Читается скринридером как имя меню: обычно имя файла или каталога */
+	label?: string;
+	children: ReactNode;
+	className?: string;
 }
 
-/** Меню по кнопке — выпадает под ней. */
-export function anchorFromElement(element: HTMLElement): ContextMenuAnchor {
-	const rect = element.getBoundingClientRect();
-	return { x: rect.left, y: rect.bottom + 4 };
-}
-
-export function ContextMenu({ open, anchor, items, label, onClose }: Props) {
+function Root({
+	open,
+	anchor,
+	onOpenChange,
+	label,
+	children,
+	className,
+}: RootProps) {
 	const menuRef = useRef<HTMLDivElement>(null);
 	const [position, setPosition] = useState<ContextMenuAnchor | null>(anchor);
 
-	const onCloseRef = useRef(onClose);
+	/*
+	 * onOpenChange держим в ref, чтобы эффект зависел только от `open`: иначе
+	 * инлайновый колбэк пересоздавался бы на каждом рендере родителя и вместе
+	 * с ним переподписывались бы слушатели окна.
+	 */
+	const onOpenChangeRef = useRef(onOpenChange);
+
 	useEffect(() => {
-		onCloseRef.current = onClose;
+		onOpenChangeRef.current = onOpenChange;
 	});
+
+	const close = useCallback(() => onOpenChangeRef.current(false), []);
+
+	const ctx = useMemo<ContextMenuContextValue>(() => ({ close }), [close]);
 
 	/*
 	 * Позиция считается после отрисовки: до неё неизвестны размеры меню, а
@@ -78,7 +120,7 @@ export function ContextMenu({ open, anchor, items, label, onClose }: Props) {
 
 		function handleKeyDown(e: KeyboardEvent) {
 			if (e.key === "Escape") {
-				onCloseRef.current();
+				close();
 				return;
 			}
 			if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
@@ -99,13 +141,13 @@ export function ContextMenu({ open, anchor, items, label, onClose }: Props) {
 
 		function handlePointerDown(e: PointerEvent) {
 			if (menuRef.current?.contains(e.target as Node)) return;
-			onCloseRef.current();
+			close();
 		}
 
 		// прокрутка и смена размеров окна увели бы меню от своей карточки,
 		// поэтому проще закрыть, чем пересчитывать позицию
 		function handleViewportChange() {
-			onCloseRef.current();
+			close();
 		}
 
 		window.addEventListener("keydown", handleKeyDown);
@@ -119,7 +161,7 @@ export function ContextMenu({ open, anchor, items, label, onClose }: Props) {
 			window.removeEventListener("scroll", handleViewportChange, true);
 			window.removeEventListener("resize", handleViewportChange);
 		};
-	}, [open]);
+	}, [open, close]);
 
 	if (!open || !anchor) return null;
 
@@ -128,29 +170,65 @@ export function ContextMenu({ open, anchor, items, label, onClose }: Props) {
 	const point = position ?? anchor;
 
 	return createPortal(
-		<div
-			ref={menuRef}
-			className={s.menu}
-			style={{ left: point.x, top: point.y }}
-			role="menu"
-			aria-label={label}
-		>
-			{items.map((item) => (
-				<button
-					key={item.label}
-					type="button"
-					role="menuitem"
-					className={`${s.item} ${item.danger ? s.itemDanger : ""}`}
-					onClick={() => {
-						onClose();
-						item.onSelect();
-					}}
-				>
-					{item.icon && <span className={s.icon}>{item.icon}</span>}
-					{item.label}
-				</button>
-			))}
-		</div>,
+		<ContextMenuContext.Provider value={ctx}>
+			<div
+				ref={menuRef}
+				className={cx(s.menu, className)}
+				style={{ left: point.x, top: point.y }}
+				role="menu"
+				aria-label={label}
+			>
+				{children}
+			</div>
+		</ContextMenuContext.Provider>,
 		document.body,
 	);
 }
+
+interface ItemProps
+	extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "onClick"> {
+	/** Иконка слева от подписи */
+	icon?: ReactNode;
+	/** Разрушающее действие — подпись и иконка красным */
+	danger?: boolean;
+	/** Выбор пункта. Меню закрывается до вызова — окно, открытое отсюда,
+	 *  не должно делить экран с уже ненужным меню. */
+	onSelect: () => void;
+}
+
+/** Пункт меню — строка `иконка + подпись`, растянутая на ширину меню */
+function Item({
+	icon,
+	danger,
+	onSelect,
+	className,
+	children,
+	...rest
+}: ItemProps) {
+	const { close } = useContextMenuCtx("Item");
+
+	return (
+		<button
+			type="button"
+			role="menuitem"
+			className={cx(s.item, danger && s.itemDanger, className)}
+			{...rest}
+			onClick={() => {
+				close();
+				onSelect();
+			}}
+		>
+			{icon && <span className={s.icon}>{icon}</span>}
+			{children}
+		</button>
+	);
+}
+
+/* ------------------------------------------------------------------ */
+/* Публичный API                                                       */
+/* ------------------------------------------------------------------ */
+
+export const ContextMenu = {
+	Root,
+	Item,
+};

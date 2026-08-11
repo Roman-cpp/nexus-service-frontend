@@ -1,20 +1,48 @@
 import {
+	downloadFileshareApi,
 	TEXT_PREVIEW_LIMIT,
 	useFileshareTextStore,
 } from "@/entities/fileshares/file";
-import { Notice } from "@/shared/ui-kit/data-display";
+import { Code, Notice } from "@/shared/ui-kit/data-display";
 import s from "./TextPreviewContent.module.css";
 
 interface Props {
 	token: string;
+	/** Нужно для подсветки: язык выбирается по расширению. */
+	fileName: string;
 }
 
-export function TextPreviewContent({ token }: Props) {
-	const { text, isTextTruncated, isTextLoading, isTextError } =
-		useFileshareTextStore({ token });
+export function TextPreviewContent({ token, fileName }: Props) {
+	const {
+		text,
+		isTextTruncated,
+		isTextLoading,
+		isTextError,
+		isTextUnsupported,
+	} = useFileshareTextStore({ token });
 
 	if (isTextLoading) {
 		return <div className={s.state}>Загрузка…</div>;
+	}
+
+	// Двоичный файл — это не сбой, а нормальный исход: показывать его как
+	// текст нечем, но скачать по-прежнему можно, и предложить это здесь
+	// уместнее, чем отправлять пользователя обратно в меню карточки.
+	if (isTextUnsupported) {
+		return (
+			<div className={s.state}>
+				<p className={s.stateText}>
+					Этот файл нельзя показать текстом — его содержимое двоичное.
+				</p>
+				<button
+					type="button"
+					className={s.downloadBtn}
+					onClick={() => downloadFileshareApi(token)}
+				>
+					Скачать файл
+				</button>
+			</div>
+		);
 	}
 
 	if (isTextError || text === null) {
@@ -33,7 +61,7 @@ export function TextPreviewContent({ token }: Props) {
 					чтобы увидеть целиком.
 				</Notice>
 			)}
-			<pre className={s.text}>{text}</pre>
+			<Code content={text} fileName={fileName} />
 		</div>
 	);
 }

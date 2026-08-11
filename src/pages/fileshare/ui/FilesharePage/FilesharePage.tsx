@@ -5,7 +5,10 @@ import { useCatalogStore } from "@/entities/fileshares/catalog";
 import type { FileShareListItem } from "@/entities/fileshares/file";
 import {
 	downloadFileshareApi,
+	isBinaryFile,
+	isCodeFile,
 	isImageFile,
+	isJsonFile,
 	isMarkdownFile,
 	isPdfFile,
 	isTextFile,
@@ -13,28 +16,28 @@ import {
 } from "@/entities/fileshares/file";
 import type {
 	ImagePreviewTarget,
+	JsonPreviewTarget,
 	MarkdownPreviewTarget,
 	MediaPreviewTarget,
-	MoveFileTarget,
+	MoveEntryTarget,
 	PdfPreviewTarget,
 	RenameTarget,
 	TextPreviewTarget,
 } from "@/features/fileshare";
 import {
+	CreateCatalogModal,
 	copyFileshareLink,
 	FileDropZone,
 	ImagePreviewModal,
+	JsonPreviewModal,
 	MarkdownPreviewModal,
 	MediaPreviewModal,
-	MoveFileModal,
+	MoveEntryModal,
 	PdfPreviewModal,
 	RenameEntryModal,
 	TextPreviewModal,
 } from "@/features/fileshare";
-import type {
-	ContextMenuAnchor,
-	ContextMenuItem,
-} from "@/shared/ui-kit/overlays";
+import type { ContextMenuAnchor } from "@/shared/ui-kit/overlays";
 import {
 	anchorFromElement,
 	anchorFromPointer,
@@ -64,6 +67,8 @@ function formatDate(iso: string): string {
 
 function toFileType(fileName: string, contentType: string): FileType {
 	if (isMarkdownFile(fileName, contentType)) return "md";
+	// до isTextFile и isCodeFile: оба забирают json себе, а у него своё окно
+	if (isJsonFile(fileName, contentType)) return "json";
 	if (isPdfFile(fileName, contentType)) return "pdf";
 	if (isImageFile(fileName, contentType)) return "img";
 	if (isTextFile(fileName, contentType)) return "txt";
@@ -71,6 +76,7 @@ function toFileType(fileName: string, contentType: string): FileType {
 	if (contentType.startsWith("audio/")) return "aud";
 	if (contentType.includes("zip") || contentType.includes("archive"))
 		return "zip";
+	if (isCodeFile(fileName)) return "code";
 	return "doc";
 }
 
@@ -121,6 +127,12 @@ const MENU_ICON = (
 	</svg>
 );
 
+const DOWNLOAD_ICON = (
+	<svg viewBox="0 0 16 16" aria-hidden="true">
+		<path d="M8 10.5V3M4.5 7L8 10.5 11.5 7M3 13h10" />
+	</svg>
+);
+
 const LINK_ICON = (
 	<svg viewBox="0 0 16 16" aria-hidden="true">
 		<path d="M6.5 9.5a2.5 2.5 0 003.5 0l2-2a2.5 2.5 0 00-3.5-3.5l-.8.8" />
@@ -164,7 +176,10 @@ export function FilesharePage() {
 		createCatalog,
 		deleteCatalog,
 		renameCatalog,
+		moveCatalog,
+		isCreatingCatalog,
 		isRenamingCatalog,
+		isMovingCatalog,
 	} = useCatalogStore({ parentId: catalogId });
 	const {
 		files: rawFiles,
@@ -183,8 +198,7 @@ export function FilesharePage() {
 		{ id: null, name: "Главная" },
 	]);
 	const [selectedId, setSelectedId] = useState<string | null>(null);
-	const [showInput, setShowInput] = useState(false);
-	const [newName, setNewName] = useState("");
+	const [isCreateOpen, setIsCreateOpen] = useState(false);
 	const [pendingDelete, setPendingDelete] = useState<
 		| { kind: "file"; id: string; name: string }
 		| { kind: "folder"; id: string; name: string }
@@ -192,8 +206,11 @@ export function FilesharePage() {
 	>(null);
 	const [menu, setMenu] = useState<MenuState | null>(null);
 	const [renameTarget, setRenameTarget] = useState<RenameTarget | null>(null);
-	const [moveTarget, setMoveTarget] = useState<MoveFileTarget | null>(null);
+	const [moveTarget, setMoveTarget] = useState<MoveEntryTarget | null>(null);
 	const [preview, setPreview] = useState<MarkdownPreviewTarget | null>(null);
+	const [jsonPreview, setJsonPreview] = useState<JsonPreviewTarget | null>(
+		null,
+	);
 	const [imagePreview, setImagePreview] = useState<ImagePreviewTarget | null>(
 		null,
 	);
@@ -206,15 +223,21 @@ export function FilesharePage() {
 	);
 
 	/**
-	 * Markdown, текст, картинки, PDF, видео и аудио открываем в модалке,
-	 * остальное сразу скачиваем.
+	 * У markdown, картинок, PDF, видео и аудио своя модалка. Всё остальное
+	 * пробуем показать текстом: заведомо двоичные форматы уходят сразу на
+	 * скачивание, а по остальным последнее слово за сервером — он смотрит
+	 * на сами байты и на отказ отвечает 415, который модалка объясняет.
+	 *
+	 * Оптимизм здесь намеренный: расширений на свете больше, чем можно
+	 * перечислить, и не открыть читаемый файл обиднее, чем показать
+	 * сообщение про двоичное содержимое.
 	 */
 	function openFile(file: FileItem) {
 		setSelectedId(file.id);
 		if (file.type === "md") {
 			setPreview({ token: file.token, name: file.name });
-		} else if (file.type === "txt") {
-			setTextPreview({ token: file.token, name: file.name });
+		} else if (file.type === "json") {
+			setJsonPreview({ token: file.token, name: file.name });
 		} else if (file.type === "img") {
 			setImagePreview({ token: file.token, name: file.name });
 		} else if (file.type === "pdf") {
@@ -225,8 +248,10 @@ export function FilesharePage() {
 				name: file.name,
 				kind: file.type === "vid" ? "video" : "audio",
 			});
-		} else {
+		} else if (isBinaryFile(file.name)) {
 			downloadFileshareApi(file.token);
+		} else {
+			setTextPreview({ token: file.token, name: file.name });
 		}
 	}
 
@@ -235,61 +260,9 @@ export function FilesharePage() {
 		setMenu({ anchor, target });
 	}
 
-	/**
-	 * У каталога — только переименование: переезжать он не умеет, для этого
-	 * пришлось бы двигать всё его поддерево, а делиться нечем — публичная
-	 * ссылка есть только у файла.
-	 */
 	// в отдельной константе, а не menu?.target по месту: так сужение по kind
 	// доживает до колбэков пунктов
 	const menuTarget = menu?.target;
-
-	const menuItems: ContextMenuItem[] = !menuTarget
-		? []
-		: menuTarget.kind === "folder"
-			? [
-					{
-						label: "Переименовать",
-						icon: RENAME_ICON,
-						onSelect: () => setRenameTarget(menuTarget),
-					},
-					{
-						label: "Удалить",
-						icon: TRASH_ICON,
-						danger: true,
-						onSelect: () => setPendingDelete(menuTarget),
-					},
-				]
-			: [
-					{
-						label: "Скопировать ссылку",
-						icon: LINK_ICON,
-						onSelect: () => {
-							void copyFileshareLink(menuTarget.token);
-						},
-					},
-					{
-						label: "Переименовать",
-						icon: RENAME_ICON,
-						onSelect: () => setRenameTarget(menuTarget),
-					},
-					{
-						label: "Переместить…",
-						icon: MOVE_ICON,
-						onSelect: () =>
-							setMoveTarget({
-								id: menuTarget.id,
-								name: menuTarget.name,
-								catalogId,
-							}),
-					},
-					{
-						label: "Удалить",
-						icon: TRASH_ICON,
-						danger: true,
-						onSelect: () => setPendingDelete(menuTarget),
-					},
-				];
 
 	function submitRename(name: string) {
 		if (!renameTarget) return;
@@ -308,16 +281,23 @@ export function FilesharePage() {
 	function submitMove(targetCatalogId: string | null) {
 		if (!moveTarget) return;
 
-		updateFileshare(
-			{ id: moveTarget.id, dto: { catalogId: targetCatalogId } },
-			{
-				onSuccess: () => {
-					setMoveTarget(null);
-					// файл уехал из текущего каталога — выделять больше нечего
-					setSelectedId(null);
-				},
-			},
-		);
+		const onSuccess = () => {
+			setMoveTarget(null);
+			// запись уехала из текущего каталога — выделять больше нечего
+			setSelectedId(null);
+		};
+
+		if (moveTarget.kind === "folder") {
+			moveCatalog(
+				{ id: moveTarget.id, parentId: targetCatalogId },
+				{ onSuccess },
+			);
+		} else {
+			updateFileshare(
+				{ id: moveTarget.id, dto: { catalogId: targetCatalogId } },
+				{ onSuccess },
+			);
+		}
 	}
 
 	function confirmDelete() {
@@ -348,26 +328,11 @@ export function FilesharePage() {
 		setSelectedId(null);
 	}
 
-	function createFolder() {
-		const name = newName.trim();
-		if (!name) return;
+	function submitCreateCatalog(name: string) {
 		createCatalog(
 			{ name, parentId: catalogId },
-			{
-				onSuccess: () => {
-					setNewName("");
-					setShowInput(false);
-				},
-			},
+			{ onSuccess: () => setIsCreateOpen(false) },
 		);
-	}
-
-	function handleKeyDown(e: React.KeyboardEvent) {
-		if (e.key === "Enter") createFolder();
-		if (e.key === "Escape") {
-			setShowInput(false);
-			setNewName("");
-		}
 	}
 
 	const isEmpty = currentFolders.length === 0 && currentFiles.length === 0;
@@ -393,7 +358,7 @@ export function FilesharePage() {
 
 				<button
 					className={s.newFolderBtn}
-					onClick={() => setShowInput(true)}
+					onClick={() => setIsCreateOpen(true)}
 					title="Создать каталог"
 					type="button"
 				>
@@ -413,37 +378,6 @@ export function FilesharePage() {
 					Новый каталог
 				</button>
 			</div>
-
-			{showInput && (
-				<div className={s.createRow}>
-					<input
-						className={s.textInput}
-						placeholder="Название каталога"
-						value={newName}
-						autoFocus
-						onChange={(e) => setNewName(e.target.value)}
-						onKeyDown={handleKeyDown}
-					/>
-					<button
-						type="button"
-						className={s.sendBtn}
-						onClick={createFolder}
-						disabled={!newName.trim()}
-					>
-						Создать
-					</button>
-					<button
-						type="button"
-						className={s.cancelBtn}
-						onClick={() => {
-							setShowInput(false);
-							setNewName("");
-						}}
-					>
-						Отмена
-					</button>
-				</div>
-			)}
 
 			{currentFolders.length > 0 && (
 				<>
@@ -536,12 +470,72 @@ export function FilesharePage() {
 				</div>
 			)}
 
-			<ContextMenu
+			{/* У каталога нет пунктов «Скачать» и «Скопировать ссылку»: и файл,
+			    и ссылка на него есть только у файла. Всё остальное — общее. */}
+			<ContextMenu.Root
 				open={menu !== null}
 				anchor={menu?.anchor ?? null}
-				items={menuItems}
-				label={menu?.target.name}
-				onClose={() => setMenu(null)}
+				onOpenChange={() => setMenu(null)}
+				label={menuTarget?.name}
+			>
+				{menuTarget?.kind === "file" && (
+					<>
+						<ContextMenu.Item
+							icon={DOWNLOAD_ICON}
+							onSelect={() => {
+								void downloadFileshareApi(menuTarget.token);
+							}}
+						>
+							Скачать
+						</ContextMenu.Item>
+						<ContextMenu.Item
+							icon={LINK_ICON}
+							onSelect={() => {
+								void copyFileshareLink(menuTarget.token);
+							}}
+						>
+							Скопировать ссылку
+						</ContextMenu.Item>
+					</>
+				)}
+
+				{menuTarget && (
+					<>
+						<ContextMenu.Item
+							icon={RENAME_ICON}
+							onSelect={() => setRenameTarget(menuTarget)}
+						>
+							Переименовать
+						</ContextMenu.Item>
+						<ContextMenu.Item
+							icon={MOVE_ICON}
+							onSelect={() =>
+								setMoveTarget({
+									kind: menuTarget.kind,
+									id: menuTarget.id,
+									name: menuTarget.name,
+									catalogId,
+								})
+							}
+						>
+							Переместить…
+						</ContextMenu.Item>
+						<ContextMenu.Item
+							icon={TRASH_ICON}
+							danger
+							onSelect={() => setPendingDelete(menuTarget)}
+						>
+							Удалить
+						</ContextMenu.Item>
+					</>
+				)}
+			</ContextMenu.Root>
+
+			<CreateCatalogModal
+				open={isCreateOpen}
+				isPending={isCreatingCatalog}
+				onSubmit={submitCreateCatalog}
+				onClose={() => setIsCreateOpen(false)}
 			/>
 
 			<RenameEntryModal
@@ -551,9 +545,9 @@ export function FilesharePage() {
 				onClose={() => setRenameTarget(null)}
 			/>
 
-			<MoveFileModal
-				file={moveTarget}
-				isPending={isUpdating}
+			<MoveEntryModal
+				entry={moveTarget}
+				isPending={isUpdating || isMovingCatalog}
 				onSubmit={submitMove}
 				onClose={() => setMoveTarget(null)}
 			/>
@@ -575,6 +569,11 @@ export function FilesharePage() {
 			/>
 
 			<MarkdownPreviewModal file={preview} onClose={() => setPreview(null)} />
+
+			<JsonPreviewModal
+				file={jsonPreview}
+				onClose={() => setJsonPreview(null)}
+			/>
 
 			<TextPreviewModal
 				file={textPreview}

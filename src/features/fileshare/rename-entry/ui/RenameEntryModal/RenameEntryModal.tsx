@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Modal } from "@/shared/ui-kit/overlays";
+import { Dialog } from "@/shared/ui-kit/overlays";
 import s from "./RenameEntryModal.module.css";
 
 /** Переименовываются и файлы, и каталоги — окно одно, мутации разные. */
@@ -41,32 +41,17 @@ export function RenameEntryModal({
 	}
 
 	return (
-		<Modal
-			open
-			title={
-				target.kind === "folder"
-					? "Переименовать каталог"
-					: "Переименовать файл"
-			}
-			size="sm"
-			onClose={onClose}
-			footer={
-				<>
-					<button type="button" className={s.cancelBtn} onClick={onClose}>
-						Отмена
-					</button>
-					<button
-						type="button"
-						className={s.submitBtn}
-						onClick={submit}
-						disabled={!canSubmit}
-					>
-						Сохранить
-					</button>
-				</>
-			}
-		>
-			<div className={s.body}>
+		<Dialog.Root open onOpenChange={onClose} width={360}>
+			<Dialog.Header>
+				<Dialog.Title>
+					{target.kind === "folder"
+						? "Переименовать каталог"
+						: "Переименовать файл"}
+				</Dialog.Title>
+				<Dialog.Close />
+			</Dialog.Header>
+
+			<Dialog.Body className={s.body}>
 				<input
 					className={s.input}
 					value={name}
@@ -85,7 +70,21 @@ export function RenameEntryModal({
 						Расширение указывайте вместе с именем — оно влияет на предпросмотр.
 					</p>
 				)}
-			</div>
-		</Modal>
+			</Dialog.Body>
+
+			<Dialog.Footer>
+				<button type="button" className={s.cancelBtn} onClick={onClose}>
+					Отмена
+				</button>
+				<button
+					type="button"
+					className={s.submitBtn}
+					onClick={submit}
+					disabled={!canSubmit}
+				>
+					Сохранить
+				</button>
+			</Dialog.Footer>
+		</Dialog.Root>
 	);
 }

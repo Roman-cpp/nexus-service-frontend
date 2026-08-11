@@ -1,4 +1,4 @@
-import { Modal } from "../Modal";
+import { Dialog } from "../Dialog";
 import s from "./ConfirmDialog.module.css";
 
 interface Props {
@@ -21,25 +21,30 @@ export function ConfirmDialog({
 	onCancel,
 }: Props) {
 	return (
-		<Modal
+		<Dialog.Root
 			open={open}
-			title={title}
-			size="sm"
+			onOpenChange={onCancel}
+			width={360}
 			role="alertdialog"
 			closeLabel={cancelLabel}
-			onClose={onCancel}
-			footer={
-				<>
-					<button type="button" className={s.cancelBtn} onClick={onCancel}>
-						{cancelLabel}
-					</button>
-					<button type="button" className={s.confirmBtn} onClick={onConfirm}>
-						{confirmLabel}
-					</button>
-				</>
-			}
 		>
-			{description && <p className={s.description}>{description}</p>}
-		</Modal>
+			<Dialog.Header>
+				<Dialog.Title>{title}</Dialog.Title>
+				<Dialog.Close label={cancelLabel} />
+			</Dialog.Header>
+
+			<Dialog.Body>
+				{description && <p className={s.description}>{description}</p>}
+			</Dialog.Body>
+
+			<Dialog.Footer>
+				<button type="button" className={s.cancelBtn} onClick={onCancel}>
+					{cancelLabel}
+				</button>
+				<button type="button" className={s.confirmBtn} onClick={onConfirm}>
+					{confirmLabel}
+				</button>
+			</Dialog.Footer>
+		</Dialog.Root>
 	);
 }

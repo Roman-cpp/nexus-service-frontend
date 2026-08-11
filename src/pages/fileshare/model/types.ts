@@ -6,7 +6,11 @@ export type FileType =
 	| "vid"
 	| "aud"
 	| "md"
-	| "txt";
+	| "txt"
+	/** Исходники, конфиги, структурированные данные — показываются с подсветкой. */
+	| "code"
+	/** JSON — своё окно: форматирует содержимое и подсвечивает его. */
+	| "json";
 export type AccessType = "public" | "private";
 export type StatusColor = "green" | "blue" | "amber";
 

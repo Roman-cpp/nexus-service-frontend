@@ -1,21 +1,17 @@
 import { useState } from "react";
-import { type Task, type TaskStatus, useTaskStore } from "@/entities/task";
+import {
+	TASK_STATUS_LABEL,
+	TASK_STATUS_OPTIONS,
+	type Task,
+	type TaskStatus,
+	useTaskStore,
+} from "@/entities/task";
+import { CreateTaskModal } from "@/features/task/create-task";
+import { EditTaskModal } from "@/features/task/edit-task";
 import { ConfirmDialog } from "@/shared/ui-kit/overlays";
 import t from "./TasksPage.module.css";
 
 const ALL_STATUS = "__all__";
-
-const STATUS_OPTIONS: { value: TaskStatus; label: string }[] = [
-	{ value: "todo", label: "К выполнению" },
-	{ value: "in_progress", label: "В работе" },
-	{ value: "done", label: "Готово" },
-];
-
-const STATUS_LABEL: Record<TaskStatus, string> = {
-	todo: "К выполнению",
-	in_progress: "В работе",
-	done: "Готово",
-};
 
 const STATUS_CLASS: Record<TaskStatus, string> = {
 	todo: t.statusTodo,
@@ -76,83 +72,24 @@ export function TasksPage() {
 		updateTask,
 		deleteTask,
 		isCreatingTask,
+		isSavingTask,
 	} = useTaskStore({
 		status: activeStatus === ALL_STATUS ? null : activeStatus,
 	});
 
-	const [title, setTitle] = useState("");
-	const [description, setDescription] = useState("");
-	const [formStatus, setFormStatus] = useState<TaskStatus>("todo");
-
-	const [editingId, setEditingId] = useState<string | null>(null);
-	const [editTitle, setEditTitle] = useState("");
-	const [editDescription, setEditDescription] = useState("");
-	const [editStatus, setEditStatus] = useState<TaskStatus>("todo");
-
+	const [isCreateOpen, setIsCreateOpen] = useState(false);
+	const [editingTask, setEditingTask] = useState<Task | null>(null);
 	const [pendingDelete, setPendingDelete] = useState<Task | null>(null);
-
-	const handleCreateTask = () => {
-		const trimmedTitle = title.trim();
-		if (!trimmedTitle) return;
-
-		createTask(
-			{
-				title: trimmedTitle,
-				description: description.trim(),
-				status: formStatus,
-			},
-			{
-				onSuccess: () => {
-					setTitle("");
-					setDescription("");
-					setFormStatus("todo");
-				},
-			},
-		);
-	};
 
 	const handleChangeStatus = (id: string, status: TaskStatus) => {
 		updateTask({ id, dto: { status } });
-	};
-
-	const handleStartEdit = (task: Task) => {
-		setEditingId(task.id);
-		setEditTitle(task.title);
-		setEditDescription(task.description);
-		setEditStatus(task.status);
-	};
-
-	const handleCancelEdit = () => {
-		setEditingId(null);
-		setEditTitle("");
-		setEditDescription("");
-		setEditStatus("todo");
-	};
-
-	const handleSaveEdit = () => {
-		const trimmedTitle = editTitle.trim();
-		if (!editingId || !trimmedTitle) return;
-
-		// строка редактирования закрывается только после успеха: иначе при
-		// ошибке сохранения набранный текст было бы уже не вернуть
-		updateTask(
-			{
-				id: editingId,
-				dto: {
-					title: trimmedTitle,
-					description: editDescription.trim(),
-					status: editStatus,
-				},
-			},
-			{ onSuccess: handleCancelEdit },
-		);
 	};
 
 	const handleConfirmDelete = () => {
 		if (!pendingDelete) return;
 
 		deleteTask(pendingDelete.id);
-		if (editingId === pendingDelete.id) handleCancelEdit();
+		if (editingTask?.id === pendingDelete.id) setEditingTask(null);
 		setPendingDelete(null);
 	};
 
@@ -169,7 +106,7 @@ export function TasksPage() {
 					<span className={t.chipCount}>{counts.total}</span>
 				</button>
 
-				{STATUS_OPTIONS.map((option) => (
+				{TASK_STATUS_OPTIONS.map((option) => (
 					<button
 						key={option.value}
 						type="button"
@@ -183,56 +120,19 @@ export function TasksPage() {
 				))}
 			</div>
 
-			<div className={t.sectionLabel}>Новая задача</div>
-			<div className={t.formCard}>
-				<div className={t.formRow}>
-					<input
-						className={t.textInput}
-						type="text"
-						placeholder="Что нужно сделать"
-						value={title}
-						onChange={(e) => setTitle(e.target.value)}
-						onKeyDown={(e) => {
-							if (e.key === "Enter") handleCreateTask();
-						}}
-					/>
+			<div className={t.listHeader}>
+				<div className={t.sectionLabel}>
+					Задачи
+					{activeStatus !== ALL_STATUS &&
+						` · ${TASK_STATUS_LABEL[activeStatus]}`}
 				</div>
-				<div className={t.formRow}>
-					<input
-						className={t.textInput}
-						type="text"
-						placeholder="Описание (необязательно)"
-						value={description}
-						onChange={(e) => setDescription(e.target.value)}
-						onKeyDown={(e) => {
-							if (e.key === "Enter") handleCreateTask();
-						}}
-					/>
-					<select
-						className={t.formSelect}
-						value={formStatus}
-						onChange={(e) => setFormStatus(e.target.value as TaskStatus)}
-					>
-						{STATUS_OPTIONS.map((option) => (
-							<option key={option.value} value={option.value}>
-								{option.label}
-							</option>
-						))}
-					</select>
-					<button
-						type="button"
-						className={t.sendBtn}
-						onClick={handleCreateTask}
-						disabled={!title.trim() || isCreatingTask}
-					>
-						Добавить
-					</button>
-				</div>
-			</div>
-
-			<div className={t.sectionLabel}>
-				Задачи
-				{activeStatus !== ALL_STATUS && ` · ${STATUS_LABEL[activeStatus]}`}
+				<button
+					type="button"
+					className={t.newTaskBtn}
+					onClick={() => setIsCreateOpen(true)}
+				>
+					+ Новая задача
+				</button>
 			</div>
 
 			{tasks.length === 0 ? (
@@ -250,128 +150,89 @@ export function TasksPage() {
 				</div>
 			) : (
 				<div className={t.card}>
-					{tasks.map((task) => {
-						if (task.id === editingId) {
-							return (
-								<div
-									key={task.id}
-									className={`${t.taskRow} ${t.taskRowEditing}`}
-								>
-									<div className={t.editRow}>
-										<input
-											className={t.editInput}
-											type="text"
-											placeholder="Название"
-											value={editTitle}
-											onChange={(e) => setEditTitle(e.target.value)}
-											onKeyDown={(e) => {
-												if (e.key === "Enter") handleSaveEdit();
-												if (e.key === "Escape") handleCancelEdit();
-											}}
-											autoFocus
-										/>
-										<input
-											className={t.editInput}
-											type="text"
-											placeholder="Описание"
-											value={editDescription}
-											onChange={(e) => setEditDescription(e.target.value)}
-											onKeyDown={(e) => {
-												if (e.key === "Enter") handleSaveEdit();
-												if (e.key === "Escape") handleCancelEdit();
-											}}
-										/>
-										<select
-											className={t.editSelect}
-											value={editStatus}
-											onChange={(e) =>
-												setEditStatus(e.target.value as TaskStatus)
-											}
-										>
-											{STATUS_OPTIONS.map((option) => (
-												<option key={option.value} value={option.value}>
-													{option.label}
-												</option>
-											))}
-										</select>
-										<button
-											type="button"
-											className={t.saveBtn}
-											onClick={handleSaveEdit}
-											disabled={!editTitle.trim()}
-										>
-											Сохранить
-										</button>
-										<button
-											type="button"
-											className={t.cancelBtn}
-											onClick={handleCancelEdit}
-										>
-											Отмена
-										</button>
-									</div>
-								</div>
-							);
-						}
+					{tasks.map((task) => (
+						<div key={task.id} className={t.taskRow}>
+							<span
+								className={`${t.statusMark} ${STATUS_CLASS[task.status]}`}
+							/>
 
-						return (
-							<div key={task.id} className={t.taskRow}>
+							<div className={t.taskInfo}>
 								<span
-									className={`${t.statusMark} ${STATUS_CLASS[task.status]}`}
-								/>
-
-								<div className={t.taskInfo}>
-									<span
-										className={`${t.taskTitle} ${task.status === "done" ? t.taskTitleDone : ""}`}
-									>
-										{task.title}
-									</span>
-									<span className={t.taskMeta}>
-										{task.description
-											? `${task.description} · ${formatDate(task.createdAt)}`
-											: formatDate(task.createdAt)}
-									</span>
-								</div>
-
-								<div className={t.taskActions}>
-									<select
-										className={`${t.statusSelect} ${STATUS_CLASS[task.status]}`}
-										value={task.status}
-										onChange={(e) =>
-											handleChangeStatus(task.id, e.target.value as TaskStatus)
-										}
-										aria-label={`Статус задачи «${task.title}»`}
-									>
-										{STATUS_OPTIONS.map((option) => (
-											<option key={option.value} value={option.value}>
-												{option.label}
-											</option>
-										))}
-									</select>
-									<button
-										type="button"
-										className={t.iconBtn}
-										onClick={() => handleStartEdit(task)}
-										aria-label="Редактировать задачу"
-										title="Редактировать задачу"
-									>
-										<EditIcon />
-									</button>
-									<button
-										type="button"
-										className={`${t.iconBtn} ${t.iconBtnDanger}`}
-										onClick={() => setPendingDelete(task)}
-										aria-label="Удалить задачу"
-										title="Удалить задачу"
-									>
-										<TrashIcon />
-									</button>
-								</div>
+									className={`${t.taskTitle} ${task.status === "done" ? t.taskTitleDone : ""}`}
+								>
+									{task.title}
+								</span>
+								<span className={t.taskMeta}>
+									{task.description
+										? `${task.description} · ${formatDate(task.createdAt)}`
+										: formatDate(task.createdAt)}
+								</span>
 							</div>
-						);
-					})}
+
+							<div className={t.taskActions}>
+								{/* статус меняется прямо в строке: это одно движение,
+								    ради которого открывать форму незачем */}
+								<select
+									className={`${t.statusSelect} ${STATUS_CLASS[task.status]}`}
+									value={task.status}
+									onChange={(e) =>
+										handleChangeStatus(task.id, e.target.value as TaskStatus)
+									}
+									aria-label={`Статус задачи «${task.title}»`}
+								>
+									{TASK_STATUS_OPTIONS.map((option) => (
+										<option key={option.value} value={option.value}>
+											{option.label}
+										</option>
+									))}
+								</select>
+								<button
+									type="button"
+									className={t.iconBtn}
+									onClick={() => setEditingTask(task)}
+									aria-label="Редактировать задачу"
+									title="Редактировать задачу"
+								>
+									<EditIcon />
+								</button>
+								<button
+									type="button"
+									className={`${t.iconBtn} ${t.iconBtnDanger}`}
+									onClick={() => setPendingDelete(task)}
+									aria-label="Удалить задачу"
+									title="Удалить задачу"
+								>
+									<TrashIcon />
+								</button>
+							</div>
+						</div>
+					))}
 				</div>
 			)}
+
+			<CreateTaskModal
+				open={isCreateOpen}
+				isPending={isCreatingTask}
+				onSubmit={(dto) =>
+					createTask(dto, { onSuccess: () => setIsCreateOpen(false) })
+				}
+				onClose={() => setIsCreateOpen(false)}
+			/>
+
+			<EditTaskModal
+				task={editingTask}
+				isPending={isSavingTask}
+				onSubmit={(dto) => {
+					if (!editingTask) return;
+					// окно закрывается только после успеха: иначе при ошибке
+					// сохранения набранный текст было бы уже не вернуть
+					updateTask(
+						{ id: editingTask.id, dto },
+						{ onSuccess: () => setEditingTask(null) },
+					);
+				}}
+				onClose={() => setEditingTask(null)}
+			/>
 
 			<ConfirmDialog
 				open={pendingDelete !== null}

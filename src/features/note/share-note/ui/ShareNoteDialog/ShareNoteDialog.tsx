@@ -2,7 +2,7 @@ import { useState } from "react";
 import { toast } from "@/core/toast";
 import { getNoteShareUrl } from "@/entities/note";
 import { copyToClipboard } from "@/shared/lib";
-import { ConfirmDialog, Modal } from "@/shared/ui-kit/overlays";
+import { ConfirmDialog, Dialog } from "@/shared/ui-kit/overlays";
 import s from "./ShareNoteDialog.module.css";
 
 interface Props {
@@ -70,13 +70,48 @@ export function ShareNoteDialog({
 
 	return (
 		<>
-			<Modal
+			<Dialog.Root
 				open={open && !isRevokeConfirmOpen}
-				title="Поделиться заметкой"
-				size="sm"
-				onClose={onClose}
-				footer={
-					shareToken ? (
+				onOpenChange={onClose}
+				width={360}
+			>
+				<Dialog.Header>
+					<Dialog.Title>Поделиться заметкой</Dialog.Title>
+					<Dialog.Close />
+				</Dialog.Header>
+
+				<Dialog.Body>
+					{shareToken ? (
+						<>
+							<p className={s.hint}>
+								Заметку прочитает любой, у кого есть ссылка — аккаунт для этого
+								не нужен. Правки видны по ссылке сразу.
+							</p>
+							{/* readOnly, а не disabled: из отключённого поля нельзя
+							    выделить текст, а руками ссылку копируют именно так */}
+							<input
+								className={s.linkInput}
+								type="text"
+								value={url}
+								readOnly
+								onFocus={(e) => e.currentTarget.select()}
+							/>
+						</>
+					) : (
+						<div className={s.empty}>
+							<span className={s.emptyIcon}>
+								<LinkIcon />
+							</span>
+							<p className={s.hint}>
+								Ссылка откроет страницу только с содержимым этой заметки.
+								Остальные заметки и разделы получателю не видны.
+							</p>
+						</div>
+					)}
+				</Dialog.Body>
+
+				<Dialog.Footer>
+					{shareToken ? (
 						<>
 							<button
 								type="button"
@@ -102,37 +137,9 @@ export function ShareNoteDialog({
 						>
 							{isSharing ? "Создаём…" : "Создать ссылку"}
 						</button>
-					)
-				}
-			>
-				{shareToken ? (
-					<>
-						<p className={s.hint}>
-							Заметку прочитает любой, у кого есть ссылка — аккаунт для этого не
-							нужен. Правки видны по ссылке сразу.
-						</p>
-						{/* readOnly, а не disabled: из отключённого поля нельзя
-						    выделить текст, а руками ссылку копируют именно так */}
-						<input
-							className={s.linkInput}
-							type="text"
-							value={url}
-							readOnly
-							onFocus={(e) => e.currentTarget.select()}
-						/>
-					</>
-				) : (
-					<div className={s.empty}>
-						<span className={s.emptyIcon}>
-							<LinkIcon />
-						</span>
-						<p className={s.hint}>
-							Ссылка откроет страницу только с содержимым этой заметки.
-							Остальные заметки и разделы получателю не видны.
-						</p>
-					</div>
-				)}
-			</Modal>
+					)}
+				</Dialog.Footer>
+			</Dialog.Root>
 
 			<ConfirmDialog
 				open={isRevokeConfirmOpen}

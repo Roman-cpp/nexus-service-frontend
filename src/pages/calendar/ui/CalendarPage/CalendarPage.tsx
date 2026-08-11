@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useCalendarStore } from "@/entities/calendar";
-import { Modal } from "@/shared/ui-kit/overlays";
+import { Dialog } from "@/shared/ui-kit/overlays";
 import c from "./CalendarPage.module.css";
 
 const WEEKDAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
@@ -22,11 +22,39 @@ const MONTHS = [
 
 const GRID_CELLS = 42;
 
+/** Фильтр списка замечаний по тому, прошёл день или ещё нет. */
+type NoteFilter = "all" | "upcoming" | "past";
+
+const FILTER_OPTIONS: { value: NoteFilter; label: string }[] = [
+	{ value: "all", label: "Все" },
+	{ value: "upcoming", label: "Предстоящие" },
+	{ value: "past", label: "Прошедшие" },
+];
+
+const EMPTY_TEXT: Record<NoteFilter, string> = {
+	all: "В этом месяце пока нет замечаний",
+	upcoming: "В этом месяце нет предстоящих замечаний",
+	past: "В этом месяце нет прошедших замечаний",
+};
+
 /** Ключ дня в формате YYYY-MM-DD — по нему хранятся замечания. */
 function toDayKey(date: Date): string {
 	const month = String(date.getMonth() + 1).padStart(2, "0");
 	const day = String(date.getDate()).padStart(2, "0");
 	return `${date.getFullYear()}-${month}-${day}`;
+}
+
+/**
+ * Сегодняшний день ещё не прошёл, поэтому попадает в предстоящие.
+ * Сравнение строк корректно: у ISO-дат лексикографический порядок совпадает
+ * с хронологическим.
+ */
+function isPastDay(dayKey: string, todayKey: string): boolean {
+	return dayKey < todayKey;
+}
+
+function matchesFilter(isPast: boolean, filter: NoteFilter): boolean {
+	return filter === "all" || (filter === "past") === isPast;
 }
 
 function isSameDay(a: Date, b: Date): boolean {
@@ -92,6 +120,13 @@ export function CalendarPage() {
 	const [editingDay, setEditingDay] = useState<Date | null>(null);
 	const [draft, setDraft] = useState("");
 
+	// по умолчанию показываются предстоящие: календарь открывают, чтобы увидеть,
+	// что впереди. Фильтр переживает переключение месяцев — пользователь выбирает
+	// режим просмотра, а не свойство конкретного месяца
+	const [noteFilter, setNoteFilter] = useState<NoteFilter>("upcoming");
+
+	const todayKey = useMemo(() => toDayKey(today), [today]);
+
 	const year = viewDate.getFullYear();
 	const month = viewDate.getMonth();
 
@@ -113,8 +148,32 @@ export function CalendarPage() {
 		() =>
 			grid
 				.filter((date) => date.getMonth() === month && notes[toDayKey(date)])
-				.map((date) => ({ date, text: notes[toDayKey(date)] })),
-		[grid, month, notes],
+				.map((date) => {
+					const key = toDayKey(date);
+					return {
+						date,
+						key,
+						text: notes[key],
+						isPast: isPastDay(key, todayKey),
+					};
+				}),
+		[grid, month, notes, todayKey],
+	);
+
+	/** Счётчики на чипах считаются по всему месяцу, а не по видимому списку:
+	 *  иначе выбранный фильтр обнулял бы соседние. */
+	const counts = useMemo(() => {
+		const past = monthNotes.filter((note) => note.isPast).length;
+		return {
+			all: monthNotes.length,
+			past,
+			upcoming: monthNotes.length - past,
+		};
+	}, [monthNotes]);
+
+	const visibleNotes = useMemo(
+		() => monthNotes.filter((note) => matchesFilter(note.isPast, noteFilter)),
+		[monthNotes, noteFilter],
 	);
 
 	const handlePrevMonth = () => setViewDate(new Date(year, month - 1, 1));
@@ -204,6 +263,11 @@ export function CalendarPage() {
 						const isCurrentMonth = date.getMonth() === month;
 						const isToday = isSameDay(date, today);
 						const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+						// день остаётся кликабельным, отфильтрованное замечание просто
+						// уходит на второй план
+						const isFilteredOut =
+							Boolean(note) &&
+							!matchesFilter(isPastDay(key, todayKey), noteFilter);
 
 						return (
 							<button
@@ -215,6 +279,7 @@ export function CalendarPage() {
 									isToday ? c.dayToday : "",
 									isWeekend ? c.dayWeekend : "",
 									note ? c.dayWithNote : "",
+									isFilteredOut ? c.dayFilteredOut : "",
 								]
 									.filter(Boolean)
 									.join(" ")}
@@ -231,20 +296,35 @@ export function CalendarPage() {
 
 			<div className={c.sectionLabel}>Замечания месяца</div>
 
-			{monthNotes.length === 0 ? (
+			<div className={c.filterRow}>
+				{FILTER_OPTIONS.map((option) => (
+					<button
+						key={option.value}
+						type="button"
+						className={`${c.chip} ${noteFilter === option.value ? c.chipActive : ""}`}
+						onClick={() => setNoteFilter(option.value)}
+						aria-pressed={noteFilter === option.value}
+					>
+						{option.label}
+						<span className={c.chipCount}>{counts[option.value]}</span>
+					</button>
+				))}
+			</div>
+
+			{visibleNotes.length === 0 ? (
 				<div className={c.emptyState}>
 					<span className={c.emptyIcon}>
 						<NoteGlyph />
 					</span>
-					В этом месяце пока нет замечаний
+					{EMPTY_TEXT[noteFilter]}
 				</div>
 			) : (
 				<div className={c.card}>
-					{monthNotes.map(({ date, text }) => (
+					{visibleNotes.map(({ date, key, text, isPast }) => (
 						<button
-							key={toDayKey(date)}
+							key={key}
 							type="button"
-							className={c.noteRow}
+							className={`${c.noteRow} ${isPast ? c.noteRowPast : ""}`}
 							onClick={() => handleOpenDay(date)}
 						>
 							<span className={c.noteDate}>
@@ -259,49 +339,52 @@ export function CalendarPage() {
 				</div>
 			)}
 
-			<Modal
+			<Dialog.Root
 				open={editingDay !== null}
-				title={editingDay ? formatFullDate(editingDay) : ""}
-				size="sm"
-				onClose={handleCloseDay}
-				footer={
-					<div className={c.modalFooter}>
-						{hasNote && (
-							<button
-								type="button"
-								className={c.deleteBtn}
-								onClick={handleDeleteNote}
-							>
-								Удалить
-							</button>
-						)}
-						<button
-							type="button"
-							className={c.cancelBtn}
-							onClick={handleCloseDay}
-						>
-							Отмена
-						</button>
-						<button
-							type="button"
-							className={c.saveBtn}
-							onClick={handleSaveNote}
-						>
-							Сохранить
-						</button>
-					</div>
-				}
+				onOpenChange={handleCloseDay}
+				width={360}
 			>
-				<textarea
-					className={c.noteInput}
-					placeholder="Замечание на этот день..."
-					value={draft}
-					onChange={(e) => setDraft(e.target.value)}
-					rows={5}
-					// biome-ignore lint/a11y/noAutofocus: поле — единственное действие в окне
-					autoFocus
-				/>
-			</Modal>
+				<Dialog.Header>
+					<Dialog.Title>
+						{editingDay ? formatFullDate(editingDay) : ""}
+					</Dialog.Title>
+					<Dialog.Close />
+				</Dialog.Header>
+
+				<Dialog.Body>
+					<textarea
+						className={c.noteInput}
+						placeholder="Замечание на этот день..."
+						value={draft}
+						onChange={(e) => setDraft(e.target.value)}
+						rows={5}
+						// biome-ignore lint/a11y/noAutofocus: поле — единственное действие в окне
+						autoFocus
+					/>
+				</Dialog.Body>
+
+				<Dialog.Footer>
+					{hasNote && (
+						<button
+							type="button"
+							className={c.deleteBtn}
+							onClick={handleDeleteNote}
+						>
+							Удалить
+						</button>
+					)}
+					<button
+						type="button"
+						className={c.cancelBtn}
+						onClick={handleCloseDay}
+					>
+						Отмена
+					</button>
+					<button type="button" className={c.saveBtn} onClick={handleSaveNote}>
+						Сохранить
+					</button>
+				</Dialog.Footer>
+			</Dialog.Root>
 		</>
 	);
 }

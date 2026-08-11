@@ -196,5 +196,6 @@ export const useTaskStore = ({ status }: UseTaskStoreParams) => {
 
 		// Статусы мутаций
 		isCreatingTask: createTask.isPending,
+		isSavingTask: updateTask.isPending,
 	};
 };
