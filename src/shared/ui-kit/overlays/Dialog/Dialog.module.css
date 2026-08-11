@@ -23,6 +23,12 @@
 /* Ширина параметризуется переменной, а не классом-модификатором: значения
    непрерывные, дефолт живёт здесь. */
 .box {
+	/* Высота окна отдана наружу переменной: просмотрщики вписывают в неё
+	   картинку, видео и pdf-фрейм, вычитая шапку с футером. Проценты им не
+	   годятся — на широком экране у окна не фиксированная высота, а max-height,
+	   и считать их не от чего. */
+	--dialog-max-height: min(86vh, 900px);
+
 	position: relative;
 	display: flex;
 	flex-direction: column;
@@ -32,7 +38,7 @@
 	box-shadow: var(--shadow-md);
 	width: 100%;
 	max-width: var(--dialog-width, 560px);
-	max-height: min(86vh, 900px);
+	max-height: var(--dialog-max-height);
 	animation: popIn var(--t-enter) ease-out;
 }
 
@@ -192,6 +198,56 @@
 	opacity: 0.85;
 }
 
+/* ─── Мобильный: окно во весь экран ───────────────────────── */
+/* На узком экране карточка по центру только отнимает место: поля по краям
+   и скругления не дают ничего, а содержимого помещается меньше. Поэтому
+   окно занимает экран целиком и ведёт себя как отдельный вид. */
+@media (max-width: 640px) {
+	.overlay {
+		padding: 0;
+	}
+
+	.box {
+		/* Подложка закрыта окном целиком, поэтому её высота и есть высота
+		   экрана: 100% от `.overlay` точнее, чем 100dvh, — попадает ровно
+		   в него. Переменная остаётся в dvh: она уходит вниз, в calc()
+		   просмотрщиков, где считать проценты не от чего. */
+		--dialog-max-height: 100dvh;
+
+		width: 100%;
+		max-width: none;
+		height: 100%;
+		max-height: none;
+		border: none;
+		border-radius: 0;
+		box-shadow: none;
+		/* Выезд снизу вместо появления по центру: так окно приходит оттуда,
+		   где на телефоне лежит палец. */
+		animation: slideUp var(--t-enter) ease-out;
+	}
+
+	/* Шапка и футер прижаты к краям экрана — оставляем место вырезу и
+	   индикатору home. Пока в метатеге нет `viewport-fit=cover`, env()
+	   равен нулю и правила ничего не меняют. */
+	.header {
+		padding-top: calc(14px + env(safe-area-inset-top));
+	}
+
+	.footer {
+		padding-bottom: calc(12px + env(safe-area-inset-bottom));
+	}
+
+	/* Цель для пальца: 28 px хватает мыши, но не касанию. */
+	.closeBtn {
+		width: 36px;
+		height: 36px;
+	}
+
+	.btnBase {
+		padding: 11px 16px;
+	}
+}
+
 @keyframes fadeIn {
 	from {
 		opacity: 0;
@@ -209,5 +265,16 @@
 	to {
 		opacity: 1;
 		transform: scale(1) translateY(0);
+	}
+}
+
+@keyframes slideUp {
+	from {
+		opacity: 0;
+		transform: translateY(16px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
 	}
 }
