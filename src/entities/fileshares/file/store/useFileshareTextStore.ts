@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import axios from "axios";
 import { fetchFileshareTextApi } from "../api/fetch-fileshare-text-api";
 import { fileshareKeys } from "./useFilesStore";
 
@@ -20,6 +21,9 @@ export const useFileshareTextStore = ({
 		enabled: Boolean(token),
 		// Содержимое шары неизменяемо: новый файл — новый токен.
 		staleTime: Number.POSITIVE_INFINITY,
+		// 415 — окончательный ответ про этот файл, а не сбой связи:
+		// повторять запрос незачем, ответ не изменится.
+		retry: (failureCount, error) => !isUnsupported(error) && failureCount < 1,
 	});
 
 	return {
@@ -28,5 +32,11 @@ export const useFileshareTextStore = ({
 		isTextTruncated: text.data?.truncated ?? false,
 		isTextLoading: text.isPending,
 		isTextError: text.isError,
+		/** Файл двоичный — показывать его как текст нечем. */
+		isTextUnsupported: isUnsupported(text.error),
 	};
 };
+
+function isUnsupported(error: unknown): boolean {
+	return axios.isAxiosError(error) && error.response?.status === 415;
+}

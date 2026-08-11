@@ -4,6 +4,8 @@ export type { MoveEntryTarget } from "./move-entry";
 export { MoveEntryModal } from "./move-entry";
 export type { ImagePreviewTarget } from "./preview-image";
 export { ImagePreviewModal } from "./preview-image";
+export type { JsonPreviewTarget } from "./preview-json";
+export { JsonPreviewModal } from "./preview-json";
 export type { MarkdownPreviewTarget } from "./preview-markdown";
 export { MarkdownPreviewModal } from "./preview-markdown";
 export type { MediaPreviewTarget } from "./preview-media";

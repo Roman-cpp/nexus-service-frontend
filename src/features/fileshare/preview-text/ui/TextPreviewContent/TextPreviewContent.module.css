@@ -20,12 +20,36 @@
 
 .state {
 	display: flex;
+	flex-direction: column;
+	gap: 14px;
 	align-items: center;
 	justify-content: center;
 	min-height: 240px;
 	font-family: var(--font);
 	font-size: 13px;
 	color: var(--text-muted);
+}
+
+.stateText {
+	margin: 0;
+	max-width: 320px;
+	text-align: center;
+}
+
+.downloadBtn {
+	padding: 7px 14px;
+	font-family: var(--font);
+	font-size: 13px;
+	color: var(--text);
+	background: var(--surface2);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	cursor: pointer;
+}
+
+.downloadBtn:hover {
+	background: var(--surface3, var(--surface2));
+	border-color: var(--text-faint);
 }
 
 @media (max-width: 720px) {

@@ -1,5 +1,16 @@
+import { lazy, Suspense } from "react";
 import { Dialog } from "@/shared/ui-kit/overlays";
-import { TextPreviewContent } from "../TextPreviewContent";
+import s from "./TextPreviewModal.module.css";
+
+/**
+ * Содержимое вынесено в ленивый чанк: там Shiki с грамматиками. Пока
+ * пользователь не открыл ни одного текстового файла, он не загружается.
+ */
+const TextPreviewContent = lazy(() =>
+	import("../TextPreviewContent").then((module) => ({
+		default: module.TextPreviewContent,
+	})),
+);
 
 export interface TextPreviewTarget {
 	token: string;
@@ -23,9 +34,14 @@ export function TextPreviewModal({ file, onClose }: Props) {
 			</Dialog.Header>
 
 			<Dialog.Body>
-				{/* key: смена файла перемонтирует содержимое, что сбрасывает
-				    прокрутку к началу без отдельного эффекта. */}
-				<TextPreviewContent key={file.token} token={file.token} />
+				{/* key на Suspense: смена файла перемонтирует содержимое,
+				    что сбрасывает прокрутку к началу без эффекта. */}
+				<Suspense
+					key={file.token}
+					fallback={<div className={s.fallback}>Загрузка…</div>}
+				>
+					<TextPreviewContent token={file.token} fileName={file.name} />
+				</Suspense>
 			</Dialog.Body>
 
 			<Dialog.Footer>

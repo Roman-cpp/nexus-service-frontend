@@ -5,7 +5,10 @@ import { useCatalogStore } from "@/entities/fileshares/catalog";
 import type { FileShareListItem } from "@/entities/fileshares/file";
 import {
 	downloadFileshareApi,
+	isBinaryFile,
+	isCodeFile,
 	isImageFile,
+	isJsonFile,
 	isMarkdownFile,
 	isPdfFile,
 	isTextFile,
@@ -13,6 +16,7 @@ import {
 } from "@/entities/fileshares/file";
 import type {
 	ImagePreviewTarget,
+	JsonPreviewTarget,
 	MarkdownPreviewTarget,
 	MediaPreviewTarget,
 	MoveEntryTarget,
@@ -25,6 +29,7 @@ import {
 	copyFileshareLink,
 	FileDropZone,
 	ImagePreviewModal,
+	JsonPreviewModal,
 	MarkdownPreviewModal,
 	MediaPreviewModal,
 	MoveEntryModal,
@@ -62,6 +67,8 @@ function formatDate(iso: string): string {
 
 function toFileType(fileName: string, contentType: string): FileType {
 	if (isMarkdownFile(fileName, contentType)) return "md";
+	// до isTextFile и isCodeFile: оба забирают json себе, а у него своё окно
+	if (isJsonFile(fileName, contentType)) return "json";
 	if (isPdfFile(fileName, contentType)) return "pdf";
 	if (isImageFile(fileName, contentType)) return "img";
 	if (isTextFile(fileName, contentType)) return "txt";
@@ -69,6 +76,7 @@ function toFileType(fileName: string, contentType: string): FileType {
 	if (contentType.startsWith("audio/")) return "aud";
 	if (contentType.includes("zip") || contentType.includes("archive"))
 		return "zip";
+	if (isCodeFile(fileName)) return "code";
 	return "doc";
 }
 
@@ -200,6 +208,9 @@ export function FilesharePage() {
 	const [renameTarget, setRenameTarget] = useState<RenameTarget | null>(null);
 	const [moveTarget, setMoveTarget] = useState<MoveEntryTarget | null>(null);
 	const [preview, setPreview] = useState<MarkdownPreviewTarget | null>(null);
+	const [jsonPreview, setJsonPreview] = useState<JsonPreviewTarget | null>(
+		null,
+	);
 	const [imagePreview, setImagePreview] = useState<ImagePreviewTarget | null>(
 		null,
 	);
@@ -212,16 +223,21 @@ export function FilesharePage() {
 	);
 
 	/**
-	 * Markdown, текст, картинки, PDF, видео и аудио открываем в модалке.
-	 * Остальные форматы показать нечем — карточка только выделяется,
-	 * а скачивание живёт в контекстном меню.
+	 * У markdown, картинок, PDF, видео и аудио своя модалка. Всё остальное
+	 * пробуем показать текстом: заведомо двоичные форматы уходят сразу на
+	 * скачивание, а по остальным последнее слово за сервером — он смотрит
+	 * на сами байты и на отказ отвечает 415, который модалка объясняет.
+	 *
+	 * Оптимизм здесь намеренный: расширений на свете больше, чем можно
+	 * перечислить, и не открыть читаемый файл обиднее, чем показать
+	 * сообщение про двоичное содержимое.
 	 */
 	function openFile(file: FileItem) {
 		setSelectedId(file.id);
 		if (file.type === "md") {
 			setPreview({ token: file.token, name: file.name });
-		} else if (file.type === "txt") {
-			setTextPreview({ token: file.token, name: file.name });
+		} else if (file.type === "json") {
+			setJsonPreview({ token: file.token, name: file.name });
 		} else if (file.type === "img") {
 			setImagePreview({ token: file.token, name: file.name });
 		} else if (file.type === "pdf") {
@@ -232,6 +248,10 @@ export function FilesharePage() {
 				name: file.name,
 				kind: file.type === "vid" ? "video" : "audio",
 			});
+		} else if (isBinaryFile(file.name)) {
+			downloadFileshareApi(file.token);
+		} else {
+			setTextPreview({ token: file.token, name: file.name });
 		}
 	}
 
@@ -549,6 +569,11 @@ export function FilesharePage() {
 			/>
 
 			<MarkdownPreviewModal file={preview} onClose={() => setPreview(null)} />
+
+			<JsonPreviewModal
+				file={jsonPreview}
+				onClose={() => setJsonPreview(null)}
+			/>
 
 			<TextPreviewModal
 				file={textPreview}

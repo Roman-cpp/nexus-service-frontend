@@ -1,0 +1,45 @@
+.content {
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	padding: 18px 22px 28px;
+}
+
+.state {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	align-items: center;
+	justify-content: center;
+	min-height: 240px;
+	font-family: var(--font);
+	font-size: 13px;
+	color: var(--text-muted);
+}
+
+.stateText {
+	margin: 0;
+	max-width: 320px;
+	text-align: center;
+}
+
+.downloadBtn {
+	padding: 7px 14px;
+	font-family: var(--font);
+	font-size: 13px;
+	color: var(--text);
+	background: var(--surface2);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	cursor: pointer;
+}
+
+.downloadBtn:hover {
+	border-color: var(--text-faint);
+}
+
+@media (max-width: 720px) {
+	.content {
+		padding: 14px 16px 22px;
+	}
+}

@@ -70,6 +70,15 @@
 	background: #eceef1;
 	color: #414a56;
 }
+.code {
+	background: #e4f0f2;
+	color: #1c5f6b;
+}
+
+.json {
+	background: #eaf3e6;
+	color: #3f6b28;
+}
 
 .filename {
 	font-size: 13px;

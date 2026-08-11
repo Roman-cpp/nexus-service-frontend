@@ -1,4 +1,4 @@
-import type { Transfer, StatusColor } from "../../model/types";
+import type { StatusColor, Transfer } from "../../model/types";
 import s from "./TransferItem.module.css";
 
 const DOT_CLASS: Record<StatusColor, string> = {

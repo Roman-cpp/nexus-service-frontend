@@ -2,7 +2,7 @@ import rehypeShikiFromHighlighter from "@shikijs/rehype/core";
 import { use, useMemo } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { getHighlighter } from "./lib/highlighter";
+import { getHighlighter } from "../lib/highlighter";
 import s from "./Markdown.module.css";
 
 type RehypePlugins = React.ComponentProps<
