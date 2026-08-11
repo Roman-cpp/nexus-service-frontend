@@ -1,5 +1,5 @@
 export { ConfirmDialog } from "./ConfirmDialog";
-export type { ContextMenuAnchor, ContextMenuItem } from "./ContextMenu";
+export type { ContextMenuAnchor } from "./ContextMenu";
 export {
 	anchorFromElement,
 	anchorFromPointer,

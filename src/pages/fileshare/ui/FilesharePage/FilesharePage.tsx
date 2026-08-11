@@ -32,10 +32,7 @@ import {
 	RenameEntryModal,
 	TextPreviewModal,
 } from "@/features/fileshare";
-import type {
-	ContextMenuAnchor,
-	ContextMenuItem,
-} from "@/shared/ui-kit/overlays";
+import type { ContextMenuAnchor } from "@/shared/ui-kit/overlays";
 import {
 	anchorFromElement,
 	anchorFromPointer,
@@ -243,79 +240,9 @@ export function FilesharePage() {
 		setMenu({ anchor, target });
 	}
 
-	/**
-	 * У каталога нет пункта «Скопировать ссылку»: публичная ссылка есть
-	 * только у файла. Всё остальное — общее.
-	 */
 	// в отдельной константе, а не menu?.target по месту: так сужение по kind
 	// доживает до колбэков пунктов
 	const menuTarget = menu?.target;
-
-	const menuItems: ContextMenuItem[] = !menuTarget
-		? []
-		: menuTarget.kind === "folder"
-			? [
-					{
-						label: "Переименовать",
-						icon: RENAME_ICON,
-						onSelect: () => setRenameTarget(menuTarget),
-					},
-					{
-						label: "Переместить…",
-						icon: MOVE_ICON,
-						onSelect: () =>
-							setMoveTarget({
-								kind: "folder",
-								id: menuTarget.id,
-								name: menuTarget.name,
-								catalogId,
-							}),
-					},
-					{
-						label: "Удалить",
-						icon: TRASH_ICON,
-						danger: true,
-						onSelect: () => setPendingDelete(menuTarget),
-					},
-				]
-			: [
-					{
-						label: "Скачать",
-						icon: DOWNLOAD_ICON,
-						onSelect: () => {
-							void downloadFileshareApi(menuTarget.token);
-						},
-					},
-					{
-						label: "Скопировать ссылку",
-						icon: LINK_ICON,
-						onSelect: () => {
-							void copyFileshareLink(menuTarget.token);
-						},
-					},
-					{
-						label: "Переименовать",
-						icon: RENAME_ICON,
-						onSelect: () => setRenameTarget(menuTarget),
-					},
-					{
-						label: "Переместить…",
-						icon: MOVE_ICON,
-						onSelect: () =>
-							setMoveTarget({
-								kind: "file",
-								id: menuTarget.id,
-								name: menuTarget.name,
-								catalogId,
-							}),
-					},
-					{
-						label: "Удалить",
-						icon: TRASH_ICON,
-						danger: true,
-						onSelect: () => setPendingDelete(menuTarget),
-					},
-				];
 
 	function submitRename(name: string) {
 		if (!renameTarget) return;
@@ -523,13 +450,66 @@ export function FilesharePage() {
 				</div>
 			)}
 
-			<ContextMenu
+			{/* У каталога нет пунктов «Скачать» и «Скопировать ссылку»: и файл,
+			    и ссылка на него есть только у файла. Всё остальное — общее. */}
+			<ContextMenu.Root
 				open={menu !== null}
 				anchor={menu?.anchor ?? null}
-				items={menuItems}
-				label={menu?.target.name}
-				onClose={() => setMenu(null)}
-			/>
+				onOpenChange={() => setMenu(null)}
+				label={menuTarget?.name}
+			>
+				{menuTarget?.kind === "file" && (
+					<>
+						<ContextMenu.Item
+							icon={DOWNLOAD_ICON}
+							onSelect={() => {
+								void downloadFileshareApi(menuTarget.token);
+							}}
+						>
+							Скачать
+						</ContextMenu.Item>
+						<ContextMenu.Item
+							icon={LINK_ICON}
+							onSelect={() => {
+								void copyFileshareLink(menuTarget.token);
+							}}
+						>
+							Скопировать ссылку
+						</ContextMenu.Item>
+					</>
+				)}
+
+				{menuTarget && (
+					<>
+						<ContextMenu.Item
+							icon={RENAME_ICON}
+							onSelect={() => setRenameTarget(menuTarget)}
+						>
+							Переименовать
+						</ContextMenu.Item>
+						<ContextMenu.Item
+							icon={MOVE_ICON}
+							onSelect={() =>
+								setMoveTarget({
+									kind: menuTarget.kind,
+									id: menuTarget.id,
+									name: menuTarget.name,
+									catalogId,
+								})
+							}
+						>
+							Переместить…
+						</ContextMenu.Item>
+						<ContextMenu.Item
+							icon={TRASH_ICON}
+							danger
+							onSelect={() => setPendingDelete(menuTarget)}
+						>
+							Удалить
+						</ContextMenu.Item>
+					</>
+				)}
+			</ContextMenu.Root>
 
 			<CreateCatalogModal
 				open={isCreateOpen}

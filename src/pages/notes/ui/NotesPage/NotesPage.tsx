@@ -3,10 +3,7 @@ import { type Note, useNoteStore } from "@/entities/note";
 import { CreateNoteModal } from "@/features/note/create-note";
 import { EditNoteModal } from "@/features/note/edit-note";
 import { ShareNoteDialog } from "@/features/note/share-note";
-import type {
-	ContextMenuAnchor,
-	ContextMenuItem,
-} from "@/shared/ui-kit/overlays";
+import type { ContextMenuAnchor } from "@/shared/ui-kit/overlays";
 import {
 	anchorFromElement,
 	anchorFromPointer,
@@ -175,27 +172,6 @@ export function NotesPage() {
 
 	const menuNote = menu?.note;
 
-	const menuItems: ContextMenuItem[] = !menuNote
-		? []
-		: [
-				{
-					label: menuNote.shareToken ? "Ссылка на заметку" : "Поделиться",
-					icon: LINK_ICON,
-					onSelect: () => setShareId(menuNote.id),
-				},
-				{
-					label: "Скачать .md",
-					icon: DOWNLOAD_ICON,
-					onSelect: () => downloadNote(menuNote),
-				},
-				{
-					label: "Удалить",
-					icon: TRASH_ICON,
-					danger: true,
-					onSelect: () => setPendingDelete(menuNote),
-				},
-			];
-
 	const handleConfirmDelete = () => {
 		if (!pendingDelete) return;
 
@@ -312,13 +288,36 @@ export function NotesPage() {
 				</div>
 			)}
 
-			<ContextMenu
+			<ContextMenu.Root
 				open={menu !== null}
 				anchor={menu?.anchor ?? null}
-				items={menuItems}
-				label={menu?.note.title.trim() || UNTITLED}
-				onClose={() => setMenu(null)}
-			/>
+				onOpenChange={() => setMenu(null)}
+				label={menuNote?.title.trim() || UNTITLED}
+			>
+				{menuNote && (
+					<>
+						<ContextMenu.Item
+							icon={LINK_ICON}
+							onSelect={() => setShareId(menuNote.id)}
+						>
+							{menuNote.shareToken ? "Ссылка на заметку" : "Поделиться"}
+						</ContextMenu.Item>
+						<ContextMenu.Item
+							icon={DOWNLOAD_ICON}
+							onSelect={() => downloadNote(menuNote)}
+						>
+							Скачать .md
+						</ContextMenu.Item>
+						<ContextMenu.Item
+							icon={TRASH_ICON}
+							danger
+							onSelect={() => setPendingDelete(menuNote)}
+						>
+							Удалить
+						</ContextMenu.Item>
+					</>
+				)}
+			</ContextMenu.Root>
 
 			<CreateNoteModal
 				open={isCreateOpen}
