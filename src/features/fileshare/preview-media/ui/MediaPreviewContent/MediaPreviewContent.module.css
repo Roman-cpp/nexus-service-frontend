@@ -8,13 +8,13 @@
 	background: var(--surface2);
 }
 
-/* Высота модалки (см. Modal.module.css) минус её шапка, футер и отступы
-   вьюпорта: у окна не фиксированная высота, а max-height, поэтому проценты
-   внутри не от чего считать. */
+/* Высота окна из его же переменной минус шапка, футер и отступы вьюпорта:
+   на широком экране у окна не фиксированная высота, а max-height, поэтому
+   проценты внутри не от чего считать. */
 .video {
 	display: block;
 	max-width: 100%;
-	max-height: calc(min(86vh, 900px) - 160px);
+	max-height: calc(var(--dialog-max-height, min(86vh, 900px)) - 160px);
 	border-radius: var(--radius-sm);
 	background: #000;
 }
