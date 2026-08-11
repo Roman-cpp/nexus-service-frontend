@@ -1,7 +1,5 @@
-import { downloadFileshareApi } from "@/entities/fileshares/file";
-import { Modal } from "@/shared/ui-kit/overlays";
+import { Dialog } from "@/shared/ui-kit/overlays";
 import { TextPreviewContent } from "../TextPreviewContent";
-import s from "./TextPreviewModal.module.css";
 
 export interface TextPreviewTarget {
 	token: string;
@@ -18,24 +16,21 @@ export function TextPreviewModal({ file, onClose }: Props) {
 	if (!file) return null;
 
 	return (
-		<Modal
-			open
-			title={file.name}
-			size="lg"
-			onClose={onClose}
-			footer={
-				<button
-					type="button"
-					className={s.downloadBtn}
-					onClick={() => downloadFileshareApi(file.token)}
-				>
-					Скачать
-				</button>
-			}
-		>
-			{/* key: смена файла перемонтирует содержимое, что сбрасывает
-			    прокрутку к началу без отдельного эффекта. */}
-			<TextPreviewContent key={file.token} token={file.token} />
-		</Modal>
+		<Dialog.Root open onOpenChange={onClose} width={1040}>
+			<Dialog.Header>
+				<Dialog.Title>{file.name}</Dialog.Title>
+				<Dialog.Close />
+			</Dialog.Header>
+
+			<Dialog.Body>
+				{/* key: смена файла перемонтирует содержимое, что сбрасывает
+				    прокрутку к началу без отдельного эффекта. */}
+				<TextPreviewContent key={file.token} token={file.token} />
+			</Dialog.Body>
+
+			<Dialog.Footer>
+				<Dialog.BtnCancel onClick={onClose}>Закрыть</Dialog.BtnCancel>
+			</Dialog.Footer>
+		</Dialog.Root>
 	);
 }

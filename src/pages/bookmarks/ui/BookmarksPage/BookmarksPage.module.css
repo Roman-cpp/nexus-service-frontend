@@ -71,40 +71,6 @@
 	border-color: var(--accent);
 }
 
-.catalogSelect {
-	background: var(--surface);
-	border: 1px solid var(--border);
-	border-radius: var(--radius-sm);
-	padding: 7px 12px;
-	font-size: 13px;
-	font-family: var(--mono);
-	color: var(--text);
-	outline: none;
-	transition: border-color 0.15s;
-	min-width: 160px;
-}
-
-.catalogSelect:focus {
-	border-color: var(--accent);
-}
-
-.cancelBtn {
-	background: transparent;
-	color: var(--text-muted);
-	border: 1px solid var(--border);
-	border-radius: var(--radius-sm);
-	padding: 7px 14px;
-	font-size: 13px;
-	font-weight: 500;
-	cursor: pointer;
-	transition: background 0.15s;
-	white-space: nowrap;
-}
-
-.cancelBtn:hover {
-	background: var(--border);
-}
-
 .emptyState {
 	padding: 32px 24px;
 	text-align: center;
@@ -143,70 +109,38 @@
 	font-weight: 500;
 }
 
-.inputRow {
+.listHeader {
 	display: flex;
-	gap: 8px;
-	margin-bottom: 16px;
-}
-
-.textInput {
-	flex: 1;
-	background: var(--surface);
-	border: 1px solid var(--border);
-	border-radius: var(--radius-sm);
-	padding: 7px 12px;
-	font-size: 13px;
-	font-family: var(--mono);
-	color: var(--text);
-	outline: none;
-	transition: border-color 0.15s;
-}
-
-.textInput:focus {
-	border-color: var(--accent);
-}
-
-.sendBtn {
-	background: var(--accent);
-	color: #fff;
-	border: none;
-	border-radius: var(--radius-sm);
-	padding: 7px 16px;
-	font-size: 13px;
-	font-weight: 500;
-	cursor: pointer;
-	transition: opacity 0.15s;
-	white-space: nowrap;
-}
-
-.sendBtn:hover {
-	opacity: 0.85;
-}
-
-.sendBtn:disabled {
-	opacity: 0.5;
-	cursor: default;
-}
-
-/* ── Новая закладка: карточка формы ── */
-
-.formCard {
-	background: var(--surface);
-	border: 1px solid var(--border);
-	border-radius: var(--radius);
-	box-shadow: var(--shadow);
-	padding: 14px 16px;
-	margin-bottom: 20px;
-}
-
-.formRow {
-	display: flex;
-	gap: 8px;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
 	margin-bottom: 10px;
 }
 
-.formRow:last-child {
+/* отступ под шапкой задаёт сама шапка — иначе он удвоится */
+.listHeader .sectionLabel {
 	margin-bottom: 0;
+}
+
+.newBookmarkBtn {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	padding: 6px 12px;
+	font-family: var(--font);
+	font-size: 13px;
+	color: var(--text-muted);
+	cursor: pointer;
+	white-space: nowrap;
+	flex-shrink: 0;
+	transition:
+		border-color var(--t-base),
+		color var(--t-base);
+}
+
+.newBookmarkBtn:hover {
+	border-color: var(--accent);
+	color: var(--accent);
 }
 
 /* ── Список закладок ── */
@@ -351,74 +285,6 @@
 	flex-shrink: 0;
 }
 
-/* ── Редактирование закладки ── */
-
-.bookmarkRowEditing {
-	background: var(--surface2);
-}
-
-.editRow {
-	display: flex;
-	flex: 1;
-	align-items: center;
-	gap: 8px;
-	min-width: 0;
-}
-
-.editInput {
-	flex: 1;
-	min-width: 0;
-	background: var(--surface);
-	border: 1px solid var(--border-md, var(--border));
-	border-radius: var(--radius-sm);
-	padding: 6px 10px;
-	font-size: 12.5px;
-	font-family: var(--mono);
-	color: var(--text);
-	outline: none;
-	transition: border-color 0.15s;
-}
-
-.editInput:focus {
-	border-color: var(--accent);
-}
-
-.editSelect {
-	background: var(--surface);
-	border: 1px solid var(--border-md, var(--border));
-	border-radius: var(--radius-sm);
-	padding: 6px 10px;
-	font-size: 12px;
-	font-family: var(--mono);
-	color: var(--text);
-	outline: none;
-	min-width: 130px;
-	flex-shrink: 0;
-}
-
-.saveBtn {
-	background: var(--accent);
-	color: #fff;
-	border: none;
-	border-radius: var(--radius-sm);
-	padding: 6px 14px;
-	font-size: 12px;
-	font-weight: 600;
-	cursor: pointer;
-	white-space: nowrap;
-	flex-shrink: 0;
-	transition: opacity 0.15s;
-}
-
-.saveBtn:hover {
-	opacity: 0.85;
-}
-
-.saveBtn:disabled {
-	opacity: 0.5;
-	cursor: default;
-}
-
 @media (max-width: 560px) {
 	.openBtnLabel {
 		display: none;
@@ -430,13 +296,5 @@
 
 	.bookmarkUrl {
 		display: none;
-	}
-
-	.editRow {
-		flex-wrap: wrap;
-	}
-
-	.editSelect {
-		min-width: 100px;
 	}
 }

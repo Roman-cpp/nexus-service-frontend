@@ -4,6 +4,7 @@ import { createCatalogApi } from "../api/create-catalog-api";
 import { deleteCatalogApi } from "../api/delete-catalog-api";
 import { listCatalogsApi } from "../api/list-catalogs-api";
 import { updateCatalogApi } from "../api/update-catalog-api";
+import { describeMoveError } from "../lib/describeMoveError";
 import type {
 	Catalog,
 	CreateCatalogDTO,
@@ -58,6 +59,36 @@ export const useCatalogStore = ({ parentId }: UseCatalogStoreParams) => {
 		},
 	});
 
+	/**
+	 * Перенос каталога. Инвалидируются все списки: меняется содержимое сразу
+	 * двух уровней — исходного и целевого, — а вместе с каталогом переезжает
+	 * и всё его поддерево.
+	 */
+	const moveCatalog = useMutation({
+		mutationFn: async ({
+			id,
+			parentId,
+		}: {
+			id: string;
+			parentId: string | null;
+		}) => updateCatalogApi(id, { parentId }),
+		onSuccess: (moved) => {
+			toast({
+				title: "Каталог перемещён",
+				description: moved.name,
+				variant: "success",
+			});
+			queryClient.invalidateQueries({ queryKey: catalogKeys.lists() });
+		},
+		onError: (error: unknown) => {
+			toast({
+				title: "Не удалось переместить каталог",
+				description: describeMoveError(error),
+				variant: "error",
+			});
+		},
+	});
+
 	const deleteCatalog = useMutation({
 		mutationFn: async (id: string) => {
 			await deleteCatalogApi(id);
@@ -83,10 +114,12 @@ export const useCatalogStore = ({ parentId }: UseCatalogStoreParams) => {
 
 		createCatalog: createCatalog.mutate,
 		renameCatalog: renameCatalog.mutate,
+		moveCatalog: moveCatalog.mutate,
 		deleteCatalog: deleteCatalog.mutate,
 
 		isCreatingCatalog: createCatalog.isPending,
 		isRenamingCatalog: renameCatalog.isPending,
+		isMovingCatalog: moveCatalog.isPending,
 		isDeletingCatalog: deleteCatalog.isPending,
 	};
 };

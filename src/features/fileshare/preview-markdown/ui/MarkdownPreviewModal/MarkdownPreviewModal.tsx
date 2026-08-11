@@ -1,6 +1,5 @@
 import { lazy, Suspense } from "react";
-import { downloadFileshareApi } from "@/entities/fileshares/file";
-import { Modal } from "@/shared/ui-kit/overlays";
+import { Dialog } from "@/shared/ui-kit/overlays";
 import s from "./MarkdownPreviewModal.module.css";
 
 /**
@@ -28,29 +27,26 @@ export function MarkdownPreviewModal({ file, onClose }: Props) {
 	if (!file) return null;
 
 	return (
-		<Modal
-			open
-			title={file.name}
-			size="lg"
-			onClose={onClose}
-			footer={
-				<button
-					type="button"
-					className={s.downloadBtn}
-					onClick={() => downloadFileshareApi(file.token)}
+		<Dialog.Root open onOpenChange={onClose} width={1040}>
+			<Dialog.Header>
+				<Dialog.Title>{file.name}</Dialog.Title>
+				<Dialog.Close />
+			</Dialog.Header>
+
+			<Dialog.Body>
+				{/* key на Suspense: смена файла перемонтирует содержимое,
+				    что сбрасывает прокрутку к началу без эффекта. */}
+				<Suspense
+					key={file.token}
+					fallback={<div className={s.fallback}>Загрузка…</div>}
 				>
-					Скачать
-				</button>
-			}
-		>
-			{/* key на Suspense: смена файла перемонтирует содержимое,
-			    что сбрасывает прокрутку к началу без эффекта. */}
-			<Suspense
-				key={file.token}
-				fallback={<div className={s.fallback}>Загрузка…</div>}
-			>
-				<MarkdownPreviewContent token={file.token} />
-			</Suspense>
-		</Modal>
+					<MarkdownPreviewContent token={file.token} />
+				</Suspense>
+			</Dialog.Body>
+
+			<Dialog.Footer>
+				<Dialog.BtnCancel onClick={onClose}>Закрыть</Dialog.BtnCancel>
+			</Dialog.Footer>
+		</Dialog.Root>
 	);
 }

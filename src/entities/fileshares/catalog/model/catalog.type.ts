@@ -12,5 +12,11 @@ export interface CreateCatalogDTO {
 }
 
 export interface UpdateCatalogDTO {
-	name: string;
+	/** Не передано — имя не меняется */
+	name?: string;
+	/**
+	 * Не передано — каталог остаётся на месте, `null` — переезжает в корень,
+	 * строка — к конкретному родителю.
+	 */
+	parentId?: string | null;
 }

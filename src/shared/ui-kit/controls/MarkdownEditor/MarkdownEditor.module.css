@@ -1,0 +1,167 @@
+/* flex-shrink: 0 — в колонке модального окна редактор держит свою высоту,
+   а не сжимается: прокручиваться должно тело окна, а не поле ввода. */
+.editor {
+	display: flex;
+	flex-direction: column;
+	flex-shrink: 0;
+	min-width: 0;
+	border: 1px solid var(--border-md);
+	border-radius: var(--radius-sm);
+	overflow: hidden;
+	background: var(--surface);
+}
+
+/* ── Панель форматирования ── */
+
+.toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+	padding: 6px 8px;
+	border-bottom: 1px solid var(--border);
+	background: var(--surface2);
+}
+
+.toolBtn {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	color: var(--text-muted);
+	padding: 4px 9px;
+	font-family: var(--font);
+	font-size: 11.5px;
+	line-height: 1.4;
+	cursor: pointer;
+	white-space: nowrap;
+	transition:
+		border-color var(--t-base),
+		color var(--t-base);
+}
+
+.toolBtn:hover {
+	border-color: var(--accent);
+	color: var(--text);
+}
+
+.toolBtnBold {
+	font-weight: 700;
+}
+
+.toolBtnItalic {
+	font-style: italic;
+}
+
+.toolBtnMono {
+	font-family: var(--mono);
+}
+
+/* Переключатель режима всегда прижат вправо — даже когда кнопок
+   форматирования нет, то есть в самом режиме просмотра. */
+.modeSwitch {
+	display: flex;
+	gap: 2px;
+	margin-left: auto;
+	padding: 2px;
+	background: var(--surface);
+	border-radius: 999px;
+	flex-shrink: 0;
+}
+
+.modeBtn {
+	background: transparent;
+	border: none;
+	border-radius: 999px;
+	padding: 4px 12px;
+	font-family: var(--font);
+	font-size: 11.5px;
+	font-weight: 500;
+	color: var(--text-muted);
+	cursor: pointer;
+	white-space: nowrap;
+	transition:
+		background var(--t-base),
+		color var(--t-base);
+}
+
+.modeBtn:hover {
+	color: var(--text);
+}
+
+.modeBtnActive {
+	background: var(--surface2);
+	color: var(--text);
+}
+
+/* ── Тело: поле ввода либо просмотр ── */
+
+.body {
+	display: flex;
+	height: var(--md-editor-height, 300px);
+	min-height: 0;
+	overflow: hidden;
+}
+
+.input {
+	flex: 1;
+	min-width: 0;
+	resize: none;
+	background: transparent;
+	border: none;
+	outline: none;
+	padding: 12px 14px;
+	font-family: var(--mono);
+	font-size: 13px;
+	line-height: 1.7;
+	color: var(--text);
+	tab-size: 2;
+}
+
+.input::placeholder {
+	color: var(--text-faint);
+}
+
+.input::-webkit-scrollbar {
+	width: 4px;
+}
+
+.input::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+.input::-webkit-scrollbar-thumb {
+	background: var(--border-md);
+	border-radius: 2px;
+}
+
+.preview {
+	flex: 1;
+	min-width: 0;
+	overflow-y: auto;
+	padding: 12px 14px;
+}
+
+.fallback {
+	flex: 1;
+	padding: 20px 14px;
+	font-family: var(--font);
+	font-size: 12.5px;
+	color: var(--text-faint);
+}
+
+/* ── Подвал со счётчиками ── */
+
+.footer {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 10px;
+	border-top: 1px solid var(--border);
+	font-family: var(--mono);
+	font-size: 11px;
+	color: var(--text-faint);
+}
+
+.dot {
+	opacity: 0.5;
+}

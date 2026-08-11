@@ -1,6 +1,7 @@
 export { copyFileshareLink } from "./copy-link";
-export type { MoveFileTarget } from "./move-file";
-export { MoveFileModal } from "./move-file";
+export { CreateCatalogModal } from "./create-catalog";
+export type { MoveEntryTarget } from "./move-entry";
+export { MoveEntryModal } from "./move-entry";
 export type { ImagePreviewTarget } from "./preview-image";
 export { ImagePreviewModal } from "./preview-image";
 export type { MarkdownPreviewTarget } from "./preview-markdown";

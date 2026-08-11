@@ -4,6 +4,10 @@ export { listTasksApi } from "./api/list-tasks-api";
 export { updateTaskApi } from "./api/update-task-api";
 
 export type { CreateTaskDTO, UpdateTaskDTO } from "./model/task.dto";
+export {
+	TASK_STATUS_LABEL,
+	TASK_STATUS_OPTIONS,
+} from "./model/task.status";
 export type {
 	Task,
 	TaskCounts,

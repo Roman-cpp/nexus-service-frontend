@@ -5,4 +5,4 @@ export {
 	anchorFromPointer,
 	ContextMenu,
 } from "./ContextMenu";
-export { Modal } from "./Modal";
+export { Dialog } from "./Dialog";

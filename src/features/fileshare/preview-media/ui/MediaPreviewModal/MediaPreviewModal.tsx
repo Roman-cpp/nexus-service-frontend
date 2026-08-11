@@ -1,8 +1,6 @@
-import { downloadFileshareApi } from "@/entities/fileshares/file";
-import { Modal } from "@/shared/ui-kit/overlays";
+import { Dialog } from "@/shared/ui-kit/overlays";
 import type { MediaKind } from "../MediaPreviewContent";
 import { MediaPreviewContent } from "../MediaPreviewContent";
-import s from "./MediaPreviewModal.module.css";
 
 export interface MediaPreviewTarget {
 	token: string;
@@ -20,28 +18,25 @@ export function MediaPreviewModal({ file, onClose }: Props) {
 	if (!file) return null;
 
 	return (
-		<Modal
-			open
-			title={file.name}
-			size="lg"
-			onClose={onClose}
-			footer={
-				<button
-					type="button"
-					className={s.downloadBtn}
-					onClick={() => downloadFileshareApi(file.token)}
-				>
-					Скачать
-				</button>
-			}
-		>
-			{/* key: смена файла перемонтирует плеер, иначе он остался бы на
-			    позиции воспроизведения от предыдущей записи. */}
-			<MediaPreviewContent
-				key={file.token}
-				token={file.token}
-				kind={file.kind}
-			/>
-		</Modal>
+		<Dialog.Root open onOpenChange={onClose} width={1040}>
+			<Dialog.Header>
+				<Dialog.Title>{file.name}</Dialog.Title>
+				<Dialog.Close />
+			</Dialog.Header>
+
+			<Dialog.Body>
+				{/* key: смена файла перемонтирует плеер, иначе он остался бы на
+				    позиции воспроизведения от предыдущей записи. */}
+				<MediaPreviewContent
+					key={file.token}
+					token={file.token}
+					kind={file.kind}
+				/>
+			</Dialog.Body>
+
+			<Dialog.Footer>
+				<Dialog.BtnCancel onClick={onClose}>Закрыть</Dialog.BtnCancel>
+			</Dialog.Footer>
+		</Dialog.Root>
 	);
 }

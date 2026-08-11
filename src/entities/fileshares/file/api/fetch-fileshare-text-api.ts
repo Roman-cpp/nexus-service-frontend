@@ -1,6 +1,6 @@
 import { axiosClientNexus } from "@/core/http-client";
 
-/** Сколько байт тянем в модалку. Остальное — по кнопке «Скачать». */
+/** Сколько байт тянем в модалку. Остальное — через «Скачать» в меню карточки. */
 export const TEXT_PREVIEW_LIMIT = 256 * 1024;
 
 export interface FilesharePreviewText {

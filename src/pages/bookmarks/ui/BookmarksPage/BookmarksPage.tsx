@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { toast } from "@/core/toast";
-import type { Bookmark } from "@/entities/bookmark/bookmark";
+import type {
+	Bookmark,
+	CreateBookmarkDTO,
+	UpdateBookmarkDTO,
+} from "@/entities/bookmark/bookmark";
 import {
 	createBookmarkApi,
 	deleteBookmarkApi,
@@ -13,11 +17,13 @@ import {
 	deleteGroupApi,
 	listGroupsApi,
 } from "@/entities/bookmark/group";
+import { CreateBookmarkModal } from "@/features/bookmark/create-bookmark";
+import { CreateGroupModal } from "@/features/bookmark/create-group";
+import { EditBookmarkModal } from "@/features/bookmark/edit-bookmark";
 import { ConfirmDialog } from "@/shared/ui-kit/overlays";
 import b from "./BookmarksPage.module.css";
 
 const ALL_CATALOG_ID = "__all__";
-const NO_CATALOG_ID = "";
 const BOOKMARKS_LIMIT = 100;
 
 function getHostname(url: string): string {
@@ -91,19 +97,13 @@ export function BookmarksPage() {
 	const [isLoading, setIsLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
 
-	const [isCreatingCatalog, setIsCreatingCatalog] = useState(false);
-	const [newCatalogName, setNewCatalogName] = useState("");
+	const [isCatalogModalOpen, setIsCatalogModalOpen] = useState(false);
 	const [isSavingCatalog, setIsSavingCatalog] = useState(false);
 
-	const [title, setTitle] = useState("");
-	const [url, setUrl] = useState("");
-	const [formCatalogId, setFormCatalogId] = useState<string>(NO_CATALOG_ID);
+	const [isBookmarkModalOpen, setIsBookmarkModalOpen] = useState(false);
 	const [isSavingBookmark, setIsSavingBookmark] = useState(false);
 
-	const [editingId, setEditingId] = useState<string | null>(null);
-	const [editTitle, setEditTitle] = useState("");
-	const [editUrl, setEditUrl] = useState("");
-	const [editCatalogId, setEditCatalogId] = useState<string>(NO_CATALOG_ID);
+	const [editingBookmark, setEditingBookmark] = useState<Bookmark | null>(null);
 	const [isSavingEdit, setIsSavingEdit] = useState(false);
 
 	const [pendingDeleteBookmark, setPendingDeleteBookmark] =
@@ -133,17 +133,13 @@ export function BookmarksPage() {
 		})();
 	}, []);
 
-	const handleCreateCatalog = async () => {
-		const name = newCatalogName.trim();
-		if (!name || isSavingCatalog) return;
+	const handleCreateCatalog = async (name: string) => {
 		setIsSavingCatalog(true);
 		try {
 			const result = await createGroupApi({ name });
 			setCatalogs((prev) => [...prev, result.data]);
-			setNewCatalogName("");
-			setIsCreatingCatalog(false);
 			setActiveCatalogId(result.data.id);
-			setFormCatalogId(result.data.id);
+			setIsCatalogModalOpen(false);
 		} catch {
 			setError("Не удалось создать каталог");
 		} finally {
@@ -151,44 +147,31 @@ export function BookmarksPage() {
 		}
 	};
 
-	const handleCancelCreate = () => {
-		setNewCatalogName("");
-		setIsCreatingCatalog(false);
-	};
+	const handleConfirmDeleteCatalog = async () => {
+		if (!pendingDeleteCatalog) return;
 
-	const handleDeleteCatalog = async (id: string) => {
 		try {
-			await deleteGroupApi(id);
-			setCatalogs((prev) => prev.filter((c) => c.id !== id));
-			if (activeCatalogId === id) setActiveCatalogId(ALL_CATALOG_ID);
-			if (formCatalogId === id) setFormCatalogId(NO_CATALOG_ID);
-			if (editCatalogId === id) setEditCatalogId(NO_CATALOG_ID);
+			await deleteGroupApi(pendingDeleteCatalog.id);
+			setCatalogs((prev) =>
+				prev.filter((c) => c.id !== pendingDeleteCatalog.id),
+			);
+			if (activeCatalogId === pendingDeleteCatalog.id) {
+				setActiveCatalogId(ALL_CATALOG_ID);
+			}
+			// закладки удалённого каталога остались без него — список перечитываем
 			await loadBookmarks();
 		} catch {
 			setError("Не удалось удалить каталог");
 		}
-	};
-
-	const handleConfirmDeleteCatalog = async () => {
-		if (!pendingDeleteCatalog) return;
-		await handleDeleteCatalog(pendingDeleteCatalog.id);
 		setPendingDeleteCatalog(null);
 	};
 
-	const handleCreateBookmark = async () => {
-		const trimmedTitle = title.trim();
-		const trimmedUrl = url.trim();
-		if (!trimmedTitle || !trimmedUrl || isSavingBookmark) return;
+	const handleCreateBookmark = async (dto: CreateBookmarkDTO) => {
 		setIsSavingBookmark(true);
 		try {
-			const result = await createBookmarkApi({
-				title: trimmedTitle,
-				url: trimmedUrl,
-				groupId: formCatalogId || undefined,
-			});
+			const result = await createBookmarkApi(dto);
 			setBookmarks((prev) => [result.data, ...prev]);
-			setTitle("");
-			setUrl("");
+			setIsBookmarkModalOpen(false);
 		} catch {
 			setError("Не удалось создать закладку");
 		} finally {
@@ -196,55 +179,40 @@ export function BookmarksPage() {
 		}
 	};
 
-	const handleDeleteBookmark = async (id: string) => {
-		try {
-			await deleteBookmarkApi(id);
-			setBookmarks((prev) => prev.filter((bm) => bm.id !== id));
-		} catch {
-			setError("Не удалось удалить закладку");
-		}
-	};
+	const handleSaveEdit = async (dto: UpdateBookmarkDTO) => {
+		if (!editingBookmark) return;
 
-	const handleConfirmDeleteBookmark = async () => {
-		if (!pendingDeleteBookmark) return;
-		await handleDeleteBookmark(pendingDeleteBookmark.id);
-		setPendingDeleteBookmark(null);
-	};
-
-	const handleStartEdit = (bm: Bookmark) => {
-		setEditingId(bm.id);
-		setEditTitle(bm.title);
-		setEditUrl(bm.url);
-		setEditCatalogId(bm.groupId ?? NO_CATALOG_ID);
-	};
-
-	const handleCancelEdit = () => {
-		setEditingId(null);
-		setEditTitle("");
-		setEditUrl("");
-		setEditCatalogId(NO_CATALOG_ID);
-	};
-
-	const handleSaveEdit = async () => {
-		const trimmedTitle = editTitle.trim();
-		const trimmedUrl = editUrl.trim();
-		if (!editingId || !trimmedTitle || !trimmedUrl || isSavingEdit) return;
 		setIsSavingEdit(true);
 		try {
-			const result = await updateBookmarkApi(editingId, {
-				title: trimmedTitle,
-				url: trimmedUrl,
-				groupId: editCatalogId || undefined,
-			});
+			const result = await updateBookmarkApi(editingBookmark.id, dto);
 			setBookmarks((prev) =>
-				prev.map((bm) => (bm.id === editingId ? result.data : bm)),
+				prev.map((bm) => (bm.id === editingBookmark.id ? result.data : bm)),
 			);
-			handleCancelEdit();
+			// окно закрывается только после успеха: иначе при ошибке сохранения
+			// набранный текст было бы уже не вернуть
+			setEditingBookmark(null);
 		} catch {
 			setError("Не удалось сохранить закладку");
 		} finally {
 			setIsSavingEdit(false);
 		}
+	};
+
+	const handleConfirmDeleteBookmark = async () => {
+		if (!pendingDeleteBookmark) return;
+
+		try {
+			await deleteBookmarkApi(pendingDeleteBookmark.id);
+			setBookmarks((prev) =>
+				prev.filter((bm) => bm.id !== pendingDeleteBookmark.id),
+			);
+			if (editingBookmark?.id === pendingDeleteBookmark.id) {
+				setEditingBookmark(null);
+			}
+		} catch {
+			setError("Не удалось удалить закладку");
+		}
+		setPendingDeleteBookmark(null);
 	};
 
 	const handleOpenBookmark = (bm: Bookmark) => {
@@ -305,98 +273,28 @@ export function BookmarksPage() {
 					</span>
 				))}
 
-				{!isCreatingCatalog && (
-					<button
-						type="button"
-						className={`${b.chip} ${b.addChip}`}
-						onClick={() => setIsCreatingCatalog(true)}
-					>
-						+ Создать каталог
-					</button>
-				)}
+				<button
+					type="button"
+					className={`${b.chip} ${b.addChip}`}
+					onClick={() => setIsCatalogModalOpen(true)}
+				>
+					+ Создать каталог
+				</button>
 			</div>
 
-			{isCreatingCatalog && (
-				<div className={b.inputRow}>
-					<input
-						className={b.textInput}
-						type="text"
-						placeholder="Название каталога"
-						value={newCatalogName}
-						onChange={(e) => setNewCatalogName(e.target.value)}
-						onKeyDown={(e) => {
-							if (e.key === "Enter") handleCreateCatalog();
-							if (e.key === "Escape") handleCancelCreate();
-						}}
-						autoFocus
-					/>
-					<button
-						type="button"
-						className={b.sendBtn}
-						onClick={handleCreateCatalog}
-						disabled={!newCatalogName.trim() || isSavingCatalog}
-					>
-						Создать
-					</button>
-					<button
-						type="button"
-						className={b.cancelBtn}
-						onClick={handleCancelCreate}
-					>
-						Отмена
-					</button>
+			<div className={b.listHeader}>
+				<div className={b.sectionLabel}>
+					Закладки
+					{activeCatalogId !== ALL_CATALOG_ID &&
+						` · ${catalogs.find((c) => c.id === activeCatalogId)?.name ?? ""}`}
 				</div>
-			)}
-
-			<div className={b.sectionLabel}>Новая закладка</div>
-			<div className={b.formCard}>
-				<div className={b.formRow}>
-					<input
-						className={b.textInput}
-						type="text"
-						placeholder="Название"
-						value={title}
-						onChange={(e) => setTitle(e.target.value)}
-					/>
-				</div>
-				<div className={b.formRow}>
-					<input
-						className={b.textInput}
-						type="url"
-						placeholder="https://..."
-						value={url}
-						onChange={(e) => setUrl(e.target.value)}
-						onKeyDown={(e) => {
-							if (e.key === "Enter") handleCreateBookmark();
-						}}
-					/>
-					<select
-						className={b.catalogSelect}
-						value={formCatalogId}
-						onChange={(e) => setFormCatalogId(e.target.value)}
-					>
-						<option value={NO_CATALOG_ID}>Без каталога</option>
-						{catalogs.map((c) => (
-							<option key={c.id} value={c.id}>
-								{c.name}
-							</option>
-						))}
-					</select>
-					<button
-						type="button"
-						className={b.sendBtn}
-						onClick={handleCreateBookmark}
-						disabled={!title.trim() || !url.trim() || isSavingBookmark}
-					>
-						Добавить
-					</button>
-				</div>
-			</div>
-
-			<div className={b.sectionLabel}>
-				Закладки
-				{activeCatalogId !== ALL_CATALOG_ID &&
-					` · ${catalogs.find((c) => c.id === activeCatalogId)?.name ?? ""}`}
+				<button
+					type="button"
+					className={b.newBookmarkBtn}
+					onClick={() => setIsBookmarkModalOpen(true)}
+				>
+					+ Новая закладка
+				</button>
 			</div>
 
 			{visibleBookmarks.length === 0 ? (
@@ -410,69 +308,6 @@ export function BookmarksPage() {
 				<div className={b.card}>
 					{visibleBookmarks.map((bm) => {
 						const hostname = getHostname(bm.url);
-
-						if (bm.id === editingId) {
-							return (
-								<div
-									key={bm.id}
-									className={`${b.bookmarkRow} ${b.bookmarkRowEditing}`}
-								>
-									<div className={b.editRow}>
-										<input
-											className={b.editInput}
-											type="text"
-											placeholder="Название"
-											value={editTitle}
-											onChange={(e) => setEditTitle(e.target.value)}
-											onKeyDown={(e) => {
-												if (e.key === "Escape") handleCancelEdit();
-											}}
-											autoFocus
-										/>
-										<input
-											className={b.editInput}
-											type="url"
-											placeholder="https://..."
-											value={editUrl}
-											onChange={(e) => setEditUrl(e.target.value)}
-											onKeyDown={(e) => {
-												if (e.key === "Enter") handleSaveEdit();
-												if (e.key === "Escape") handleCancelEdit();
-											}}
-										/>
-										<select
-											className={b.editSelect}
-											value={editCatalogId}
-											onChange={(e) => setEditCatalogId(e.target.value)}
-										>
-											<option value={NO_CATALOG_ID}>Без каталога</option>
-											{catalogs.map((c) => (
-												<option key={c.id} value={c.id}>
-													{c.name}
-												</option>
-											))}
-										</select>
-										<button
-											type="button"
-											className={b.saveBtn}
-											onClick={handleSaveEdit}
-											disabled={
-												!editTitle.trim() || !editUrl.trim() || isSavingEdit
-											}
-										>
-											Сохранить
-										</button>
-										<button
-											type="button"
-											className={b.cancelBtn}
-											onClick={handleCancelEdit}
-										>
-											Отмена
-										</button>
-									</div>
-								</div>
-							);
-						}
 
 						return (
 							<div key={bm.id} className={b.bookmarkRow}>
@@ -505,7 +340,7 @@ export function BookmarksPage() {
 									<button
 										type="button"
 										className={b.iconBtn}
-										onClick={() => handleStartEdit(bm)}
+										onClick={() => setEditingBookmark(bm)}
 										aria-label="Редактировать закладку"
 										title="Редактировать закладку"
 									>
@@ -535,6 +370,32 @@ export function BookmarksPage() {
 					})}
 				</div>
 			)}
+
+			<CreateGroupModal
+				open={isCatalogModalOpen}
+				isPending={isSavingCatalog}
+				onSubmit={handleCreateCatalog}
+				onClose={() => setIsCatalogModalOpen(false)}
+			/>
+
+			<CreateBookmarkModal
+				open={isBookmarkModalOpen}
+				groups={catalogs}
+				defaultGroupId={
+					activeCatalogId === ALL_CATALOG_ID ? null : activeCatalogId
+				}
+				isPending={isSavingBookmark}
+				onSubmit={handleCreateBookmark}
+				onClose={() => setIsBookmarkModalOpen(false)}
+			/>
+
+			<EditBookmarkModal
+				bookmark={editingBookmark}
+				groups={catalogs}
+				isPending={isSavingEdit}
+				onSubmit={handleSaveEdit}
+				onClose={() => setEditingBookmark(null)}
+			/>
 
 			<ConfirmDialog
 				open={pendingDeleteBookmark !== null}

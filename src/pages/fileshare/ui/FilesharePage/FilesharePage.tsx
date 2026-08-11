@@ -15,18 +15,19 @@ import type {
 	ImagePreviewTarget,
 	MarkdownPreviewTarget,
 	MediaPreviewTarget,
-	MoveFileTarget,
+	MoveEntryTarget,
 	PdfPreviewTarget,
 	RenameTarget,
 	TextPreviewTarget,
 } from "@/features/fileshare";
 import {
+	CreateCatalogModal,
 	copyFileshareLink,
 	FileDropZone,
 	ImagePreviewModal,
 	MarkdownPreviewModal,
 	MediaPreviewModal,
-	MoveFileModal,
+	MoveEntryModal,
 	PdfPreviewModal,
 	RenameEntryModal,
 	TextPreviewModal,
@@ -121,6 +122,12 @@ const MENU_ICON = (
 	</svg>
 );
 
+const DOWNLOAD_ICON = (
+	<svg viewBox="0 0 16 16" aria-hidden="true">
+		<path d="M8 10.5V3M4.5 7L8 10.5 11.5 7M3 13h10" />
+	</svg>
+);
+
 const LINK_ICON = (
 	<svg viewBox="0 0 16 16" aria-hidden="true">
 		<path d="M6.5 9.5a2.5 2.5 0 003.5 0l2-2a2.5 2.5 0 00-3.5-3.5l-.8.8" />
@@ -164,7 +171,10 @@ export function FilesharePage() {
 		createCatalog,
 		deleteCatalog,
 		renameCatalog,
+		moveCatalog,
+		isCreatingCatalog,
 		isRenamingCatalog,
+		isMovingCatalog,
 	} = useCatalogStore({ parentId: catalogId });
 	const {
 		files: rawFiles,
@@ -183,8 +193,7 @@ export function FilesharePage() {
 		{ id: null, name: "Главная" },
 	]);
 	const [selectedId, setSelectedId] = useState<string | null>(null);
-	const [showInput, setShowInput] = useState(false);
-	const [newName, setNewName] = useState("");
+	const [isCreateOpen, setIsCreateOpen] = useState(false);
 	const [pendingDelete, setPendingDelete] = useState<
 		| { kind: "file"; id: string; name: string }
 		| { kind: "folder"; id: string; name: string }
@@ -192,7 +201,7 @@ export function FilesharePage() {
 	>(null);
 	const [menu, setMenu] = useState<MenuState | null>(null);
 	const [renameTarget, setRenameTarget] = useState<RenameTarget | null>(null);
-	const [moveTarget, setMoveTarget] = useState<MoveFileTarget | null>(null);
+	const [moveTarget, setMoveTarget] = useState<MoveEntryTarget | null>(null);
 	const [preview, setPreview] = useState<MarkdownPreviewTarget | null>(null);
 	const [imagePreview, setImagePreview] = useState<ImagePreviewTarget | null>(
 		null,
@@ -206,8 +215,9 @@ export function FilesharePage() {
 	);
 
 	/**
-	 * Markdown, текст, картинки, PDF, видео и аудио открываем в модалке,
-	 * остальное сразу скачиваем.
+	 * Markdown, текст, картинки, PDF, видео и аудио открываем в модалке.
+	 * Остальные форматы показать нечем — карточка только выделяется,
+	 * а скачивание живёт в контекстном меню.
 	 */
 	function openFile(file: FileItem) {
 		setSelectedId(file.id);
@@ -225,8 +235,6 @@ export function FilesharePage() {
 				name: file.name,
 				kind: file.type === "vid" ? "video" : "audio",
 			});
-		} else {
-			downloadFileshareApi(file.token);
 		}
 	}
 
@@ -236,9 +244,8 @@ export function FilesharePage() {
 	}
 
 	/**
-	 * У каталога — только переименование: переезжать он не умеет, для этого
-	 * пришлось бы двигать всё его поддерево, а делиться нечем — публичная
-	 * ссылка есть только у файла.
+	 * У каталога нет пункта «Скопировать ссылку»: публичная ссылка есть
+	 * только у файла. Всё остальное — общее.
 	 */
 	// в отдельной константе, а не menu?.target по месту: так сужение по kind
 	// доживает до колбэков пунктов
@@ -254,6 +261,17 @@ export function FilesharePage() {
 						onSelect: () => setRenameTarget(menuTarget),
 					},
 					{
+						label: "Переместить…",
+						icon: MOVE_ICON,
+						onSelect: () =>
+							setMoveTarget({
+								kind: "folder",
+								id: menuTarget.id,
+								name: menuTarget.name,
+								catalogId,
+							}),
+					},
+					{
 						label: "Удалить",
 						icon: TRASH_ICON,
 						danger: true,
@@ -261,6 +279,13 @@ export function FilesharePage() {
 					},
 				]
 			: [
+					{
+						label: "Скачать",
+						icon: DOWNLOAD_ICON,
+						onSelect: () => {
+							void downloadFileshareApi(menuTarget.token);
+						},
+					},
 					{
 						label: "Скопировать ссылку",
 						icon: LINK_ICON,
@@ -278,6 +303,7 @@ export function FilesharePage() {
 						icon: MOVE_ICON,
 						onSelect: () =>
 							setMoveTarget({
+								kind: "file",
 								id: menuTarget.id,
 								name: menuTarget.name,
 								catalogId,
@@ -308,16 +334,23 @@ export function FilesharePage() {
 	function submitMove(targetCatalogId: string | null) {
 		if (!moveTarget) return;
 
-		updateFileshare(
-			{ id: moveTarget.id, dto: { catalogId: targetCatalogId } },
-			{
-				onSuccess: () => {
-					setMoveTarget(null);
-					// файл уехал из текущего каталога — выделять больше нечего
-					setSelectedId(null);
-				},
-			},
-		);
+		const onSuccess = () => {
+			setMoveTarget(null);
+			// запись уехала из текущего каталога — выделять больше нечего
+			setSelectedId(null);
+		};
+
+		if (moveTarget.kind === "folder") {
+			moveCatalog(
+				{ id: moveTarget.id, parentId: targetCatalogId },
+				{ onSuccess },
+			);
+		} else {
+			updateFileshare(
+				{ id: moveTarget.id, dto: { catalogId: targetCatalogId } },
+				{ onSuccess },
+			);
+		}
 	}
 
 	function confirmDelete() {
@@ -348,26 +381,11 @@ export function FilesharePage() {
 		setSelectedId(null);
 	}
 
-	function createFolder() {
-		const name = newName.trim();
-		if (!name) return;
+	function submitCreateCatalog(name: string) {
 		createCatalog(
 			{ name, parentId: catalogId },
-			{
-				onSuccess: () => {
-					setNewName("");
-					setShowInput(false);
-				},
-			},
+			{ onSuccess: () => setIsCreateOpen(false) },
 		);
-	}
-
-	function handleKeyDown(e: React.KeyboardEvent) {
-		if (e.key === "Enter") createFolder();
-		if (e.key === "Escape") {
-			setShowInput(false);
-			setNewName("");
-		}
 	}
 
 	const isEmpty = currentFolders.length === 0 && currentFiles.length === 0;
@@ -393,7 +411,7 @@ export function FilesharePage() {
 
 				<button
 					className={s.newFolderBtn}
-					onClick={() => setShowInput(true)}
+					onClick={() => setIsCreateOpen(true)}
 					title="Создать каталог"
 					type="button"
 				>
@@ -413,37 +431,6 @@ export function FilesharePage() {
 					Новый каталог
 				</button>
 			</div>
-
-			{showInput && (
-				<div className={s.createRow}>
-					<input
-						className={s.textInput}
-						placeholder="Название каталога"
-						value={newName}
-						autoFocus
-						onChange={(e) => setNewName(e.target.value)}
-						onKeyDown={handleKeyDown}
-					/>
-					<button
-						type="button"
-						className={s.sendBtn}
-						onClick={createFolder}
-						disabled={!newName.trim()}
-					>
-						Создать
-					</button>
-					<button
-						type="button"
-						className={s.cancelBtn}
-						onClick={() => {
-							setShowInput(false);
-							setNewName("");
-						}}
-					>
-						Отмена
-					</button>
-				</div>
-			)}
 
 			{currentFolders.length > 0 && (
 				<>
@@ -544,6 +531,13 @@ export function FilesharePage() {
 				onClose={() => setMenu(null)}
 			/>
 
+			<CreateCatalogModal
+				open={isCreateOpen}
+				isPending={isCreatingCatalog}
+				onSubmit={submitCreateCatalog}
+				onClose={() => setIsCreateOpen(false)}
+			/>
+
 			<RenameEntryModal
 				target={renameTarget}
 				isPending={isUpdating || isRenamingCatalog}
@@ -551,9 +545,9 @@ export function FilesharePage() {
 				onClose={() => setRenameTarget(null)}
 			/>
 
-			<MoveFileModal
-				file={moveTarget}
-				isPending={isUpdating}
+			<MoveEntryModal
+				entry={moveTarget}
+				isPending={isUpdating || isMovingCatalog}
 				onSubmit={submitMove}
 				onClose={() => setMoveTarget(null)}
 			/>
