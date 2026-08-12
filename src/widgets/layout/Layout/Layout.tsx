@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import { Outlet } from "react-router";
+import { BottomBar } from "../BottomBar";
 import { SidebarContent } from "../Sidebar";
 import { Topbar } from "../Topbar";
 import { UploadFileTrigger } from "@/features/fileshare";
@@ -31,6 +32,7 @@ export function Layout() {
 				<div className={s.content}>
 					<Outlet />
 				</div>
+				<BottomBar />
 			</div>
 			<UploadFileTrigger ref={fileInputRef} />
 		</div>

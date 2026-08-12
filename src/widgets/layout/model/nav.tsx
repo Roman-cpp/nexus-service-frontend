@@ -1,0 +1,127 @@
+import type { ReactNode } from "react";
+
+/*
+ * Единый список разделов приложения. Раскладок у него две — боковая панель
+ * (все пункты сразу) и нижняя панель на телефоне (три пункта + «Ещё»), —
+ * поэтому список живёт отдельно от обеих, а не внутри одной из них.
+ */
+
+export interface NavItem {
+	path: string;
+	label: string;
+	icon: ReactNode;
+}
+
+const ITEMS = {
+	files: {
+		path: "/files",
+		label: "Файлы",
+		icon: (
+			<svg viewBox="0 0 16 16">
+				<rect x="2" y="2" width="5" height="5" rx="1" />
+				<rect x="9" y="2" width="5" height="5" rx="1" />
+				<rect x="2" y="9" width="5" height="5" rx="1" />
+				<rect x="9" y="9" width="5" height="5" rx="1" />
+			</svg>
+		),
+	},
+	clipboard: {
+		// Кириллическая «с» в пути — так же, как в роутере: путь исторический,
+		// менять его здесь в одиночку нельзя.
+		path: "/сlipboard",
+		label: "Буфер обмена",
+		icon: (
+			<svg viewBox="0 0 16 16">
+				<circle cx="8" cy="8" r="6" />
+				<path d="M8 5v3l2 2" />
+			</svg>
+		),
+	},
+	bookmarks: {
+		path: "/bookmarks",
+		label: "Закладки",
+		icon: (
+			<svg viewBox="0 0 16 16">
+				<path d="M4 2h8v12l-4-3-4 3V2z" />
+			</svg>
+		),
+	},
+	calendar: {
+		path: "/calendar",
+		label: "Календарь",
+		icon: (
+			<svg viewBox="0 0 16 16">
+				<rect x="2" y="3" width="12" height="11" rx="1" />
+				<path d="M2 6.5h12M5.5 2v2.5M10.5 2v2.5" />
+			</svg>
+		),
+	},
+	notes: {
+		path: "/notes",
+		label: "Заметки",
+		icon: (
+			<svg viewBox="0 0 16 16">
+				<path d="M3.5 2.5h6L12.5 5.5v8h-9z" />
+				<path d="M9.5 2.5v3h3" />
+				<path d="M5.5 8.5h5M5.5 11h3" />
+			</svg>
+		),
+	},
+	tasks: {
+		path: "/tasks",
+		label: "Задачи",
+		icon: (
+			<svg viewBox="0 0 16 16">
+				<rect x="2.5" y="2.5" width="11" height="11" rx="1.5" />
+				<path d="M5.5 8l1.8 1.8L11 6" />
+			</svg>
+		),
+	},
+	// chat: {
+	// 	path: "/chat",
+	// 	label: "Чаты",
+	// 	icon: (
+	// 		<svg viewBox="0 0 16 16">
+	// 			<path d="M2.5 3.5h11a1 1 0 011 1v6a1 1 0 01-1 1H6l-3.5 2.5v-2.5h-.5a1 1 0 01-1-1v-6a1 1 0 011-1z" />
+	// 		</svg>
+	// 	),
+	// },
+} satisfies Record<string, NavItem>;
+
+/** Полный список — порядок боковой панели. */
+export const NAV_MAIN: NavItem[] = [
+	ITEMS.files,
+	ITEMS.clipboard,
+	ITEMS.bookmarks,
+	ITEMS.calendar,
+	ITEMS.notes,
+	ITEMS.tasks,
+];
+
+/** Слоты нижней панели, слева направо. Четвёртый и пятый — «Ещё» и профиль. */
+export const NAV_BOTTOM_BAR: NavItem[] = [
+	ITEMS.files,
+	ITEMS.notes,
+	ITEMS.calendar,
+];
+
+/*
+ * Всё, что в нижнюю панель не поместилось. Считается из списков, а не
+ * перечисляется руками: новый раздел, добавленный в NAV_MAIN, сам появится
+ * под кнопкой «Ещё», а не потеряется на телефоне.
+ */
+export const NAV_MORE: NavItem[] = NAV_MAIN.filter(
+	(item) => !NAV_BOTTOM_BAR.includes(item),
+);
+
+/** Профиль — отдельный слот панели, в списке разделов его нет. */
+export const NAV_PROFILE: NavItem = {
+	path: "/profile",
+	label: "Профиль",
+	icon: (
+		<svg viewBox="0 0 16 16">
+			<circle cx="8" cy="5.5" r="2.6" />
+			<path d="M2.6 14c0-2.9 2.4-5 5.4-5s5.4 2.1 5.4 5" />
+		</svg>
+	),
+};
