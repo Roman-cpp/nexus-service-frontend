@@ -8,8 +8,10 @@ export {
 export { getFileshareApi } from "./api/get-fileshare-api";
 export { listFilesharesApi } from "./api/list-fileshares-api";
 export { updateFileshareApi } from "./api/update-fileshare-api";
+export { updateFileshareContentApi } from "./api/update-fileshare-content-api";
 export { uploadFileshareApi } from "./api/upload-fileshare-api";
 
+export { createTextFile, guessTextContentType } from "./lib/createTextFile";
 export { describeUploadError } from "./lib/describeUploadError";
 export { getFileshareDownloadUrl } from "./lib/getFileshareDownloadUrl";
 export { getFilesharePreviewUrl } from "./lib/getFilesharePreviewUrl";
@@ -26,8 +28,10 @@ export type {
 	FileShareList,
 	FileShareListItem,
 	FileSharePagination,
+	UpdateFileShareContentDTO,
 	UpdateFileShareDTO,
 	UploadFileShareDTO,
 } from "./model/file.type";
+export { useFileshareContentStore } from "./store/useFileshareContentStore";
 export { useFileshareTextStore } from "./store/useFileshareTextStore";
 export { fileshareKeys, useFileshareStore } from "./store/useFilesStore";

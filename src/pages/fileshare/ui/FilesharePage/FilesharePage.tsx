@@ -4,6 +4,7 @@ import type { Catalog } from "@/entities/fileshares/catalog";
 import { useCatalogStore } from "@/entities/fileshares/catalog";
 import type { FileShareListItem } from "@/entities/fileshares/file";
 import {
+	createTextFile,
 	downloadFileshareApi,
 	isBinaryFile,
 	isCodeFile,
@@ -26,6 +27,7 @@ import type {
 } from "@/features/fileshare";
 import {
 	CreateCatalogModal,
+	CreateTextFileModal,
 	copyFileshareLink,
 	FileDropZone,
 	ImagePreviewModal,
@@ -185,7 +187,9 @@ export function FilesharePage() {
 		files: rawFiles,
 		deleteFileshare,
 		updateFileshare,
+		uploadFileshare,
 		isUpdating,
+		isUploading,
 	} = useFileshareStore({
 		filters: { catalogId },
 	});
@@ -199,6 +203,7 @@ export function FilesharePage() {
 	]);
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
+	const [isCreateFileOpen, setIsCreateFileOpen] = useState(false);
 	const [pendingDelete, setPendingDelete] = useState<
 		| { kind: "file"; id: string; name: string }
 		| { kind: "folder"; id: string; name: string }
@@ -251,7 +256,7 @@ export function FilesharePage() {
 		} else if (isBinaryFile(file.name)) {
 			downloadFileshareApi(file.token);
 		} else {
-			setTextPreview({ token: file.token, name: file.name });
+			setTextPreview({ id: file.id, token: file.token, name: file.name });
 		}
 	}
 
@@ -335,6 +340,19 @@ export function FilesharePage() {
 		);
 	}
 
+	/**
+	 * Набранный текст превращается в обычный File и уходит той же загрузкой,
+	 * что и файл с диска, — отдельного эндпоинта для этого не нужно.
+	 * allowEmpty снимает проверку на нулевой размер: пустой файл здесь
+	 * осмысленная заготовка, а не признак недоступного файла из облака.
+	 */
+	function submitCreateTextFile(fileName: string, text: string) {
+		uploadFileshare(
+			{ file: createTextFile(fileName, text), catalogId, allowEmpty: true },
+			{ onSuccess: () => setIsCreateFileOpen(false) },
+		);
+	}
+
 	const isEmpty = currentFolders.length === 0 && currentFiles.length === 0;
 
 	return (
@@ -355,6 +373,28 @@ export function FilesharePage() {
 						</span>
 					))}
 				</nav>
+
+				<button
+					className={s.newFolderBtn}
+					onClick={() => setIsCreateFileOpen(true)}
+					title="Создать текстовый файл"
+					type="button"
+				>
+					<svg
+						viewBox="0 0 16 16"
+						fill="none"
+						stroke="currentColor"
+						strokeWidth="1.6"
+						strokeLinecap="round"
+						strokeLinejoin="round"
+						width="14"
+						height="14"
+					>
+						<path d="M9 1.5H4.5A1.5 1.5 0 003 3v10a1.5 1.5 0 001.5 1.5h7A1.5 1.5 0 0013 13V5.5L9 1.5z" />
+						<path d="M9 1.5V5.5H13" />
+					</svg>
+					Файл
+				</button>
 
 				<button
 					className={s.newFolderBtn}
@@ -536,6 +576,13 @@ export function FilesharePage() {
 				isPending={isCreatingCatalog}
 				onSubmit={submitCreateCatalog}
 				onClose={() => setIsCreateOpen(false)}
+			/>
+
+			<CreateTextFileModal
+				open={isCreateFileOpen}
+				isPending={isUploading}
+				onSubmit={submitCreateTextFile}
+				onClose={() => setIsCreateFileOpen(false)}
 			/>
 
 			<RenameEntryModal

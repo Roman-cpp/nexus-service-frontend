@@ -8,8 +8,20 @@ export const MAX_UPLOAD_SIZE = 100 * 1024 * 1024;
  * через мобильный интернет и объяснить, что не так, — на превышении лимита
  * gateway отвечает html-страницей 413, из которой клиенту нечего показать.
  */
-export function validateUploadFile(file: File): string | null {
-	if (file.size === 0) {
+interface Options {
+	/**
+	 * Разрешить нулевой размер. Ставится там, где файл собран в приложении
+	 * (createTextFile), а не выбран с диска: пустая заготовка — осмысленный
+	 * результат, а диагностика про облако ниже к ней неприменима.
+	 */
+	allowEmpty?: boolean;
+}
+
+export function validateUploadFile(
+	file: File,
+	{ allowEmpty = false }: Options = {},
+): string | null {
+	if (file.size === 0 && !allowEmpty) {
 		// нулевой размер обычно означает не пустой файл, а недоступный:
 		// так выглядят записи из облачных провайдеров в системном выборе файлов
 		return "Файл пустой или недоступен. Так выглядят файлы из облака (Google Диск, iCloud) — сначала сохраните файл на устройство.";
