@@ -13,8 +13,6 @@ const TextPreviewContent = lazy(() =>
 );
 
 export interface TextPreviewTarget {
-	/** Идентификатор записи — нужен для сохранения правок. */
-	id: string;
 	token: string;
 	name: string;
 }
@@ -42,11 +40,7 @@ export function TextPreviewModal({ file, onClose }: Props) {
 					key={file.token}
 					fallback={<div className={s.fallback}>Загрузка…</div>}
 				>
-					<TextPreviewContent
-						fileId={file.id}
-						token={file.token}
-						fileName={file.name}
-					/>
+					<TextPreviewContent token={file.token} fileName={file.name} />
 				</Suspense>
 			</Dialog.Body>
 

@@ -1,18 +1,18 @@
 import { useState } from "react";
-import { TextAreaField, TextField } from "@/shared/ui-kit/controls";
+import { TextField } from "@/shared/ui-kit/controls";
 import { Dialog } from "@/shared/ui-kit/overlays";
 import s from "./CreateTextFileModal.module.css";
 
 interface Props {
 	open: boolean;
 	isPending?: boolean;
-	onSubmit: (fileName: string, text: string) => void;
+	onSubmit: (fileName: string) => void;
 	onClose: () => void;
 }
 
 /**
  * Как и у создания каталога: диалог монтируется только на время показа, чтобы
- * поля начинались пустыми при каждом открытии без сбрасывающего эффекта.
+ * поле начиналось пустым при каждом открытии без сбрасывающего эффекта.
  */
 export function CreateTextFileModal({ open, ...rest }: Props) {
 	if (!open) return null;
@@ -25,27 +25,24 @@ function CreateTextFileDialog({
 	onClose,
 }: Omit<Props, "open">) {
 	const [fileName, setFileName] = useState("");
-	const [text, setText] = useState("");
 
-	const trimmedName = fileName.trim();
-	// Содержимое не проверяем: пустой файл разрешён намеренно — это заготовка,
-	// которую наполняют позже через правку.
-	const canSubmit = trimmedName !== "" && !isPending;
+	const trimmed = fileName.trim();
+	const canSubmit = trimmed !== "" && !isPending;
 
 	function submit() {
-		if (canSubmit) onSubmit(trimmedName, text);
+		if (canSubmit) onSubmit(trimmed);
 	}
 
 	return (
 		<Dialog.Root
 			open
-			// во время отправки окно не закрываем: ответ пришёл бы в
-			// размонтированную форму, а набранный текст был бы потерян
+			// во время создания окно не закрываем: иначе ответ сервера пришёл бы
+			// в уже размонтированную форму
 			onOpenChange={() => !isPending && onClose()}
-			width={720}
+			width={360}
 		>
 			<Dialog.Header>
-				<Dialog.Title>Новый текстовый файл</Dialog.Title>
+				<Dialog.Title>Новый файл</Dialog.Title>
 				<Dialog.Close />
 			</Dialog.Header>
 
@@ -53,21 +50,12 @@ function CreateTextFileDialog({
 				<TextField
 					label="Имя файла"
 					placeholder="Например, notes.md"
+					hint="Файл создастся пустым — наполнить его можно через «Редактировать»"
 					value={fileName}
 					onChange={(e) => setFileName(e.target.value)}
 					onKeyDown={(e) => {
-						// Enter отправляет только из строки имени: в текстовом поле
-						// он переводит строку, как и положено
 						if (e.key === "Enter") submit();
 					}}
-				/>
-				<TextAreaField
-					label="Содержимое"
-					hint="Можно оставить пустым и заполнить позже"
-					placeholder="Текст файла"
-					className={s.text}
-					value={text}
-					onChange={(e) => setText(e.target.value)}
 				/>
 			</Dialog.Body>
 

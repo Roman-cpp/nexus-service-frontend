@@ -1,15 +1,3 @@
 .body {
-	display: flex;
-	flex-direction: column;
-	gap: 16px;
 	padding: 16px;
-}
-
-.text {
-	min-height: 320px;
-	font-family: var(--mono);
-	/* набранный текст уходит в файл как есть — переносить его по словам нельзя,
-	   иначе видимая разбивка расходится с содержимым */
-	white-space: pre;
-	overflow-wrap: normal;
 }
