@@ -4,6 +4,7 @@ import type { Catalog } from "@/entities/fileshares/catalog";
 import { useCatalogStore } from "@/entities/fileshares/catalog";
 import type { FileShareListItem } from "@/entities/fileshares/file";
 import {
+	createTextFile,
 	downloadFileshareApi,
 	isBinaryFile,
 	isCodeFile,
@@ -19,6 +20,7 @@ import type {
 	JsonPreviewTarget,
 	MarkdownPreviewTarget,
 	MediaPreviewTarget,
+	EditContentTarget,
 	MoveEntryTarget,
 	PdfPreviewTarget,
 	RenameTarget,
@@ -26,7 +28,9 @@ import type {
 } from "@/features/fileshare";
 import {
 	CreateCatalogModal,
+	CreateTextFileModal,
 	copyFileshareLink,
+	EditContentModal,
 	FileDropZone,
 	ImagePreviewModal,
 	JsonPreviewModal,
@@ -127,6 +131,13 @@ const MENU_ICON = (
 	</svg>
 );
 
+const EDIT_ICON = (
+	<svg viewBox="0 0 16 16" aria-hidden="true">
+		<path d="M9 1.5H4.5A1.5 1.5 0 003 3v10a1.5 1.5 0 001.5 1.5h7A1.5 1.5 0 0013 13V9" />
+		<path d="M11.5 2l2.5 2.5-5 5-3 .5.5-3z" />
+	</svg>
+);
+
 const DOWNLOAD_ICON = (
 	<svg viewBox="0 0 16 16" aria-hidden="true">
 		<path d="M8 10.5V3M4.5 7L8 10.5 11.5 7M3 13h10" />
@@ -185,7 +196,9 @@ export function FilesharePage() {
 		files: rawFiles,
 		deleteFileshare,
 		updateFileshare,
+		uploadFileshare,
 		isUpdating,
+		isUploading,
 	} = useFileshareStore({
 		filters: { catalogId },
 	});
@@ -199,6 +212,7 @@ export function FilesharePage() {
 	]);
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
+	const [isCreateFileOpen, setIsCreateFileOpen] = useState(false);
 	const [pendingDelete, setPendingDelete] = useState<
 		| { kind: "file"; id: string; name: string }
 		| { kind: "folder"; id: string; name: string }
@@ -207,6 +221,7 @@ export function FilesharePage() {
 	const [menu, setMenu] = useState<MenuState | null>(null);
 	const [renameTarget, setRenameTarget] = useState<RenameTarget | null>(null);
 	const [moveTarget, setMoveTarget] = useState<MoveEntryTarget | null>(null);
+	const [editTarget, setEditTarget] = useState<EditContentTarget | null>(null);
 	const [preview, setPreview] = useState<MarkdownPreviewTarget | null>(null);
 	const [jsonPreview, setJsonPreview] = useState<JsonPreviewTarget | null>(
 		null,
@@ -335,6 +350,21 @@ export function FilesharePage() {
 		);
 	}
 
+	/**
+	 * Файл создаётся пустым и уходит той же загрузкой, что и файл с диска, —
+	 * отдельного эндпоинта для этого не нужно. Наполняют его потом, через
+	 * «Редактировать».
+	 *
+	 * allowEmpty снимает проверку на нулевой размер: здесь это осмысленная
+	 * заготовка, а не признак недоступного файла из облака.
+	 */
+	function submitCreateTextFile(fileName: string) {
+		uploadFileshare(
+			{ file: createTextFile(fileName, ""), catalogId, allowEmpty: true },
+			{ onSuccess: () => setIsCreateFileOpen(false) },
+		);
+	}
+
 	const isEmpty = currentFolders.length === 0 && currentFiles.length === 0;
 
 	return (
@@ -355,6 +385,28 @@ export function FilesharePage() {
 						</span>
 					))}
 				</nav>
+
+				<button
+					className={s.newFolderBtn}
+					onClick={() => setIsCreateFileOpen(true)}
+					title="Создать текстовый файл"
+					type="button"
+				>
+					<svg
+						viewBox="0 0 16 16"
+						fill="none"
+						stroke="currentColor"
+						strokeWidth="1.6"
+						strokeLinecap="round"
+						strokeLinejoin="round"
+						width="14"
+						height="14"
+					>
+						<path d="M9 1.5H4.5A1.5 1.5 0 003 3v10a1.5 1.5 0 001.5 1.5h7A1.5 1.5 0 0013 13V5.5L9 1.5z" />
+						<path d="M9 1.5V5.5H13" />
+					</svg>
+					Файл
+				</button>
 
 				<button
 					className={s.newFolderBtn}
@@ -480,6 +532,22 @@ export function FilesharePage() {
 			>
 				{menuTarget?.kind === "file" && (
 					<>
+						{/* Пункт показан у любого файла: заранее знать, окажется ли
+						    содержимое текстом, нельзя — это решает сервер по самим
+						    байтам. Двоичный файл окно объяснит и предложит закрыть,
+						    как и превью. */}
+						<ContextMenu.Item
+							icon={EDIT_ICON}
+							onSelect={() =>
+								setEditTarget({
+									id: menuTarget.id,
+									token: menuTarget.token,
+									name: menuTarget.name,
+								})
+							}
+						>
+							Редактировать
+						</ContextMenu.Item>
 						<ContextMenu.Item
 							icon={DOWNLOAD_ICON}
 							onSelect={() => {
@@ -536,6 +604,18 @@ export function FilesharePage() {
 				isPending={isCreatingCatalog}
 				onSubmit={submitCreateCatalog}
 				onClose={() => setIsCreateOpen(false)}
+			/>
+
+			<CreateTextFileModal
+				open={isCreateFileOpen}
+				isPending={isUploading}
+				onSubmit={submitCreateTextFile}
+				onClose={() => setIsCreateFileOpen(false)}
+			/>
+
+			<EditContentModal
+				target={editTarget}
+				onClose={() => setEditTarget(null)}
 			/>
 
 			<RenameEntryModal

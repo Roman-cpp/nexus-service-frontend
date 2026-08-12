@@ -46,4 +46,18 @@ export interface UploadFileShareDTO {
 	catalogId?: string | null;
 	expiresAt?: string;
 	maxDownloads?: number;
+	/**
+	 * Разрешить пустой файл. Ставит только создание текстового файла: там
+	 * нулевой размер — заготовка, а не признак недоступного файла из облака.
+	 */
+	allowEmpty?: boolean;
+}
+
+export interface UpdateFileShareContentDTO {
+	id: string;
+	/** Нужно для выбора Content-Type по расширению. */
+	fileName: string;
+	/** Токен файла — по нему сбрасывается кеш прочитанного текста. */
+	token: string;
+	text: string;
 }

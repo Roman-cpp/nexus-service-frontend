@@ -58,7 +58,9 @@ export const useFileshareStore = ({
 	// 3. Мутации
 	const uploadFileshare = useMutation({
 		mutationFn: async (dto: UploadFileShareDTO) => {
-			const problem = validateUploadFile(dto.file);
+			const problem = validateUploadFile(dto.file, {
+				allowEmpty: dto.allowEmpty,
+			});
 			if (problem) throw new Error(problem);
 
 			return (await uploadFileshareApi(dto)).data;
