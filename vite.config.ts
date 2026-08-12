@@ -17,8 +17,15 @@ export default defineConfig(({ mode }) => {
 				// приложение не держит несохранённого состояния, ради которого стоило
 				// бы откладывать перезагрузку.
 				registerType: "autoUpdate",
-				// Регистрация SW вставляется в бандл — main.tsx править не нужно.
-				injectRegister: "auto",
+				// null, а не "auto". С "auto" плагин генерировал registerSW.js, который
+				// умеет ровно одно: navigator.serviceWorker.register(). Логики
+				// обновления там нет вообще, поэтому новый SW перехватывал управление
+				// (skipWaiting + clientsClaim), но уже отрисованная страница
+				// оставалась на старом index.html из прекеша — то есть на старых
+				// хешах css. Стили отставали до ручного F5.
+				// Перезагрузку по факту обновления умеет только связка
+				// virtual:pwa-register + workbox-window, её регистрируем из main.tsx.
+				injectRegister: null,
 				// Файлы из public/, на которые нет ссылок в бандле: иконки манифеста
 				// плагин добавляет сам, а эти два — нет.
 				includeAssets: ["favicon.svg", "img/apple-touch-icon.png"],
