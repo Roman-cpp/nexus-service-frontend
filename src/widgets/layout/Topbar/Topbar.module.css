@@ -32,6 +32,14 @@
 	stroke-linecap: round;
 }
 
+.title {
+	display: none;
+	font-size: 15px;
+	font-weight: 500;
+	letter-spacing: -0.02em;
+	color: var(--text);
+}
+
 .searchBar {
 	flex: 1;
 	max-width: 360px;
@@ -166,8 +174,20 @@
 	}
 }
 
+/* На телефоне навигация и профиль переехали в нижнюю панель: гамбургер с
+   drawer'ом и аватар дублировали бы её, поэтому здесь их нет. Кнопка
+   загрузки остаётся — своего слота в панели у неё нет. */
 @media (max-width: 640px) {
 	.topbar {
 		padding: 0 12px;
+	}
+	.hamburger {
+		display: none;
+	}
+	.avatarBtn {
+		display: none;
+	}
+	.title {
+		display: block;
 	}
 }
