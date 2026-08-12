@@ -131,6 +131,20 @@ const MENU_ICON = (
 	</svg>
 );
 
+const NEW_FILE_ICON = (
+	<svg viewBox="0 0 16 16" aria-hidden="true">
+		<path d="M9 1.5H4.5A1.5 1.5 0 003 3v10a1.5 1.5 0 001.5 1.5h7A1.5 1.5 0 0013 13V5.5L9 1.5z" />
+		<path d="M9 1.5V5.5H13" />
+	</svg>
+);
+
+const NEW_FOLDER_ICON = (
+	<svg viewBox="0 0 16 16" aria-hidden="true">
+		<path d="M2 4.5A1.5 1.5 0 013.5 3h2.586a1 1 0 01.707.293L8.5 5H12.5A1.5 1.5 0 0114 6.5v5A1.5 1.5 0 0112.5 13h-9A1.5 1.5 0 012 11.5v-7z" />
+		<path d="M8 7.5v4M6 9.5h4" />
+	</svg>
+);
+
 const EDIT_ICON = (
 	<svg viewBox="0 0 16 16" aria-hidden="true">
 		<path d="M9 1.5H4.5A1.5 1.5 0 003 3v10a1.5 1.5 0 001.5 1.5h7A1.5 1.5 0 0013 13V9" />
@@ -159,6 +173,19 @@ const TRASH_ICON = (
 		<path d="M6.7 7.3v4M9.3 7.3v4" />
 	</svg>
 );
+
+/**
+ * Правый клик по свободному месту открывает меню создания только на десктопе:
+ * на мобильном те же действия остаются кнопками на панели, потому что правого
+ * клика там нет.
+ *
+ * Порог обязан совпадать с `@media (min-width: 641px)` в FilesharePage.module.css,
+ * который прячет эти кнопки, — иначе на какой-то ширине не окажется ни меню,
+ * ни кнопок.
+ */
+function isDesktopViewport(): boolean {
+	return window.matchMedia("(min-width: 641px)").matches;
+}
 
 interface BreadcrumbEntry {
 	id: string | null;
@@ -219,6 +246,7 @@ export function FilesharePage() {
 		| null
 	>(null);
 	const [menu, setMenu] = useState<MenuState | null>(null);
+	const [createMenu, setCreateMenu] = useState<ContextMenuAnchor | null>(null);
 	const [renameTarget, setRenameTarget] = useState<RenameTarget | null>(null);
 	const [moveTarget, setMoveTarget] = useState<MoveEntryTarget | null>(null);
 	const [editTarget, setEditTarget] = useState<EditContentTarget | null>(null);
@@ -369,158 +397,170 @@ export function FilesharePage() {
 
 	return (
 		<FileDropZone catalogId={catalogId}>
-			<div className={s.toolbar}>
-				<nav className={s.breadcrumb}>
-					{breadcrumb.map((crumb, i) => (
-						<span key={i} className={s.breadcrumbEntry}>
-							{i > 0 && <span className={s.sep}>/</span>}
-							<button
-								type="button"
-								className={`${s.crumbBtn} ${i === breadcrumb.length - 1 ? s.crumbActive : ""}`}
-								onClick={() => navigateToCrumb(i)}
-								disabled={i === breadcrumb.length - 1}
-							>
-								{crumb.name}
-							</button>
-						</span>
-					))}
-				</nav>
-
-				<button
-					className={s.newFolderBtn}
-					onClick={() => setIsCreateFileOpen(true)}
-					title="Создать текстовый файл"
-					type="button"
-				>
-					<svg
-						viewBox="0 0 16 16"
-						fill="none"
-						stroke="currentColor"
-						strokeWidth="1.6"
-						strokeLinecap="round"
-						strokeLinejoin="round"
-						width="14"
-						height="14"
-					>
-						<path d="M9 1.5H4.5A1.5 1.5 0 003 3v10a1.5 1.5 0 001.5 1.5h7A1.5 1.5 0 0013 13V5.5L9 1.5z" />
-						<path d="M9 1.5V5.5H13" />
-					</svg>
-					Файл
-				</button>
-
-				<button
-					className={s.newFolderBtn}
-					onClick={() => setIsCreateOpen(true)}
-					title="Создать каталог"
-					type="button"
-				>
-					<svg
-						viewBox="0 0 16 16"
-						fill="none"
-						stroke="currentColor"
-						strokeWidth="1.6"
-						strokeLinecap="round"
-						strokeLinejoin="round"
-						width="14"
-						height="14"
-					>
-						<path d="M2 4.5A1.5 1.5 0 013.5 3h2.586a1 1 0 01.707.293L8.5 5H12.5A1.5 1.5 0 0114 6.5v5A1.5 1.5 0 0112.5 13h-9A1.5 1.5 0 012 11.5v-7z" />
-						<path d="M8 7.5v4M6 9.5h4" />
-					</svg>
-					Новый каталог
-				</button>
-			</div>
-
-			{currentFolders.length > 0 && (
-				<>
-					<div className={s.sectionLabel}>Каталоги</div>
-					<div className={`${s.filesGrid} ${s.folderGrid}`}>
-						{currentFolders.map((folder) => (
-							<div
-								key={folder.id}
-								className={s.folderCard}
-								onDoubleClick={() => navigateInto(folder)}
-								onClick={() => setSelectedId(folder.id)}
-								onContextMenu={(e) => {
-									e.preventDefault();
-									openMenu(anchorFromPointer(e), {
-										kind: "folder",
-										id: folder.id,
-										name: folder.name,
-									});
-								}}
-								data-selected={selectedId === folder.id}
-								title="Дважды нажмите для открытия"
-							>
-								{/* кнопка дублирует правый клик: на тач-устройствах его нет,
-								    а с клавиатуры до меню иначе не добраться */}
+			{/* Правый клик по карточке гасится её собственным обработчиком через
+			    preventDefault, поэтому сюда долетают только клики по пустому
+			    месту — отдельная проверка цели не нужна. */}
+			<div
+				className={s.canvas}
+				onContextMenu={(e) => {
+					if (e.defaultPrevented || !isDesktopViewport()) return;
+					e.preventDefault();
+					setCreateMenu(anchorFromPointer(e));
+				}}
+			>
+				<div className={s.toolbar}>
+					<nav className={s.breadcrumb}>
+						{breadcrumb.map((crumb, i) => (
+							<span key={i} className={s.breadcrumbEntry}>
+								{i > 0 && <span className={s.sep}>/</span>}
 								<button
 									type="button"
-									className={s.menuBtn}
-									aria-label={`Действия с каталогом «${folder.name}»`}
-									title="Действия"
-									onClick={(e) => {
-										e.stopPropagation();
-										openMenu(anchorFromElement(e.currentTarget), {
+									className={`${s.crumbBtn} ${i === breadcrumb.length - 1 ? s.crumbActive : ""}`}
+									onClick={() => navigateToCrumb(i)}
+									disabled={i === breadcrumb.length - 1}
+								>
+									{crumb.name}
+								</button>
+							</span>
+						))}
+					</nav>
+
+					<button
+						className={s.newFolderBtn}
+						onClick={() => setIsCreateFileOpen(true)}
+						title="Создать текстовый файл"
+						type="button"
+					>
+						<svg
+							viewBox="0 0 16 16"
+							fill="none"
+							stroke="currentColor"
+							strokeWidth="1.6"
+							strokeLinecap="round"
+							strokeLinejoin="round"
+							width="14"
+							height="14"
+						>
+							<path d="M9 1.5H4.5A1.5 1.5 0 003 3v10a1.5 1.5 0 001.5 1.5h7A1.5 1.5 0 0013 13V5.5L9 1.5z" />
+							<path d="M9 1.5V5.5H13" />
+						</svg>
+						Файл
+					</button>
+
+					<button
+						className={s.newFolderBtn}
+						onClick={() => setIsCreateOpen(true)}
+						title="Создать каталог"
+						type="button"
+					>
+						<svg
+							viewBox="0 0 16 16"
+							fill="none"
+							stroke="currentColor"
+							strokeWidth="1.6"
+							strokeLinecap="round"
+							strokeLinejoin="round"
+							width="14"
+							height="14"
+						>
+							<path d="M2 4.5A1.5 1.5 0 013.5 3h2.586a1 1 0 01.707.293L8.5 5H12.5A1.5 1.5 0 0114 6.5v5A1.5 1.5 0 0112.5 13h-9A1.5 1.5 0 012 11.5v-7z" />
+							<path d="M8 7.5v4M6 9.5h4" />
+						</svg>
+						Новый каталог
+					</button>
+				</div>
+
+				{currentFolders.length > 0 && (
+					<>
+						<div className={s.sectionLabel}>Каталоги</div>
+						<div className={`${s.filesGrid} ${s.folderGrid}`}>
+							{currentFolders.map((folder) => (
+								<div
+									key={folder.id}
+									className={s.folderCard}
+									onDoubleClick={() => navigateInto(folder)}
+									onClick={() => setSelectedId(folder.id)}
+									onContextMenu={(e) => {
+										e.preventDefault();
+										openMenu(anchorFromPointer(e), {
 											kind: "folder",
 											id: folder.id,
 											name: folder.name,
 										});
 									}}
+									data-selected={selectedId === folder.id}
+									title="Дважды нажмите для открытия"
 								>
-									{MENU_ICON}
-								</button>
+									{/* кнопка дублирует правый клик: на тач-устройствах его нет,
+								    а с клавиатуры до меню иначе не добраться */}
+									<button
+										type="button"
+										className={s.menuBtn}
+										aria-label={`Действия с каталогом «${folder.name}»`}
+										title="Действия"
+										onClick={(e) => {
+											e.stopPropagation();
+											openMenu(anchorFromElement(e.currentTarget), {
+												kind: "folder",
+												id: folder.id,
+												name: folder.name,
+											});
+										}}
+									>
+										{MENU_ICON}
+									</button>
 
-								<div className={s.folderThumb}>{FOLDER_ICON}</div>
-								<div className={s.folderName}>{folder.name}</div>
-							</div>
-						))}
+									<div className={s.folderThumb}>{FOLDER_ICON}</div>
+									<div className={s.folderName}>{folder.name}</div>
+								</div>
+							))}
+						</div>
+					</>
+				)}
+
+				{currentFiles.length > 0 && (
+					<>
+						<div className={s.sectionLabel}>Файлы</div>
+						<div className={s.filesGrid}>
+							{currentFiles.map((file) => (
+								<FileCard
+									key={file.id}
+									file={file}
+									selected={selectedId === file.id}
+									onSelect={() => openFile(file)}
+									onMenu={(anchor) =>
+										openMenu(anchor, {
+											kind: "file",
+											id: file.id,
+											name: file.name,
+											token: file.token,
+										})
+									}
+								/>
+							))}
+						</div>
+					</>
+				)}
+
+				{isEmpty && (
+					<div className={s.empty}>
+						<svg
+							viewBox="0 0 48 48"
+							fill="none"
+							stroke="currentColor"
+							strokeWidth="1.5"
+							strokeLinecap="round"
+							strokeLinejoin="round"
+						>
+							<path d="M6 14a4 4 0 014-4h7.757a2 2 0 011.414.586L22 14H38a4 4 0 014 4v18a4 4 0 01-4 4H10a4 4 0 01-4-4V14z" />
+						</svg>
+						<span>Каталог пуст</span>
+						<span className={s.emptyHint}>
+							Перетащите файлы сюда, чтобы загрузить
+						</span>
 					</div>
-				</>
-			)}
-
-			{currentFiles.length > 0 && (
-				<>
-					<div className={s.sectionLabel}>Файлы</div>
-					<div className={s.filesGrid}>
-						{currentFiles.map((file) => (
-							<FileCard
-								key={file.id}
-								file={file}
-								selected={selectedId === file.id}
-								onSelect={() => openFile(file)}
-								onMenu={(anchor) =>
-									openMenu(anchor, {
-										kind: "file",
-										id: file.id,
-										name: file.name,
-										token: file.token,
-									})
-								}
-							/>
-						))}
-					</div>
-				</>
-			)}
-
-			{isEmpty && (
-				<div className={s.empty}>
-					<svg
-						viewBox="0 0 48 48"
-						fill="none"
-						stroke="currentColor"
-						strokeWidth="1.5"
-						strokeLinecap="round"
-						strokeLinejoin="round"
-					>
-						<path d="M6 14a4 4 0 014-4h7.757a2 2 0 011.414.586L22 14H38a4 4 0 014 4v18a4 4 0 01-4 4H10a4 4 0 01-4-4V14z" />
-					</svg>
-					<span>Каталог пуст</span>
-					<span className={s.emptyHint}>
-						Перетащите файлы сюда, чтобы загрузить
-					</span>
-				</div>
-			)}
+				)}
+			</div>
 
 			{/* У каталога нет пунктов «Скачать» и «Скопировать ссылку»: и файл,
 			    и ссылка на него есть только у файла. Всё остальное — общее. */}
@@ -597,6 +637,28 @@ export function FilesharePage() {
 						</ContextMenu.Item>
 					</>
 				)}
+			</ContextMenu.Root>
+
+			{/* Создание по правому клику — десктопная замена кнопок на панели,
+			    которые там скрыты (см. FilesharePage.module.css). */}
+			<ContextMenu.Root
+				open={createMenu !== null}
+				anchor={createMenu}
+				onOpenChange={() => setCreateMenu(null)}
+				label="Создать"
+			>
+				<ContextMenu.Item
+					icon={NEW_FILE_ICON}
+					onSelect={() => setIsCreateFileOpen(true)}
+				>
+					Новый файл
+				</ContextMenu.Item>
+				<ContextMenu.Item
+					icon={NEW_FOLDER_ICON}
+					onSelect={() => setIsCreateOpen(true)}
+				>
+					Новый каталог
+				</ContextMenu.Item>
 			</ContextMenu.Root>
 
 			<CreateCatalogModal
