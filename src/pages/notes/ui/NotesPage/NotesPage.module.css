@@ -130,21 +130,66 @@
 }
 
 .noteItem {
-	width: 100%;
 	display: flex;
-	flex-direction: column;
-	gap: 3px;
-	padding: 10px 14px;
-	background: transparent;
-	border: none;
+	align-items: stretch;
 	border-bottom: 1px solid var(--border);
 	border-left: 2px solid transparent;
-	text-align: left;
-	cursor: pointer;
-	font-family: inherit;
 	transition:
 		background 0.12s,
 		border-color 0.12s;
+}
+
+/* Строка — две колонки: открыть заметку и вызвать меню. Кнопка «⋯» стоит
+   колонкой, а не наложением поверх строки: иначе она перекрывала бы дату. */
+.noteItemOpen {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	padding: 10px 6px 10px 14px;
+	background: transparent;
+	border: none;
+	text-align: left;
+	cursor: pointer;
+	font-family: inherit;
+}
+
+/* Видна всегда, а не по ховеру: на телефоне список — единственный вход
+   в меню, а ховера там нет. */
+.menuBtn {
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	margin: 6px 6px 6px 0;
+	padding: 0;
+	background: none;
+	border: none;
+	border-radius: 6px;
+	color: var(--text-faint);
+	cursor: pointer;
+	opacity: 0.6;
+	transition:
+		opacity 0.12s,
+		background 0.12s,
+		color 0.12s;
+}
+
+.menuBtn svg {
+	width: 14px;
+	height: 14px;
+	fill: currentColor;
+	stroke: none;
+}
+
+.noteItem:hover .menuBtn,
+.menuBtn:focus-visible {
+	opacity: 1;
+	background: var(--border);
+	color: var(--text);
+	outline: none;
 }
 
 .noteItem:hover {
@@ -250,30 +295,17 @@
 	color: var(--text);
 }
 
-.titleInput {
+/* Заголовок только читается: переименование живёт в меню строки списка. */
+.title {
 	flex: 1;
 	min-width: 0;
-	background: transparent;
-	border: 1px solid transparent;
-	border-radius: var(--radius-sm);
-	padding: 5px 8px;
+	padding: 5px 0;
 	font-size: 14.5px;
 	font-weight: 600;
-	font-family: var(--font);
 	color: var(--text);
-	outline: none;
-	transition:
-		background 0.15s,
-		border-color 0.15s;
-}
-
-.titleInput:hover {
-	background: var(--surface2);
-}
-
-.titleInput:focus {
-	background: var(--surface2);
-	border-color: var(--accent);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .modeSwitch {
@@ -311,46 +343,6 @@
 	box-shadow: var(--shadow);
 }
 
-.iconBtn {
-	width: 28px;
-	height: 28px;
-	border-radius: var(--radius-sm);
-	border: none;
-	background: transparent;
-	color: var(--text-faint);
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	cursor: pointer;
-	flex-shrink: 0;
-	transition:
-		background 0.15s,
-		color 0.15s;
-}
-
-.iconBtn:hover {
-	background: var(--border);
-	color: var(--text);
-}
-
-.iconBtnDanger:hover {
-	background: rgba(229, 62, 62, 0.12);
-	color: var(--error, #e53e3e);
-}
-
-/* Заметка уже доступна по ссылке — кнопка подсвечена постоянно, а не по ховеру:
-   это состояние заметки, а не подсказка о действии. */
-.iconBtnActive {
-	color: var(--accent);
-	background: var(--accent-light);
-}
-
-.iconBtnActive:hover {
-	color: var(--accent);
-	background: var(--accent-light);
-}
-
-.iconBtn svg,
 .backBtn svg {
 	width: 14px;
 	height: 14px;

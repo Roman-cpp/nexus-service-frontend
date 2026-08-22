@@ -1,8 +1,15 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { type Note, useNoteStore } from "@/entities/note";
+import { RenameNoteDialog } from "@/features/note/rename-note";
 import { ShareNoteDialog } from "@/features/note/share-note";
 import { useDebouncedCallback } from "@/shared/lib";
-import { ConfirmDialog } from "@/shared/ui-kit/overlays";
+import type { ContextMenuAnchor } from "@/shared/ui-kit/overlays";
+import {
+	anchorFromElement,
+	anchorFromPointer,
+	ConfirmDialog,
+	ContextMenu,
+} from "@/shared/ui-kit/overlays";
 import n from "./NotesPage.module.css";
 
 /**
@@ -127,6 +134,31 @@ function NoteGlyph() {
 	);
 }
 
+function RenameIcon() {
+	return (
+		<svg viewBox="0 0 16 16" aria-hidden="true">
+			<path d="M11.1 2.7a1.6 1.6 0 012.2 2.2l-7 7L3.3 12.7l.8-3z" />
+			<path d="M10.2 3.6l2.2 2.2" />
+		</svg>
+	);
+}
+
+function MenuIcon() {
+	return (
+		<svg viewBox="0 0 16 16" aria-hidden="true">
+			<circle cx="3.5" cy="8" r="1.2" />
+			<circle cx="8" cy="8" r="1.2" />
+			<circle cx="12.5" cy="8" r="1.2" />
+		</svg>
+	);
+}
+
+/** Открытое меню действий: точка вызова и заметка, к которой оно относится. */
+interface MenuState {
+	anchor: ContextMenuAnchor;
+	id: string;
+}
+
 export function NotesPage() {
 	const {
 		notes,
@@ -144,13 +176,26 @@ export function NotesPage() {
 	const [query, setQuery] = useState("");
 	const [mode, setMode] = useState<EditorMode>("preview");
 	const [pendingDelete, setPendingDelete] = useState<Note | null>(null);
-	const [isShareOpen, setIsShareOpen] = useState(false);
+	const [menu, setMenu] = useState<MenuState | null>(null);
+	/*
+	 * Меню и окна помнят id, а не саму заметку: у копии, снятой в момент
+	 * открытия, после «Поделиться» так и не появилось бы токена ссылки,
+	 * а после переименования — нового заголовка.
+	 */
+	const [shareId, setShareId] = useState<string | null>(null);
+	const [renameId, setRenameId] = useState<string | null>(null);
+	/* Свой статус, а не isSavingNote: тот поднимается и на автосейве —
+	   в том числе на том, которым окно переименования и открывается. */
+	const [isRenaming, setIsRenaming] = useState(false);
 	/** На узких экранах список и редактор показываются по очереди. */
 	const [isEditorOpen, setIsEditorOpen] = useState(false);
 
 	const contentRef = useRef<HTMLTextAreaElement>(null);
 
 	const activeNote = notes.find((note) => note.id === activeId) ?? null;
+	const menuNote = notes.find((note) => note.id === menu?.id) ?? null;
+	const shareTarget = notes.find((note) => note.id === shareId) ?? null;
+	const renameTarget = notes.find((note) => note.id === renameId) ?? null;
 
 	/**
 	 * Редактор пишет в локальный черновик, а не в кеш: перерисовывать поле из
@@ -203,7 +248,7 @@ export function NotesPage() {
 		);
 	}, [notes, query]);
 
-	const patchActiveNote = (patch: Partial<Pick<Note, "title" | "content">>) => {
+	const patchActiveNote = (patch: Pick<Note, "content">) => {
 		if (!draft) return;
 
 		const next = { ...draft, ...patch };
@@ -213,7 +258,6 @@ export function NotesPage() {
 
 	const handleCreateNote = () => {
 		autosave.flush();
-		setIsShareOpen(false);
 
 		createNote(undefined, {
 			onSuccess: (note) => {
@@ -228,20 +272,47 @@ export function NotesPage() {
 	const handleSelectNote = (id: string) => {
 		// уходим с заметки — дописываем то, что не успел отправить автосейв
 		autosave.flush();
-		// окно ссылки привязано к активной заметке, на другой оно показывало бы
-		// чужую ссылку
-		setIsShareOpen(false);
 
 		setActiveId(id);
 		setMode("preview");
 		setIsEditorOpen(true);
 	};
 
-	const handleOpenShare = () => {
+	const handleOpenRename = (id: string) => {
+		// отложенная правка везёт заголовок из черновика: уйди она на сервер
+		// после переименования, новое имя тут же откатилось бы
+		autosave.flush();
+		setRenameId(id);
+	};
+
+	const handleRename = (title: string) => {
+		if (!renameId) return;
+
+		setIsRenaming(true);
+
+		// окно закрывается только после успеха: иначе при ошибке набранное имя
+		// было бы уже не вернуть
+		updateNote(
+			{ id: renameId, dto: { title } },
+			{
+				onSuccess: (saved) => {
+					// черновик держит заголовок для автосейва: без синхронизации
+					// следующая правка текста вернула бы прежнее имя
+					setDraft((prev) =>
+						prev?.id === saved.id ? { ...prev, title: saved.title } : prev,
+					);
+					setRenameId(null);
+				},
+				onSettled: () => setIsRenaming(false),
+			},
+		);
+	};
+
+	const handleOpenShare = (id: string) => {
 		// получатель откроет ссылку раньше, чем доедет отложенная правка,
 		// поэтому дописываем её прямо сейчас
 		autosave.flush();
-		setIsShareOpen(true);
+		setShareId(id);
 	};
 
 	const handleConfirmDelete = () => {
@@ -256,19 +327,25 @@ export function NotesPage() {
 			const rest = notes.filter((note) => note.id !== pendingDelete.id);
 			setActiveId(rest[0]?.id ?? null);
 			setIsEditorOpen(false);
-			setIsShareOpen(false);
 		}
+		// окна, открытые на удалённой заметке, больше не на что наводить
+		if (shareId === pendingDelete.id) setShareId(null);
+		if (renameId === pendingDelete.id) setRenameId(null);
 		setPendingDelete(null);
 	};
 
-	const handleDownload = (note: Pick<Note, "title" | "content">) => {
-		const blob = new Blob([note.content], {
+	const handleDownload = (note: Note) => {
+		// у открытой заметки берём черновик: он свежее списка ровно на паузу,
+		// которую автосейв ещё не успел отработать
+		const source = draft?.id === note.id ? draft : note;
+
+		const blob = new Blob([source.content], {
 			type: "text/markdown;charset=utf-8",
 		});
 		const url = URL.createObjectURL(blob);
 		const link = document.createElement("a");
 		link.href = url;
-		link.download = toFileName(note.title || UNTITLED);
+		link.download = toFileName(source.title || UNTITLED);
 		link.click();
 		URL.revokeObjectURL(url);
 	};
@@ -373,38 +450,66 @@ export function NotesPage() {
 							const snippet = toSnippet(note.content);
 
 							return (
-								<button
+								<div
 									key={note.id}
-									type="button"
 									className={`${n.noteItem} ${note.id === activeId ? n.noteItemActive : ""}`}
-									onClick={() => handleSelectNote(note.id)}
 								>
-									<span className={n.noteItemHead}>
-										<span className={n.noteItemTitle}>
-											{note.title.trim() || UNTITLED}
-										</span>
-										{/* расшаренные видно, не открывая заметку.
-										    role="img": голый span не принимает aria-label,
-										    а метка нужна — иначе состояние заметки видно
-										    только зрячим */}
-										{note.shareToken && (
-											<span
-												className={n.noteItemShared}
-												role="img"
-												title="Доступна по ссылке"
-												aria-label="Доступна по ссылке"
-											>
-												<ShareIcon />
+									{/* правый клик по строке открывает то же меню, что и кнопка «⋯».
+									    Висит на кнопке, а не на строке: у div нет роли, с которой
+									    обработчик события был бы доступен с клавиатуры. */}
+									<button
+										type="button"
+										className={n.noteItemOpen}
+										onClick={() => handleSelectNote(note.id)}
+										onContextMenu={(e) => {
+											e.preventDefault();
+											setMenu({ anchor: anchorFromPointer(e), id: note.id });
+										}}
+									>
+										<span className={n.noteItemHead}>
+											<span className={n.noteItemTitle}>
+												{note.title.trim() || UNTITLED}
 											</span>
-										)}
-										<span className={n.noteItemDate}>
-											{formatUpdatedAt(note.updatedAt)}
+											{/* расшаренные видно, не открывая заметку.
+											    role="img": голый span не принимает aria-label,
+											    а метка нужна — иначе состояние заметки видно
+											    только зрячим */}
+											{note.shareToken && (
+												<span
+													className={n.noteItemShared}
+													role="img"
+													title="Доступна по ссылке"
+													aria-label="Доступна по ссылке"
+												>
+													<ShareIcon />
+												</span>
+											)}
+											<span className={n.noteItemDate}>
+												{formatUpdatedAt(note.updatedAt)}
+											</span>
 										</span>
-									</span>
-									<span className={n.noteItemSnippet}>
-										{snippet || "Пустая заметка"}
-									</span>
-								</button>
+										<span className={n.noteItemSnippet}>
+											{snippet || "Пустая заметка"}
+										</span>
+									</button>
+
+									{/* кнопка дублирует правый клик: на тач-устройствах его нет,
+									    а с клавиатуры до меню иначе не добраться */}
+									<button
+										type="button"
+										className={n.menuBtn}
+										aria-label={`Действия с заметкой «${note.title.trim() || UNTITLED}»`}
+										title="Действия"
+										onClick={(e) =>
+											setMenu({
+												anchor: anchorFromElement(e.currentTarget),
+												id: note.id,
+											})
+										}
+									>
+										<MenuIcon />
+									</button>
+								</div>
 							);
 						})
 					)}
@@ -431,13 +536,7 @@ export function NotesPage() {
 								<BackIcon />
 							</button>
 
-							<input
-								className={n.titleInput}
-								type="text"
-								placeholder={UNTITLED}
-								value={draft.title}
-								onChange={(e) => patchActiveNote({ title: e.target.value })}
-							/>
+							<h2 className={n.title}>{draft.title.trim() || UNTITLED}</h2>
 
 							<div className={n.modeSwitch}>
 								<button
@@ -455,38 +554,6 @@ export function NotesPage() {
 									Просмотр
 								</button>
 							</div>
-
-							<button
-								type="button"
-								className={`${n.iconBtn} ${activeNote.shareToken ? n.iconBtnActive : ""}`}
-								onClick={handleOpenShare}
-								aria-label="Поделиться заметкой"
-								title={
-									activeNote.shareToken
-										? "Доступна по ссылке"
-										: "Поделиться заметкой"
-								}
-							>
-								<ShareIcon />
-							</button>
-							<button
-								type="button"
-								className={n.iconBtn}
-								onClick={() => handleDownload(draft)}
-								aria-label="Скачать .md"
-								title="Скачать .md"
-							>
-								<DownloadIcon />
-							</button>
-							<button
-								type="button"
-								className={`${n.iconBtn} ${n.iconBtnDanger}`}
-								onClick={() => setPendingDelete(activeNote)}
-								aria-label="Удалить заметку"
-								title="Удалить заметку"
-							>
-								<TrashIcon />
-							</button>
 						</div>
 
 						{mode === "edit" && (
@@ -587,13 +654,57 @@ export function NotesPage() {
 				)}
 			</section>
 
+			<ContextMenu.Root
+				open={menu !== null}
+				anchor={menu?.anchor ?? null}
+				onOpenChange={() => setMenu(null)}
+				label={menuNote?.title.trim() || UNTITLED}
+			>
+				{menuNote && (
+					<>
+						<ContextMenu.Item
+							icon={<RenameIcon />}
+							onSelect={() => handleOpenRename(menuNote.id)}
+						>
+							Переименовать
+						</ContextMenu.Item>
+						<ContextMenu.Item
+							icon={<ShareIcon />}
+							onSelect={() => handleOpenShare(menuNote.id)}
+						>
+							{menuNote.shareToken ? "Ссылка на заметку" : "Поделиться"}
+						</ContextMenu.Item>
+						<ContextMenu.Item
+							icon={<DownloadIcon />}
+							onSelect={() => handleDownload(menuNote)}
+						>
+							Скачать .md
+						</ContextMenu.Item>
+						<ContextMenu.Item
+							icon={<TrashIcon />}
+							danger
+							onSelect={() => setPendingDelete(menuNote)}
+						>
+							Удалить
+						</ContextMenu.Item>
+					</>
+				)}
+			</ContextMenu.Root>
+
+			<RenameNoteDialog
+				note={renameTarget}
+				isPending={isRenaming}
+				onSubmit={handleRename}
+				onClose={() => setRenameId(null)}
+			/>
+
 			<ShareNoteDialog
-				open={isShareOpen && activeNote !== null}
-				shareToken={activeNote?.shareToken ?? null}
+				open={shareTarget !== null}
+				shareToken={shareTarget?.shareToken ?? null}
 				isSharing={isSharingNote}
-				onShare={() => activeNote && shareNote(activeNote.id)}
-				onUnshare={() => activeNote && unshareNote(activeNote.id)}
-				onClose={() => setIsShareOpen(false)}
+				onShare={() => shareTarget && shareNote(shareTarget.id)}
+				onUnshare={() => shareTarget && unshareNote(shareTarget.id)}
+				onClose={() => setShareId(null)}
 			/>
 
 			<ConfirmDialog
