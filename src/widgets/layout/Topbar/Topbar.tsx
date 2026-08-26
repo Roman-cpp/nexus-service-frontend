@@ -21,7 +21,7 @@ export function Topbar({ onMenuClick, onUpload }: Props) {
 
 			{/* Только на телефоне: там гамбургера нет — навигация уехала в нижнюю
 			    панель, — и левый край шапки иначе пустует. */}
-			<span className={s.title}>Fileshare</span>
+			<span className={s.title}>Nexus</span>
 
 			<div className={s.topbarRight}>
 				<button className={`${s.btn} ${s.btnAccent}`} onClick={onUpload}>

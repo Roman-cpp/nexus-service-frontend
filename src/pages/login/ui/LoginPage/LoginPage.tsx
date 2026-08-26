@@ -41,7 +41,7 @@ export function LoginPage() {
 								<path d="M6 13V9h4v4" />
 							</svg>
 						</div>
-						<span className={s.logoName}>Fileshare</span>
+						<span className={s.logoName}>Nexus</span>
 					</div>
 					<h1 className={s.brandHeading}>
 						Безопасный обмен файлами внутри команды

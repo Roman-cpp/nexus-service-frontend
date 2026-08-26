@@ -17,7 +17,7 @@ export function SidebarContent({ onNavigate }: SidebarContentProps) {
 						<path d="M6 13V9h4v4" />
 					</svg>
 				</div>
-				<span className={s.logoName}>Fileshare</span>
+				<span className={s.logoName}>Nexus</span>
 			</div>
 
 			<div className={s.navGroup}>
