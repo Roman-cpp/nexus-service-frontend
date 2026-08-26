@@ -30,8 +30,8 @@ export default defineConfig(({ mode }) => {
 				// плагин добавляет сам, а эти два — нет.
 				includeAssets: ["favicon.svg", "img/apple-touch-icon.png"],
 				manifest: {
-					name: "Fileshare",
-					short_name: "Fileshare",
+					name: "Nexus",
+					short_name: "Nexus",
 					description: "Файлы, буфер обмена и закладки в одном месте",
 					lang: "ru",
 					start_url: "/",
