@@ -12,9 +12,12 @@ export function SidebarContent({ onNavigate }: SidebarContentProps) {
 		<>
 			<div className={s.logo}>
 				<div className={s.logoMark}>
-					<svg viewBox="0 0 16 16">
-						<path d="M3 13V6l5-4 5 4v7H3z" />
-						<path d="M6 13V9h4v4" />
+					<svg viewBox="0 0 16 16" aria-hidden="true">
+						<path d="M2.8 13.5V2.5l10.4 11V2.5" />
+						<circle cx="2.8" cy="2.5" r="1.9" />
+						<circle cx="2.8" cy="13.5" r="1.9" />
+						<circle cx="13.2" cy="2.5" r="1.9" />
+						<circle cx="13.2" cy="13.5" r="1.9" />
 					</svg>
 				</div>
 				<span className={s.logoName}>Nexus</span>

@@ -21,9 +21,15 @@
 	height: 16px;
 	stroke: white;
 	fill: none;
-	stroke-width: 2.2;
+	stroke-width: 2;
 	stroke-linecap: round;
 	stroke-linejoin: round;
+}
+
+/* Узлы монограммы — единственная залитая часть знака: у svg выше fill: none. */
+.logoMark svg circle {
+	fill: white;
+	stroke: none;
 }
 
 .logoName {
