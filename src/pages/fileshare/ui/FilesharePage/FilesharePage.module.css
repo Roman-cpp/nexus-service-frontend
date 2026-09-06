@@ -178,9 +178,14 @@
 	flex-shrink: 0;
 }
 
-.newFolderBtn:hover {
+.newFolderBtn:hover:not(:disabled) {
 	border-color: var(--accent);
 	color: var(--accent);
+}
+
+.newFolderBtn:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
 }
 
 .folderGrid {
