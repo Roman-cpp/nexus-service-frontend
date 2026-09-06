@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { useSessionStore } from "@/core/auth/store/useSessionStore";
-import { selectUser } from "@/core/auth/store/useSessionStore.selectors";
-import { actionClearSession } from "@/core/auth/store/useSessionStore.actions";
 import { logoutApi } from "@/core/auth/api/logout-api";
+import { useSessionStore } from "@/core/auth/store/useSessionStore";
+import { actionClearSession } from "@/core/auth/store/useSessionStore.actions";
+import { selectUser } from "@/core/auth/store/useSessionStore.selectors";
+import { ExportBookmarksButton } from "@/features/bookmark/export-bookmarks";
+import { ImportBookmarksButton } from "@/features/bookmark/import-bookmarks";
 import s from "./ProfilePage.module.css";
 
 export function ProfilePage() {
@@ -42,6 +44,29 @@ export function ProfilePage() {
 			<div className={s.card}>
 				<Field label="Имя" value={user.firstName} />
 				<Field label="Электронная почта" value={user.email} />
+			</div>
+
+			<div className={s.sectionLabel}>Закладки</div>
+
+			<div className={s.card}>
+				<div className={s.row}>
+					<div className={s.rowText}>
+						<div className={s.rowTitle}>Экспорт в JSON</div>
+						<div className={s.rowSub}>
+							Скачать все закладки и каталоги файлом
+						</div>
+					</div>
+					<ExportBookmarksButton className={s.actionBtn} />
+				</div>
+				<div className={s.row}>
+					<div className={s.rowText}>
+						<div className={s.rowTitle}>Импорт из JSON</div>
+						<div className={s.rowSub}>
+							Загрузить закладки из ранее экспортированного файла
+						</div>
+					</div>
+					<ImportBookmarksButton className={s.actionBtn} />
+				</div>
 			</div>
 
 			<div className={s.sectionLabel}>Действия</div>
