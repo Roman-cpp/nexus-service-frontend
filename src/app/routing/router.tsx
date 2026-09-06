@@ -1,15 +1,16 @@
 import { createBrowserRouter, Navigate } from "react-router";
-import { Layout } from "@/widgets/layout";
-import { CipboardPage } from "@/pages/clipboard";
 import { BookmarksPage } from "@/pages/bookmarks";
 import { CalendarPage } from "@/pages/calendar";
 import { ChatPage } from "@/pages/chat";
-import { NotesPage } from "@/pages/notes";
+import { CipboardPage } from "@/pages/clipboard";
+import { FilesharePage } from "@/pages/fileshare";
 import { NotFoundPage } from "@/pages/not-found";
+import { NotesPage } from "@/pages/notes";
 import { ProfilePage } from "@/pages/profile";
 import { TasksPage } from "@/pages/tasks";
+import { VoiceRoomsPage } from "@/pages/voice-rooms";
+import { Layout } from "@/widgets/layout";
 import { authLoader, guestLoader } from "./loaders";
-import { FilesharePage } from "@/pages/fileshare";
 
 const routeConfig = [
 	{
@@ -25,6 +26,7 @@ const routeConfig = [
 			{ path: "tasks", element: <TasksPage /> },
 			{ path: "notes", element: <NotesPage /> },
 			{ path: "chat", element: <ChatPage /> },
+			{ path: "voice-rooms", element: <VoiceRoomsPage /> },
 			{ path: "profile", element: <ProfilePage /> },
 		],
 	},
@@ -46,6 +48,17 @@ const routeConfig = [
 		HydrateFallback: () => <>Loader ...</>,
 		lazy: async () => ({
 			Component: (await import("@/pages/shared-note")).SharedNotePage,
+		}),
+	},
+	{
+		// Голосовая комната по ссылке-приглашению. Сосед корневого роута, а не
+		// его ребёнок — по тем же причинам, что и n/:token: сюда заходит гость
+		// без аккаунта, и authLoader выкинул бы его на /login до входа в лобби.
+		// Лениво: страница тянет за собой livekit-client и @livekit/components-react.
+		path: "r/:id",
+		HydrateFallback: () => <>Loader ...</>,
+		lazy: async () => ({
+			Component: (await import("@/pages/room")).RoomPage,
 		}),
 	},
 	{

@@ -1,9 +1,9 @@
-import { useState, useRef } from "react";
+import { useRef, useState } from "react";
 import { Outlet } from "react-router";
+import { UploadFileTrigger } from "@/features/fileshare";
 import { BottomBar } from "../BottomBar";
 import { SidebarContent } from "../Sidebar";
 import { Topbar } from "../Topbar";
-import { UploadFileTrigger } from "@/features/fileshare";
 import s from "./Layout.module.css";
 
 export function Layout() {
