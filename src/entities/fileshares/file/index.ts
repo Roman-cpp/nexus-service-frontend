@@ -1,4 +1,5 @@
 export { deleteFileshareApi } from "./api/delete-fileshare-api";
+export { downloadAllFileSharesApi } from "./api/download-all-fileshares-api";
 export { downloadFileshareApi } from "./api/download-fileshare-api";
 export type { FilesharePreviewText } from "./api/fetch-fileshare-text-api";
 export {

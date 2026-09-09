@@ -97,6 +97,10 @@ export default defineConfig(({ mode }) => {
 			],
 		},
 		server: {
+			// gateway (nginx) пробрасывает исходный Host-заголовок клиента, а не
+			// "localhost" — при заходе с другого устройства (LAN IP) Vite иначе
+			// отклоняет запрос как DNS rebinding ("Blocked request...").
+			allowedHosts: true,
 			proxy: {
 				"/api": {
 					target: devProxyTarget,

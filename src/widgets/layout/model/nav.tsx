@@ -86,6 +86,16 @@ const ITEMS = {
 	// 		</svg>
 	// 	),
 	// },
+	voiceRooms: {
+		path: "/voice-rooms",
+		label: "Голосовые комнаты",
+		icon: (
+			<svg viewBox="0 0 16 16">
+				<path d="M8 2.5a2.5 2.5 0 00-2.5 2.5v3a2.5 2.5 0 005 0v-3A2.5 2.5 0 008 2.5z" />
+				<path d="M3.5 8v.5a4.5 4.5 0 009 0V8M8 12.5v1.5M6 14h4" />
+			</svg>
+		),
+	},
 } satisfies Record<string, NavItem>;
 
 /** Полный список — порядок боковой панели. */
@@ -96,6 +106,7 @@ export const NAV_MAIN: NavItem[] = [
 	ITEMS.calendar,
 	ITEMS.notes,
 	ITEMS.tasks,
+	ITEMS.voiceRooms,
 ];
 
 /** Слоты нижней панели, слева направо. Четвёртый и пятый — «Ещё» и профиль. */

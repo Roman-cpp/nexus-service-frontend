@@ -1,6 +1,7 @@
 export { copyFileshareLink } from "./copy-link";
 export { CreateCatalogModal } from "./create-catalog";
 export { CreateTextFileModal } from "./create-text-file";
+export { downloadAllFileshares } from "./download-archive";
 export type { EditContentTarget } from "./edit-content";
 export { EditContentModal } from "./edit-content";
 export type { MoveEntryTarget } from "./move-entry";

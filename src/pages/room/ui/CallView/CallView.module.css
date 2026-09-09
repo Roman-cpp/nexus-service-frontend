@@ -1,0 +1,138 @@
+.root {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	flex: 1;
+	min-height: 0;
+}
+
+.header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.title {
+	font-size: 20px;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	overflow-wrap: anywhere;
+}
+
+.closeBtn {
+	flex-shrink: 0;
+	background: transparent;
+	color: var(--danger);
+	border: 1px solid var(--danger);
+	border-radius: var(--radius-sm);
+	padding: 7px 12px;
+	font-size: 13px;
+	cursor: pointer;
+	transition: background var(--t-base);
+}
+
+.closeBtn:hover {
+	background: rgba(192, 57, 43, 0.08);
+}
+
+.closeBtn:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+.participants {
+	list-style: none;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	overflow-y: auto;
+	flex: 1;
+	min-height: 0;
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	padding: 10px 14px;
+	transition: border-color var(--t-base);
+}
+
+.rowSpeaking {
+	border-color: var(--accent);
+}
+
+.avatar {
+	flex-shrink: 0;
+	width: 36px;
+	height: 36px;
+	border-radius: 50%;
+	background: var(--accent-light);
+	color: var(--accent-dark);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.info {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.name {
+	font-size: 14px;
+	font-weight: 500;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.you {
+	font-weight: 400;
+	color: var(--text-muted);
+}
+
+.badge {
+	margin-left: 8px;
+	font-size: 11px;
+	font-weight: 500;
+	color: var(--accent-dark);
+	background: var(--accent-light);
+	border-radius: 999px;
+	padding: 1px 8px;
+}
+
+.meta {
+	font-size: 12px;
+	color: var(--text-muted);
+}
+
+.muteBtn {
+	flex-shrink: 0;
+	background: var(--surface2);
+	color: var(--text);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	padding: 6px 10px;
+	font-size: 12px;
+	cursor: pointer;
+	transition: border-color var(--t-base);
+}
+
+.muteBtn:hover {
+	border-color: var(--accent);
+}
+
+.muteBtn:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+}

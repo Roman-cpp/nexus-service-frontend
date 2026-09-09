@@ -3,6 +3,7 @@ export interface EnvConfig {
 	service: {
 		auth: string;
 		nexus: string;
+		voiceRooms: string;
 	};
 	proxyTarget: {
 		gateway: string;
