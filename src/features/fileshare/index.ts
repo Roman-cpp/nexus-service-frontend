@@ -20,4 +20,8 @@ export type { TextPreviewTarget } from "./preview-text";
 export { TextPreviewModal } from "./preview-text";
 export type { RenameTarget } from "./rename-entry";
 export { RenameEntryModal } from "./rename-entry";
-export { FileDropZone, UploadFileTrigger } from "./upload-file";
+export {
+	FileDropZone,
+	UploadFileTrigger,
+	UploadFolderTrigger,
+} from "./upload-file";

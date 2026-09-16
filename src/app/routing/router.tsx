@@ -39,6 +39,16 @@ const routeConfig = [
 		}),
 	},
 	{
+		// guestLoader тот же, что у входа: авторизованному регистрация
+		// не нужна, он уедет на главную.
+		HydrateFallback: () => <>Loader ...</>,
+		path: "register",
+		loader: guestLoader,
+		lazy: async () => ({
+			Component: (await import("@/pages/register")).RegisterPage,
+		}),
+	},
+	{
 		// Заметка по публичной ссылке. Сосед корневого роута, а не его ребёнок:
 		// внутри он унаследовал бы authLoader и выкидывал получателя без
 		// аккаунта на /login. Своего loader'а нет намеренно — сессия тут не

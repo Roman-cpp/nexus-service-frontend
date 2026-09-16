@@ -1,0 +1,1 @@
+export { UploadFolderTrigger } from "./UploadFolderTrigger";
