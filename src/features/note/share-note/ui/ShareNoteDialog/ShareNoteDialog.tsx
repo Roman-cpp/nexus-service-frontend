@@ -1,8 +1,8 @@
+import { ConfirmDialog, Dialog } from "@roman-cpp/nexus-ui-kit";
 import { useState } from "react";
 import { toast } from "@/core/toast";
 import { getNoteShareUrl } from "@/entities/note";
 import { copyToClipboard } from "@/shared/lib";
-import { ConfirmDialog, Dialog } from "@/shared/ui-kit/overlays";
 import s from "./ShareNoteDialog.module.css";
 
 interface Props {

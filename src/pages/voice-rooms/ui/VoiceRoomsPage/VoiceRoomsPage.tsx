@@ -1,8 +1,8 @@
+import { TextAreaField, TextField } from "@roman-cpp/nexus-ui-kit";
 import { isAxiosError } from "axios";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { createRoomApi, type VoiceRoom } from "@/entities/voice-room";
-import { TextAreaField, TextField } from "@/shared/ui-kit/controls";
 import s from "./VoiceRoomsPage.module.css";
 
 const DEFAULT_MAX_PARTICIPANTS = 10;
@@ -110,7 +110,6 @@ export function VoiceRoomsPage() {
 			/>
 			<TextAreaField
 				label="Описание"
-				hint="Необязательно, до 256 символов"
 				value={description}
 				onChange={(e) => setDescription(e.target.value)}
 				maxLength={256}

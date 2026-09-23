@@ -1,5 +1,5 @@
+import { Dialog } from "@roman-cpp/nexus-ui-kit";
 import { useEffect, useState } from "react";
-import { Dialog } from "@/shared/ui-kit/overlays";
 import s from "./RenameEntryModal.module.css";
 
 /** Переименовываются и файлы, и каталоги — окно одно, мутации разные. */

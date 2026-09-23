@@ -1,13 +1,13 @@
-import { useState } from "react";
-import type { CreateBookmarkDTO } from "@/entities/bookmark/bookmark";
-import type { Group } from "@/entities/bookmark/group";
 import {
+	Dialog,
 	SelectField,
 	type SelectOption,
 	TextAreaField,
 	TextField,
-} from "@/shared/ui-kit/controls";
-import { Dialog } from "@/shared/ui-kit/overlays";
+} from "@roman-cpp/nexus-ui-kit";
+import { useState } from "react";
+import type { CreateBookmarkDTO } from "@/entities/bookmark/bookmark";
+import type { Group } from "@/entities/bookmark/group";
 import s from "./CreateBookmarkModal.module.css";
 
 /** Пустая строка в селекте — «Без каталога»: у `option` не бывает значения null. */

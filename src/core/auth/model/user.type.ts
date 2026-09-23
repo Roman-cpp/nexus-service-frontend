@@ -4,4 +4,6 @@ export interface User {
 	firstName: string;
 	lastName: string;
 	patronymic?: string | null;
+	/** Включено ли подтверждение входа кодом из письма. */
+	twoFactorEnabled: boolean;
 }

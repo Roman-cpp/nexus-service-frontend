@@ -1,3 +1,4 @@
+import { ConfirmDialog } from "@roman-cpp/nexus-ui-kit";
 import { useState } from "react";
 import {
 	TASK_STATUS_LABEL,
@@ -8,7 +9,6 @@ import {
 } from "@/entities/task";
 import { CreateTaskModal } from "@/features/task/create-task";
 import { EditTaskModal } from "@/features/task/edit-task";
-import { ConfirmDialog } from "@/shared/ui-kit/overlays";
 import t from "./TasksPage.module.css";
 
 const ALL_STATUS = "__all__";

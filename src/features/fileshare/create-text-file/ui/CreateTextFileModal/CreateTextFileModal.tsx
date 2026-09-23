@@ -1,6 +1,5 @@
+import { Dialog, TextField } from "@roman-cpp/nexus-ui-kit";
 import { useState } from "react";
-import { TextField } from "@/shared/ui-kit/controls";
-import { Dialog } from "@/shared/ui-kit/overlays";
 import s from "./CreateTextFileModal.module.css";
 
 interface Props {
@@ -50,7 +49,6 @@ function CreateTextFileDialog({
 				<TextField
 					label="Имя файла"
 					placeholder="Например, notes.md"
-					hint="Файл создастся пустым — наполнить его можно через «Редактировать»"
 					value={fileName}
 					onChange={(e) => setFileName(e.target.value)}
 					onKeyDown={(e) => {

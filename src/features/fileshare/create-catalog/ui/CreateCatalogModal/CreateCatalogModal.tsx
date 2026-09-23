@@ -1,6 +1,5 @@
+import { Dialog, TextField } from "@roman-cpp/nexus-ui-kit";
 import { useState } from "react";
-import { TextField } from "@/shared/ui-kit/controls";
-import { Dialog } from "@/shared/ui-kit/overlays";
 import s from "./CreateCatalogModal.module.css";
 
 interface Props {

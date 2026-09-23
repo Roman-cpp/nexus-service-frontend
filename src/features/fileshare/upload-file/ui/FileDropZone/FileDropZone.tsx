@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { toast } from "@/core/toast";
 import { useFileshareStore } from "@/entities/fileshares/file";
 import { extractDroppedFiles } from "../../lib/extractDroppedFiles";
+import { readDroppedEntries } from "../../lib/readDroppedEntries";
 import { useFileDrop } from "../../lib/useFileDrop";
+import { useFolderUpload } from "../../lib/useFolderUpload";
 import s from "./FileDropZone.module.css";
 
 interface Props {
@@ -38,23 +39,35 @@ function measureVisibleRect(el: HTMLElement): OverlayRect {
 
 export function FileDropZone({ catalogId = null, className, children }: Props) {
 	const { uploadFileshare } = useFileshareStore();
+	const { uploadFolder } = useFolderUpload();
 	const zoneRef = useRef<HTMLDivElement>(null);
 	const [overlay, setOverlay] = useState<OverlayRect | null>(null);
 	const [uploadingCount, setUploadingCount] = useState(0);
 
 	const handleDrop = useCallback(
 		(dataTransfer: DataTransfer) => {
-			const { files, skippedDirectories } = extractDroppedFiles(dataTransfer);
+			const { files, directories } = extractDroppedFiles(dataTransfer);
+			if (files.length === 0 && directories.length === 0) return;
 
-			if (skippedDirectories > 0) {
-				toast({
-					title: "Каталоги пропущены",
-					description: "Перетаскивать можно только файлы.",
-					variant: "info",
-				});
+			// Есть хотя бы одна папка — грузим весь drop (папки и одиночные файлы
+			// верхнего уровня вместе) одной операцией через дерево каталогов,
+			// не мешая её с обычной поштучной загрузкой файлов ниже.
+			if (directories.length > 0) {
+				setUploadingCount((count) => count + 1);
+				readDroppedEntries(directories)
+					.then((folderEntries) => {
+						const rootFiles = files.map((file) => ({
+							file,
+							relativePath: file.name,
+						}));
+						uploadFolder(
+							{ entries: [...rootFiles, ...folderEntries], catalogId },
+							{ onSettled: () => setUploadingCount((count) => count - 1) },
+						);
+					})
+					.catch(() => setUploadingCount((count) => count - 1));
+				return;
 			}
-
-			if (files.length === 0) return;
 
 			setUploadingCount((count) => count + files.length);
 			for (const file of files) {
@@ -64,7 +77,7 @@ export function FileDropZone({ catalogId = null, className, children }: Props) {
 				);
 			}
 		},
-		[uploadFileshare, catalogId],
+		[uploadFileshare, uploadFolder, catalogId],
 	);
 
 	const { isDragging, dropHandlers } = useFileDrop({ onDrop: handleDrop });
@@ -102,8 +115,10 @@ export function FileDropZone({ catalogId = null, className, children }: Props) {
 								<path d="M3 13h10" />
 							</svg>
 						</div>
-						<div className={s.title}>Отпустите файлы для загрузки</div>
-						<div className={s.sub}>Файлы попадут в текущий каталог</div>
+						<div className={s.title}>
+							Отпустите файлы или папки для загрузки
+						</div>
+						<div className={s.sub}>Попадут в текущий каталог</div>
 					</div>
 				</div>
 			)}

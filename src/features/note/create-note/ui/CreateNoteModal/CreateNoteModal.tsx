@@ -1,7 +1,7 @@
+import { ConfirmDialog, Dialog, TextField } from "@roman-cpp/nexus-ui-kit";
+import { MarkdownEditor } from "@roman-cpp/nexus-ui-kit/markdown";
 import { useState } from "react";
 import type { CreateNoteDTO } from "@/entities/note";
-import { MarkdownEditor, TextField } from "@/shared/ui-kit/controls";
-import { ConfirmDialog, Dialog } from "@/shared/ui-kit/overlays";
 import s from "./CreateNoteModal.module.css";
 
 const CONTENT_PLACEHOLDER = "# Заголовок\n\nТекст заметки в формате Markdown…";

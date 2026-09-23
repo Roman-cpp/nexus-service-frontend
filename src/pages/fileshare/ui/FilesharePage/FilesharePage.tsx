@@ -1,3 +1,10 @@
+import {
+	anchorFromElement,
+	anchorFromPointer,
+	ConfirmDialog,
+	ContextMenu,
+	type ContextMenuAnchor,
+} from "@roman-cpp/nexus-ui-kit";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import type { Catalog } from "@/entities/fileshares/catalog";
@@ -42,13 +49,6 @@ import {
 	RenameEntryModal,
 	TextPreviewModal,
 } from "@/features/fileshare";
-import type { ContextMenuAnchor } from "@/shared/ui-kit/overlays";
-import {
-	anchorFromElement,
-	anchorFromPointer,
-	ConfirmDialog,
-	ContextMenu,
-} from "@/shared/ui-kit/overlays";
 import type { FileItem, FileType } from "../../model/types";
 import { FileCard } from "../FileCard";
 import s from "./FilesharePage.module.css";

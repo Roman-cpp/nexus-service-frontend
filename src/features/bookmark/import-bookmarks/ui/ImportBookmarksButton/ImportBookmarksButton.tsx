@@ -1,6 +1,6 @@
+import { ConfirmDialog } from "@roman-cpp/nexus-ui-kit";
 import { type ChangeEvent, useRef, useState } from "react";
 import { toast } from "@/core/toast";
-import { ConfirmDialog } from "@/shared/ui-kit/overlays";
 import { importBookmarks } from "../../lib/importBookmarks";
 import {
 	BookmarksImportFileError,

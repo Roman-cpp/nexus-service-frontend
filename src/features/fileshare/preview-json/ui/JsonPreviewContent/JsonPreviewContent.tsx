@@ -1,9 +1,10 @@
+import { Notice } from "@roman-cpp/nexus-ui-kit";
+import { Code } from "@roman-cpp/nexus-ui-kit/markdown";
 import {
 	downloadFileshareApi,
 	TEXT_PREVIEW_LIMIT,
 	useFileshareTextStore,
 } from "@/entities/fileshares/file";
-import { Code, Notice } from "@/shared/ui-kit/data-display";
 import { formatJson } from "../../lib/formatJson";
 import s from "./JsonPreviewContent.module.css";
 

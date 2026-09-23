@@ -2,8 +2,12 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { logoutApi } from "@/core/auth/api/logout-api";
 import { useSessionStore } from "@/core/auth/store/useSessionStore";
-import { actionClearSession } from "@/core/auth/store/useSessionStore.actions";
+import {
+	actionClearSession,
+	actionSetUser,
+} from "@/core/auth/store/useSessionStore.actions";
 import { selectUser } from "@/core/auth/store/useSessionStore.selectors";
+import { TwoFactorSettings } from "@/features/auth/two-factor";
 import { ExportBookmarksButton } from "@/features/bookmark/export-bookmarks";
 import { ImportBookmarksButton } from "@/features/bookmark/import-bookmarks";
 import s from "./ProfilePage.module.css";
@@ -12,6 +16,7 @@ export function ProfilePage() {
 	const user = useSessionStore(selectUser);
 
 	const clearSession = useSessionStore(actionClearSession);
+	const setUser = useSessionStore(actionSetUser);
 	const navigate = useNavigate();
 	const [loggingOut, setLoggingOut] = useState(false);
 
@@ -46,6 +51,26 @@ export function ProfilePage() {
 				<Field label="Электронная почта" value={user.email} />
 			</div>
 
+			<div className={s.sectionLabel}>Безопасность</div>
+
+			<div className={s.card}>
+				<div className={s.row}>
+					<div className={s.rowText}>
+						<div className={s.rowTitle}>Подтверждение входа по коду</div>
+						<div className={s.rowSub}>
+							{user.twoFactorEnabled
+								? "Включено: при входе запрашивается код из письма"
+								: "Выключено: вход защищён только паролем"}
+						</div>
+					</div>
+					<TwoFactorSettings
+						user={user}
+						onUserChange={setUser}
+						buttonClassName={s.actionBtn}
+					/>
+				</div>
+			</div>
+
 			<div className={s.sectionLabel}>Закладки</div>
 
 			<div className={s.card}>
@@ -78,6 +103,7 @@ export function ProfilePage() {
 						<div className={s.dangerSub}>Завершить текущую сессию</div>
 					</div>
 					<button
+						type="button"
 						className={s.logoutBtn}
 						onClick={handleLogout}
 						disabled={loggingOut}

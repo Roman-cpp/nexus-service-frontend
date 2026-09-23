@@ -1,5 +1,5 @@
+import { Dialog } from "@roman-cpp/nexus-ui-kit";
 import { lazy, Suspense } from "react";
-import { Dialog } from "@/shared/ui-kit/overlays";
 import s from "./MarkdownPreviewModal.module.css";
 
 /**

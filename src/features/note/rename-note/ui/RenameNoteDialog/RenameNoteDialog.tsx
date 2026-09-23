@@ -1,7 +1,6 @@
+import { Dialog, TextField } from "@roman-cpp/nexus-ui-kit";
 import { useEffect, useRef, useState } from "react";
 import type { Note } from "@/entities/note";
-import { TextField } from "@/shared/ui-kit/controls";
-import { Dialog } from "@/shared/ui-kit/overlays";
 import s from "./RenameNoteDialog.module.css";
 
 const UNTITLED = "Без названия";
