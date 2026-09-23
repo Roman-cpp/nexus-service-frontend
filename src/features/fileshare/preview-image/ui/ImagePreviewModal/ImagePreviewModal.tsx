@@ -1,4 +1,4 @@
-import { Dialog } from "@/shared/ui-kit/overlays";
+import { Dialog } from "@roman-cpp/nexus-ui-kit";
 import { ImagePreviewContent } from "../ImagePreviewContent";
 
 export interface ImagePreviewTarget {

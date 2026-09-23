@@ -1,8 +1,9 @@
+import { Notice } from "@roman-cpp/nexus-ui-kit";
+import { Markdown } from "@roman-cpp/nexus-ui-kit/markdown";
 import {
 	TEXT_PREVIEW_LIMIT,
 	useFileshareTextStore,
 } from "@/entities/fileshares/file";
-import { Markdown, Notice } from "@/shared/ui-kit/data-display";
 import s from "./MarkdownPreviewContent.module.css";
 
 interface Props {

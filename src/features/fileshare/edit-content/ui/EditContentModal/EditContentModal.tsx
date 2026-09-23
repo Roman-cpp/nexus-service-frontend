@@ -1,10 +1,10 @@
+import { Dialog } from "@roman-cpp/nexus-ui-kit";
 import { useState } from "react";
 import {
 	TEXT_PREVIEW_LIMIT,
 	useFileshareContentStore,
 	useFileshareTextStore,
 } from "@/entities/fileshares/file";
-import { Dialog } from "@/shared/ui-kit/overlays";
 import s from "./EditContentModal.module.css";
 
 export interface EditContentTarget {

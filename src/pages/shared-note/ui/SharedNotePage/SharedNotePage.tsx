@@ -1,7 +1,7 @@
+import { Markdown } from "@roman-cpp/nexus-ui-kit/markdown";
 import { Suspense, useEffect } from "react";
 import { useParams } from "react-router";
 import { usePublicNote } from "@/entities/note";
-import { Markdown } from "@/shared/ui-kit/data-display";
 import s from "./SharedNotePage.module.css";
 
 const UNTITLED = "Без названия";

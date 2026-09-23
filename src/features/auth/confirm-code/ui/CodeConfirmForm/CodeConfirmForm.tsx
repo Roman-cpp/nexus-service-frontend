@@ -1,8 +1,8 @@
+import { CodeField } from "@roman-cpp/nexus-ui-kit";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { codeErrorMessage } from "@/core/auth/lib/auth-error";
 import { useResendCountdown } from "@/core/auth/lib/useResendCountdown";
 import type { CodeChallenge } from "@/core/auth/model/auth.type";
-import { CodeField } from "@/shared/ui-kit/controls";
 import {
 	AuthForm,
 	AuthNotice,

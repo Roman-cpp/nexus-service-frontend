@@ -1,5 +1,8 @@
-import type { ContextMenuAnchor } from "@/shared/ui-kit/overlays";
-import { anchorFromElement, anchorFromPointer } from "@/shared/ui-kit/overlays";
+import {
+	anchorFromElement,
+	anchorFromPointer,
+	type ContextMenuAnchor,
+} from "@roman-cpp/nexus-ui-kit";
 import type { FileItem, FileType } from "../../model/types";
 import s from "./FileCard.module.css";
 

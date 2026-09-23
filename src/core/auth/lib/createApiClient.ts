@@ -33,6 +33,32 @@ async function singleFlightRefresh(): Promise<void> {
 	await refreshTokenApi();
 }
 
+// Эндпоинты, где сессии ещё нет: 401 на них — ответ по существу (неверный
+// пароль, протухшая mfa-кука), а не истёкший access-токен. Сам /auth/refresh
+// здесь же — иначе рекурсия при протухшем refresh-токене.
+const NO_REFRESH_PATHS = [
+	"/auth/refresh",
+	"/auth/login",
+	"/auth/mfa/",
+	"/auth/register",
+	"/auth/verify-email",
+	"/auth/resend-code",
+	"/auth/password/forgot",
+	"/auth/password/reset",
+];
+
+/**
+ * Нужен ли refresh на этот 401. Неверный пароль приходит тем же 401 и на
+ * эндпоинтах внутри сессии (/auth/2fa/*) — рефрешить и повторно слать
+ * пароль там незачем.
+ */
+function shouldRefresh(url: string | undefined, data: unknown): boolean {
+	if (url && NO_REFRESH_PATHS.some((path) => url.includes(path))) return false;
+
+	const code = (data as { code?: unknown } | undefined)?.code;
+	return code !== "invalid_credentials";
+}
+
 /**
  * Axios-инстанс с baseURL сервиса за gateway + общей логикой:
  * dev-логирование, single-flight refresh на 401. Авторизация полностью
@@ -69,28 +95,28 @@ export function createApiClient(baseURL: string): AxiosInstance {
 			}
 
 			const originalRequest = error.config;
-			// сам /auth/refresh не ретраим — иначе рекурсия при протухшем refresh-токене
-			const isRefreshCall = originalRequest?.url?.includes("/auth/refresh");
 
 			if (
 				error.response?.status === 401 &&
 				!originalRequest._retry &&
-				!isRefreshCall
+				shouldRefresh(originalRequest.url, error.response.data)
 			) {
 				originalRequest._retry = true;
 
 				try {
 					await singleFlightRefresh();
 					return instance(originalRequest);
-				} catch (refreshError) {
+				} catch {
 					// Редирект не форсируем здесь: это фоновый запрос, а не навигация.
 					// Хард-релоад на /login запускал бы весь бутстрап заново (включая
 					// собственный loadSession → 401 → refresh → 401 → редирект),
 					// т.е. бесконечный цикл перезагрузок для гостя без сессии.
 					// isAuth сбрасывается, и ближайший authLoader/guestLoader сам
 					// решит, нужен ли SPA-редирект на /login.
+					// Наружу — исходная ошибка, а не ошибка refresh: вызывающий код
+					// разбирает ответ своего эндпоинта, а не /auth/refresh.
 					clearSession();
-					return Promise.reject(refreshError);
+					return Promise.reject(error);
 				}
 			}
 

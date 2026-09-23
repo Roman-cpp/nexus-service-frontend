@@ -10,7 +10,7 @@ import { ProfilePage } from "@/pages/profile";
 import { TasksPage } from "@/pages/tasks";
 import { VoiceRoomsPage } from "@/pages/voice-rooms";
 import { Layout } from "@/widgets/layout";
-import { authLoader, guestLoader } from "./loaders";
+import { authLoader, guestLoader, optionalSessionLoader } from "./loaders";
 
 const routeConfig = [
 	{
@@ -49,6 +49,16 @@ const routeConfig = [
 		}),
 	},
 	{
+		// Сброс пароля нужен как раз тому, кто войти не может, — поэтому
+		// guestLoader, как у входа и регистрации.
+		HydrateFallback: () => <>Loader ...</>,
+		path: "forgot-password",
+		loader: guestLoader,
+		lazy: async () => ({
+			Component: (await import("@/pages/forgot-password")).ForgotPasswordPage,
+		}),
+	},
+	{
 		// Заметка по публичной ссылке. Сосед корневого роута, а не его ребёнок:
 		// внутри он унаследовал бы authLoader и выкидывал получателя без
 		// аккаунта на /login. Своего loader'а нет намеренно — сессия тут не
@@ -64,8 +74,11 @@ const routeConfig = [
 		// Голосовая комната по ссылке-приглашению. Сосед корневого роута, а не
 		// его ребёнок — по тем же причинам, что и n/:token: сюда заходит гость
 		// без аккаунта, и authLoader выкинул бы его на /login до входа в лобби.
+		// optionalSessionLoader не выкидывает гостя, но вошедшему даёт зайти
+		// под своим аккаунтом, а не гостем.
 		// Лениво: страница тянет за собой livekit-client и @livekit/components-react.
 		path: "r/:id",
+		loader: optionalSessionLoader,
 		HydrateFallback: () => <>Loader ...</>,
 		lazy: async () => ({
 			Component: (await import("@/pages/room")).RoomPage,

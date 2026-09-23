@@ -1,6 +1,6 @@
+import { Dialog } from "@roman-cpp/nexus-ui-kit";
 import { useState } from "react";
 import { useCatalogStore } from "@/entities/fileshares/catalog";
-import { Dialog } from "@/shared/ui-kit/overlays";
 import s from "./MoveEntryModal.module.css";
 
 /** Переносятся и файлы, и каталоги — окно одно, мутации разные. */

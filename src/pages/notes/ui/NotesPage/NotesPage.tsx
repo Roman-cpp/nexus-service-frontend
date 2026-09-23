@@ -1,15 +1,15 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { type Note, useNoteStore } from "@/entities/note";
-import { RenameNoteDialog } from "@/features/note/rename-note";
-import { ShareNoteDialog } from "@/features/note/share-note";
-import { useDebouncedCallback } from "@/shared/lib";
-import type { ContextMenuAnchor } from "@/shared/ui-kit/overlays";
 import {
 	anchorFromElement,
 	anchorFromPointer,
 	ConfirmDialog,
 	ContextMenu,
-} from "@/shared/ui-kit/overlays";
+	type ContextMenuAnchor,
+} from "@roman-cpp/nexus-ui-kit";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { type Note, useNoteStore } from "@/entities/note";
+import { RenameNoteDialog } from "@/features/note/rename-note";
+import { ShareNoteDialog } from "@/features/note/share-note";
+import { useDebouncedCallback } from "@/shared/lib";
 import n from "./NotesPage.module.css";
 
 /**

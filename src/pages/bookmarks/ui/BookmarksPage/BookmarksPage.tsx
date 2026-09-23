@@ -1,3 +1,4 @@
+import { ConfirmDialog } from "@roman-cpp/nexus-ui-kit";
 import { useEffect, useState } from "react";
 import { toast } from "@/core/toast";
 import type {
@@ -20,7 +21,6 @@ import {
 import { CreateBookmarkModal } from "@/features/bookmark/create-bookmark";
 import { CreateGroupModal } from "@/features/bookmark/create-group";
 import { EditBookmarkModal } from "@/features/bookmark/edit-bookmark";
-import { ConfirmDialog } from "@/shared/ui-kit/overlays";
 import b from "./BookmarksPage.module.css";
 
 const ALL_CATALOG_ID = "__all__";

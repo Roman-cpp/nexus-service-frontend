@@ -1,4 +1,4 @@
-import { Markdown } from "@/shared/ui-kit/data-display";
+import { Markdown } from "@roman-cpp/nexus-ui-kit/markdown";
 import s from "./NotePreview.module.css";
 
 interface Props {

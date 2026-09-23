@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { loginApi } from "@/core/auth/api/login-api";
 import { resendMfaApi, verifyMfaApi } from "@/core/auth/api/mfa-api";
 import { resendCodeApi } from "@/core/auth/api/resend-code-api";
@@ -12,6 +12,7 @@ import { CodeConfirmForm } from "@/features/auth/confirm-code";
 import {
 	AuthError,
 	AuthForm,
+	AuthNotice,
 	AuthPasswordField,
 	AuthShell,
 	AuthSubmit,
@@ -32,8 +33,25 @@ type PendingStep =
 	| { kind: "mfa"; challenge: CodeChallenge }
 	| { kind: "verify-email"; challenge: CodeChallenge };
 
+/**
+ * То, что кладёт в state навигации страница сброса пароля: адрес, чтобы не
+ * набирать его заново, и сообщение об успехе. Читаем по полям, а не по типу
+ * той страницы — соседние слайсы друг от друга не импортируют.
+ */
+function readLoginState(state: unknown): { email?: string; notice?: string } {
+	if (!state || typeof state !== "object") return {};
+	const { email, notice } = state as Record<string, unknown>;
+	return {
+		email: typeof email === "string" ? email : undefined,
+		notice: typeof notice === "string" ? notice : undefined,
+	};
+}
+
 export function LoginPage() {
-	const [email, setEmail] = useState("");
+	const location = useLocation();
+	const [initial] = useState(() => readLoginState(location.state));
+
+	const [email, setEmail] = useState(initial.email ?? "");
 	const [password, setPassword] = useState("");
 	const [pending, setPending] = useState<PendingStep | null>(null);
 
@@ -162,6 +180,8 @@ export function LoginPage() {
 			}
 		>
 			<AuthForm onSubmit={handleSubmit}>
+				{initial.notice && !error && <AuthNotice>{initial.notice}</AuthNotice>}
+
 				<AuthTextField
 					label="Электронная почта"
 					icon={<MailIcon />}
@@ -175,6 +195,11 @@ export function LoginPage() {
 
 				<AuthPasswordField
 					label="Пароль"
+					labelAction={
+						<Link className={s.link} to="/forgot-password">
+							Забыли пароль?
+						</Link>
+					}
 					placeholder="••••••••"
 					autoComplete="current-password"
 					value={password}

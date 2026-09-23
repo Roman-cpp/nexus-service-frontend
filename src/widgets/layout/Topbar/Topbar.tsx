@@ -1,12 +1,12 @@
-import { useRef, useState } from "react";
-import { NavLink } from "react-router";
-import { useSessionStore } from "@/core/auth/store/useSessionStore";
-import { selectUser } from "@/core/auth/store/useSessionStore.selectors";
 import {
 	anchorFromElement,
 	ContextMenu,
 	type ContextMenuAnchor,
-} from "@/shared/ui-kit/overlays";
+} from "@roman-cpp/nexus-ui-kit";
+import { useRef, useState } from "react";
+import { NavLink } from "react-router";
+import { useSessionStore } from "@/core/auth/store/useSessionStore";
+import { selectUser } from "@/core/auth/store/useSessionStore.selectors";
 import s from "./Topbar.module.css";
 
 const FILE_ICON = (

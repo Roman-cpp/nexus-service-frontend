@@ -1,12 +1,12 @@
-import { useState } from "react";
-import type { Task, TaskStatus, UpdateTaskDTO } from "@/entities/task";
-import { TASK_STATUS_OPTIONS } from "@/entities/task";
 import {
+	Dialog,
 	SelectField,
 	TextAreaField,
 	TextField,
-} from "@/shared/ui-kit/controls";
-import { Dialog } from "@/shared/ui-kit/overlays";
+} from "@roman-cpp/nexus-ui-kit";
+import { useState } from "react";
+import type { Task, TaskStatus, UpdateTaskDTO } from "@/entities/task";
+import { TASK_STATUS_OPTIONS } from "@/entities/task";
 import s from "./EditTaskModal.module.css";
 
 interface Props {

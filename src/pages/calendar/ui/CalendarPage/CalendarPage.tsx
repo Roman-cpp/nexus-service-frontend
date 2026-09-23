@@ -1,6 +1,6 @@
+import { Dialog } from "@roman-cpp/nexus-ui-kit";
 import { useMemo, useState } from "react";
 import { useCalendarStore } from "@/entities/calendar";
-import { Dialog } from "@/shared/ui-kit/overlays";
 import c from "./CalendarPage.module.css";
 
 const WEEKDAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
