@@ -1,5 +1,6 @@
 import { NavLink } from "react-router";
-import { NAV_MAIN } from "../model/nav";
+import { selectIsModerator, useSessionStore } from "@/core/auth";
+import { NAV_ADMIN, NAV_MAIN, type NavItem } from "../model/nav";
 import s from "./Sidebar.module.css";
 
 type SidebarContentProps = {
@@ -8,6 +9,8 @@ type SidebarContentProps = {
 };
 
 export function SidebarContent({ onNavigate }: SidebarContentProps) {
+	const isModerator = useSessionStore(selectIsModerator);
+
 	return (
 		<>
 			<div className={s.logo}>
@@ -23,23 +26,42 @@ export function SidebarContent({ onNavigate }: SidebarContentProps) {
 				<span className={s.logoName}>Nexus</span>
 			</div>
 
-			<div className={s.navGroup}>
-				<div className={s.navGroupLabel}>Основное</div>
-				{NAV_MAIN.map((item) => (
-					<NavLink
-						key={item.path}
-						to={item.path}
-						className={({ isActive }) =>
-							`${s.navItem} ${isActive ? s.navItemActive : ""}`
-						}
-						style={{ textDecoration: "none" }}
-						onClick={onNavigate}
-					>
-						{item.icon}
-						{item.label}
-					</NavLink>
-				))}
-			</div>
+			<NavGroup label="Основное" items={NAV_MAIN} onNavigate={onNavigate} />
+			{isModerator && (
+				<NavGroup
+					label="Администрирование"
+					items={NAV_ADMIN}
+					onNavigate={onNavigate}
+				/>
+			)}
 		</>
+	);
+}
+
+type NavGroupProps = {
+	label: string;
+	items: NavItem[];
+	onNavigate?: () => void;
+};
+
+function NavGroup({ label, items, onNavigate }: NavGroupProps) {
+	return (
+		<div className={s.navGroup}>
+			<div className={s.navGroupLabel}>{label}</div>
+			{items.map((item) => (
+				<NavLink
+					key={item.path}
+					to={item.path}
+					className={({ isActive }) =>
+						`${s.navItem} ${isActive ? s.navItemActive : ""}`
+					}
+					style={{ textDecoration: "none" }}
+					onClick={onNavigate}
+				>
+					{item.icon}
+					{item.label}
+				</NavLink>
+			))}
+		</div>
 	);
 }

@@ -45,6 +45,7 @@ const NO_REFRESH_PATHS = [
 	"/auth/resend-code",
 	"/auth/password/forgot",
 	"/auth/password/reset",
+	"/auth/password/initial",
 ];
 
 /**

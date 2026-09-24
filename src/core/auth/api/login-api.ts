@@ -33,17 +33,41 @@ export async function loginApi(
 		HttpSuccessResponse<LoginApiPayload>
 	>(`/auth/login`, credentials);
 
-	const payload = result.data.data;
+	return { data: mapLoginOutcome(result.data.data) };
+}
 
+interface ChangeInitialPasswordCredentials extends LoginCredentials {
+	newPassword: string;
+}
+
+/**
+ * Замена временного пароля, выданного модератором. Вход с временным паролем
+ * сессию не открывает (ошибка password_change_required) — сюда приходят
+ * с тем же email и паролем плюс новым паролем. Отвечает как loginApi:
+ * пароль сменён, и вход сразу продолжается — сессией или вторым фактором.
+ */
+export async function changeInitialPasswordApi(
+	credentials: ChangeInitialPasswordCredentials,
+): Promise<HttpSuccessResponse<LoginOutcome>> {
+	const result = await axiosClientAuth.post<
+		HttpSuccessResponse<LoginApiPayload>
+	>(`/auth/password/initial`, {
+		email: credentials.email,
+		password: credentials.password,
+		new_password: credentials.newPassword,
+	});
+
+	return { data: mapLoginOutcome(result.data.data) };
+}
+
+function mapLoginOutcome(payload: LoginApiPayload): LoginOutcome {
 	if (payload.mfa_required) {
 		if (!payload.verification) {
 			throw new Error("auth: mfa_required response without verification data");
 		}
 		return {
-			data: {
-				mfaRequired: true,
-				challenge: mapChallenge(payload.verification),
-			},
+			mfaRequired: true,
+			challenge: mapChallenge(payload.verification),
 		};
 	}
 
@@ -51,5 +75,5 @@ export async function loginApi(
 		throw new Error("auth: login response without user data");
 	}
 
-	return { data: { mfaRequired: false, user: mapUser(payload.user) } };
+	return { mfaRequired: false, user: mapUser(payload.user) };
 }

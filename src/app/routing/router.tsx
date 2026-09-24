@@ -2,7 +2,12 @@ import { createBrowserRouter, Navigate } from "react-router";
 import { NotFoundPage } from "@/pages/not-found";
 import { PageLoader } from "@/shared/ui-kit/feedback";
 import { Layout } from "@/widgets/layout";
-import { authLoader, guestLoader, optionalSessionLoader } from "./loaders";
+import {
+	authLoader,
+	guestLoader,
+	moderatorLoader,
+	optionalSessionLoader,
+} from "./loaders";
 import { RootShell } from "./RootShell";
 
 const routeConfig = [
@@ -68,6 +73,14 @@ const routeConfig = [
 				path: "profile",
 				lazy: async () => ({
 					Component: (await import("@/pages/profile")).ProfilePage,
+				}),
+			},
+			{
+				// Только модераторам: остальных moderatorLoader уводит на главную.
+				path: "admin/users",
+				loader: moderatorLoader,
+				lazy: async () => ({
+					Component: (await import("@/pages/admin-users")).AdminUsersPage,
 				}),
 			},
 		],

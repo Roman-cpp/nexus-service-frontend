@@ -1,0 +1,58 @@
+.root {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.heading {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.title {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	color: var(--text);
+}
+
+.sub {
+	margin: 0;
+	font-size: 13px;
+	color: var(--text-muted);
+}
+
+.createBtn {
+	padding: 8px 14px;
+	background: var(--accent);
+	border: none;
+	border-radius: var(--radius-sm);
+	color: var(--on-accent);
+	font-family: var(--font);
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: opacity var(--t-base);
+}
+
+.createBtn:hover {
+	opacity: 0.9;
+}
+
+.state {
+	margin: 0;
+	padding: 32px 0;
+	text-align: center;
+	font-size: 13px;
+	color: var(--text-faint);
+}

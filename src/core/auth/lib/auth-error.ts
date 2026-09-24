@@ -17,6 +17,9 @@ export type AuthErrorCode =
 	| "invalid_token"
 	| "two_factor_state"
 	| "password_unchanged"
+	| "password_change_required"
+	| "password_not_temporary"
+	| "forbidden"
 	| "mail_delivery_failed"
 	| "validation_failed"
 	| "bad_request"
@@ -60,6 +63,8 @@ const CODE_MESSAGES: Partial<Record<AuthErrorCode, string>> = {
 	email_already_verified: "Адрес уже подтверждён — можно входить.",
 	two_factor_state: "Настройка уже в этом состоянии — обновите страницу.",
 	password_unchanged: "Новый пароль совпадает с текущим — придумайте другой.",
+	password_not_temporary: "Пароль уже сменён — войдите с ним обычным способом.",
+	forbidden: "Недостаточно прав для этого действия.",
 	validation_failed: "Проверьте правильность заполнения полей.",
 	mail_delivery_failed:
 		"Не удалось отправить письмо. Попробуйте ещё раз через минуту.",

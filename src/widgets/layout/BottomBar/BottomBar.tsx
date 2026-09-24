@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router";
-import { NAV_BOTTOM_BAR, NAV_MORE, NAV_PROFILE } from "../model/nav";
+import { selectIsModerator, useSessionStore } from "@/core/auth";
+import {
+	NAV_ADMIN,
+	NAV_BOTTOM_BAR,
+	NAV_MORE,
+	NAV_PROFILE,
+	type NavItem,
+} from "../model/nav";
 import s from "./BottomBar.module.css";
 
 /*
@@ -15,12 +22,16 @@ import s from "./BottomBar.module.css";
 export function BottomBar() {
 	const [moreOpen, setMoreOpen] = useState(false);
 	const { pathname } = useLocation();
+	const isModerator = useSessionStore(selectIsModerator);
+	const moreItems = isModerator ? [...NAV_MORE, ...NAV_ADMIN] : NAV_MORE;
 
 	// Кнопка «Ещё» подсвечивается, когда открыт раздел из-под неё: иначе на
 	// закладках или задачах панель выглядит так, будто активного раздела нет.
 	// Пути кодируются, а не pathname декодируется: в «/сlipboard» кириллическая
 	// буква, и браузер отдаёт этот путь процентно-закодированным.
-	const moreActive = NAV_MORE.some((item) => encodeURI(item.path) === pathname);
+	const moreActive = moreItems.some(
+		(item) => encodeURI(item.path) === pathname,
+	);
 
 	const linkClass = ({ isActive }: { isActive: boolean }) =>
 		`${s.item} ${isActive ? s.itemActive : ""}`;
@@ -56,18 +67,23 @@ export function BottomBar() {
 				</NavLink>
 			</nav>
 
-			<MoreSheet open={moreOpen} onClose={() => setMoreOpen(false)} />
+			<MoreSheet
+				open={moreOpen}
+				items={moreItems}
+				onClose={() => setMoreOpen(false)}
+			/>
 		</>
 	);
 }
 
 interface MoreSheetProps {
 	open: boolean;
+	items: NavItem[];
 	onClose: () => void;
 }
 
 /** Шторка со всеми разделами, не влезшими в панель. */
-function MoreSheet({ open, onClose }: MoreSheetProps) {
+function MoreSheet({ open, items, onClose }: MoreSheetProps) {
 	useEffect(() => {
 		if (!open) return;
 
@@ -91,7 +107,7 @@ function MoreSheet({ open, onClose }: MoreSheetProps) {
 			/>
 			<div className={s.sheet} role="dialog" aria-modal="true" aria-label="Ещё">
 				<div className={s.grabber} />
-				{NAV_MORE.map((item) => (
+				{items.map((item) => (
 					<NavLink
 						key={item.path}
 						to={item.path}

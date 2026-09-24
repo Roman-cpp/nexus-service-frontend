@@ -1,0 +1,204 @@
+.root {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.search {
+	flex: 1;
+	min-width: 200px;
+	max-width: 360px;
+	padding: 8px 12px;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	color: var(--text);
+	font-family: var(--font);
+	font-size: 13px;
+	outline: none;
+	transition: border-color var(--t-base);
+}
+
+.search:focus {
+	border-color: var(--accent);
+}
+
+.count {
+	font-size: 12px;
+	color: var(--text-faint);
+}
+
+.scroll {
+	overflow-x: auto;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+}
+
+.table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 13px;
+	color: var(--text);
+}
+
+.table th {
+	text-align: left;
+	padding: 0;
+	border-bottom: 1px solid var(--border);
+	background: var(--surface2);
+	white-space: nowrap;
+}
+
+.table td {
+	padding: 10px 14px;
+	border-bottom: 1px solid var(--border);
+	white-space: nowrap;
+}
+
+.table tbody tr:last-child td {
+	border-bottom: none;
+}
+
+.table tbody tr:hover td {
+	background: var(--surface2);
+}
+
+.sortBtn {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	width: 100%;
+	padding: 10px 14px;
+	background: transparent;
+	border: none;
+	color: var(--text-muted);
+	font-family: var(--font);
+	font-size: 12px;
+	font-weight: 500;
+	text-align: left;
+	cursor: pointer;
+}
+
+.sortBtn:hover {
+	color: var(--text);
+}
+
+.sortMark {
+	display: inline-block;
+	width: 10px;
+	color: var(--accent);
+}
+
+.userCell {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.userName {
+	font-weight: 500;
+}
+
+.userEmail {
+	font-size: 12px;
+	color: var(--text-muted);
+}
+
+.badge {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 500;
+}
+
+.badgeOk {
+	background: var(--accent-light);
+	color: var(--accent);
+}
+
+.badgeNeutral {
+	background: var(--surface2);
+	color: var(--text-muted);
+}
+
+.badgeDanger {
+	background: color-mix(in srgb, var(--danger) 14%, transparent);
+	color: var(--danger);
+}
+
+.on {
+	color: var(--text);
+}
+
+.off,
+.muted {
+	color: var(--text-faint);
+}
+
+.empty {
+	padding: 32px 14px;
+	text-align: center;
+	color: var(--text-faint);
+}
+
+.pagination {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.pageBtns {
+	display: flex;
+	gap: 6px;
+}
+
+.pageBtn {
+	min-width: 30px;
+	height: 30px;
+	padding: 0 8px;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	color: var(--text-muted);
+	font-family: var(--font);
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	cursor: pointer;
+	transition:
+		border-color var(--t-base),
+		color var(--t-base);
+}
+
+.pageBtn:hover:not(.pageBtnActive) {
+	border-color: var(--accent);
+	color: var(--text);
+}
+
+.pageBtnActive {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--on-accent);
+	cursor: default;
+}
+
+.pageGap {
+	display: inline-flex;
+	align-items: flex-end;
+	justify-content: center;
+	min-width: 20px;
+	height: 30px;
+	padding-bottom: 6px;
+	color: var(--text-faint);
+	font-size: 12px;
+}

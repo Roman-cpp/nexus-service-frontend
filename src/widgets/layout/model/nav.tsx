@@ -125,6 +125,24 @@ export const NAV_MORE: NavItem[] = NAV_MAIN.filter(
 	(item) => !NAV_BOTTOM_BAR.includes(item),
 );
 
+/**
+ * Админка — только для модератора. Отдельно от NAV_MAIN, потому что
+ * показывается по роли; решает это раскладка, а не список.
+ */
+export const NAV_ADMIN: NavItem[] = [
+	{
+		path: "/admin/users",
+		label: "Пользователи",
+		icon: (
+			<svg viewBox="0 0 16 16">
+				<circle cx="6" cy="5.5" r="2.3" />
+				<path d="M1.8 13.5c0-2.5 1.9-4.3 4.2-4.3s4.2 1.8 4.2 4.3" />
+				<path d="M10.5 3.4a2.3 2.3 0 010 4.2M12 9.5c1.3.6 2.2 2 2.2 4" />
+			</svg>
+		),
+	},
+];
+
 /** Профиль — отдельный слот панели, в списке разделов его нет. */
 export const NAV_PROFILE: NavItem = {
 	path: "/profile",
