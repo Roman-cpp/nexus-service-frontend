@@ -1,61 +1,97 @@
 import { createBrowserRouter, Navigate } from "react-router";
-import { BookmarksPage } from "@/pages/bookmarks";
-import { CalendarPage } from "@/pages/calendar";
-import { ChatPage } from "@/pages/chat";
-import { CipboardPage } from "@/pages/clipboard";
-import { FilesharePage } from "@/pages/fileshare";
 import { NotFoundPage } from "@/pages/not-found";
-import { NotesPage } from "@/pages/notes";
-import { ProfilePage } from "@/pages/profile";
-import { TasksPage } from "@/pages/tasks";
-import { VoiceRoomsPage } from "@/pages/voice-rooms";
+import { PageLoader } from "@/shared/ui-kit/feedback";
 import { Layout } from "@/widgets/layout";
 import { authLoader, guestLoader, optionalSessionLoader } from "./loaders";
+import { RootShell } from "./RootShell";
 
 const routeConfig = [
 	{
 		path: "/",
 		element: <Layout />,
 		loader: authLoader,
+		// Страницы разделов — ленивые: каждая в своём чанке, пока он грузится,
+		// в RootShell горит полоса прогресса, а Layout остаётся на месте.
+		// При первом заходе ждём authLoader и чанк за PageLoader'ом.
+		HydrateFallback: PageLoader,
 		children: [
 			{ index: true, element: <Navigate to="/сlipboard" replace /> },
-			{ path: "files", element: <FilesharePage /> },
-			{ path: "сlipboard", element: <CipboardPage /> },
-			{ path: "bookmarks", element: <BookmarksPage /> },
-			{ path: "calendar", element: <CalendarPage /> },
-			{ path: "tasks", element: <TasksPage /> },
-			{ path: "notes", element: <NotesPage /> },
-			{ path: "chat", element: <ChatPage /> },
-			{ path: "voice-rooms", element: <VoiceRoomsPage /> },
-			{ path: "profile", element: <ProfilePage /> },
+			{
+				path: "files",
+				lazy: async () => ({
+					Component: (await import("@/pages/fileshare")).FilesharePage,
+				}),
+			},
+			{
+				path: "сlipboard",
+				lazy: async () => ({
+					Component: (await import("@/pages/clipboard")).CipboardPage,
+				}),
+			},
+			{
+				path: "bookmarks",
+				lazy: async () => ({
+					Component: (await import("@/pages/bookmarks")).BookmarksPage,
+				}),
+			},
+			{
+				path: "calendar",
+				lazy: async () => ({
+					Component: (await import("@/pages/calendar")).CalendarPage,
+				}),
+			},
+			{
+				path: "tasks",
+				lazy: async () => ({
+					Component: (await import("@/pages/tasks")).TasksPage,
+				}),
+			},
+			{
+				path: "notes",
+				lazy: async () => ({
+					Component: (await import("@/pages/notes")).NotesPage,
+				}),
+			},
+			{
+				path: "chat",
+				lazy: async () => ({
+					Component: (await import("@/pages/chat")).ChatPage,
+				}),
+			},
+			{
+				path: "voice-rooms",
+				lazy: async () => ({
+					Component: (await import("@/pages/voice-rooms")).VoiceRoomsPage,
+				}),
+			},
+			{
+				path: "profile",
+				lazy: async () => ({
+					Component: (await import("@/pages/profile")).ProfilePage,
+				}),
+			},
 		],
 	},
 	{
-		HydrateFallback: () => <>Loader ...</>,
+		HydrateFallback: PageLoader,
 		path: "login",
 		loader: guestLoader,
 		lazy: async () => ({
 			Component: (await import("@/pages/login")).LoginPage,
 		}),
 	},
+	// Регистрация и восстановление пароля временно отключены: оба адреса
+	// ведут на заглушку. Страницы @/pages/register и @/pages/forgot-password
+	// остались — чтобы включить обратно, верните сюда их lazy-маршруты
+	// с guestLoader.
+	{ path: "register", element: <Navigate to="/unavailable" replace /> },
+	{ path: "forgot-password", element: <Navigate to="/unavailable" replace /> },
 	{
-		// guestLoader тот же, что у входа: авторизованному регистрация
-		// не нужна, он уедет на главную.
-		HydrateFallback: () => <>Loader ...</>,
-		path: "register",
-		loader: guestLoader,
+		// Без loader'а: заглушку видит кто угодно, сессия не важна.
+		HydrateFallback: PageLoader,
+		path: "unavailable",
 		lazy: async () => ({
-			Component: (await import("@/pages/register")).RegisterPage,
-		}),
-	},
-	{
-		// Сброс пароля нужен как раз тому, кто войти не может, — поэтому
-		// guestLoader, как у входа и регистрации.
-		HydrateFallback: () => <>Loader ...</>,
-		path: "forgot-password",
-		loader: guestLoader,
-		lazy: async () => ({
-			Component: (await import("@/pages/forgot-password")).ForgotPasswordPage,
+			Component: (await import("@/pages/feature-disabled")).FeatureDisabledPage,
 		}),
 	},
 	{
@@ -65,7 +101,7 @@ const routeConfig = [
 		// проверяется вовсе.
 		// Лениво: страница тянет за собой react-markdown и Shiki.
 		path: "n/:token",
-		HydrateFallback: () => <>Loader ...</>,
+		HydrateFallback: PageLoader,
 		lazy: async () => ({
 			Component: (await import("@/pages/shared-note")).SharedNotePage,
 		}),
@@ -79,7 +115,7 @@ const routeConfig = [
 		// Лениво: страница тянет за собой livekit-client и @livekit/components-react.
 		path: "r/:id",
 		loader: optionalSessionLoader,
-		HydrateFallback: () => <>Loader ...</>,
+		HydrateFallback: PageLoader,
 		lazy: async () => ({
 			Component: (await import("@/pages/room")).RoomPage,
 		}),
@@ -90,4 +126,8 @@ const routeConfig = [
 	},
 ];
 
-export const router = createBrowserRouter(routeConfig);
+export const router = createBrowserRouter([
+	// Без path и loader'а: RootShell рисуется сразу, в том числе пока дети
+	// показывают HydrateFallback.
+	{ element: <RootShell />, children: routeConfig },
+]);
