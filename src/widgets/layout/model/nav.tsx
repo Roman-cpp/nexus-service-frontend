@@ -125,17 +125,21 @@ export const NAV_MAIN: NavItem[] = [...NAV_READY, ...NAV_IN_PROGRESS];
 export const NAV_BOTTOM_BAR: NavItem[] = [
 	ITEMS.files,
 	ITEMS.notes,
-	ITEMS.calendar,
+	ITEMS.clipboard,
 ];
 
 /*
- * Всё, что в нижнюю панель не поместилось. Считается из списков, а не
- * перечисляется руками: новый раздел, добавленный в NAV_MAIN, сам появится
- * под кнопкой «Ещё», а не потеряется на телефоне.
+ * Всё, что в нижнюю панель не поместилось, — шторка «Ещё». Считается из
+ * списков, а не перечисляется руками: новый раздел, добавленный в NAV_READY
+ * или NAV_IN_PROGRESS, сам появится под кнопкой «Ещё», а не потеряется
+ * на телефоне. Группы те же, что в боковой панели.
  */
-export const NAV_MORE: NavItem[] = NAV_MAIN.filter(
-	(item) => !NAV_BOTTOM_BAR.includes(item),
-);
+const notInBottomBar = (item: NavItem) => !NAV_BOTTOM_BAR.includes(item);
+
+export const NAV_MORE_READY: NavItem[] = NAV_READY.filter(notInBottomBar);
+export const NAV_MORE_IN_PROGRESS: NavItem[] =
+	NAV_IN_PROGRESS.filter(notInBottomBar);
+export const NAV_MORE: NavItem[] = [...NAV_MORE_READY, ...NAV_MORE_IN_PROGRESS];
 
 /**
  * Админка — только для модератора и только из профиля: в разделах
