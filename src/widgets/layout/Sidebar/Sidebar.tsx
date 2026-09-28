@@ -1,5 +1,5 @@
 import { NavLink } from "react-router";
-import { NAV_MAIN, type NavItem } from "../model/nav";
+import { NAV_IN_PROGRESS, NAV_READY, type NavItem } from "../model/nav";
 import s from "./Sidebar.module.css";
 
 type SidebarContentProps = {
@@ -11,7 +11,13 @@ export function SidebarContent({ onNavigate }: SidebarContentProps) {
 	return (
 		<>
 			<Logo />
-			<NavGroup label="Основное" items={NAV_MAIN} onNavigate={onNavigate} />
+			<NavGroup label="Основное" items={NAV_READY} onNavigate={onNavigate} />
+			<NavGroup
+				label="В работе"
+				hint="Разделы ещё дорабатываются"
+				items={NAV_IN_PROGRESS}
+				onNavigate={onNavigate}
+			/>
 		</>
 	);
 }
@@ -36,14 +42,17 @@ export function Logo() {
 
 type NavGroupProps = {
 	label: string;
+	/** Пояснение под заголовком группы. */
+	hint?: string;
 	items: NavItem[];
 	onNavigate?: () => void;
 };
 
-export function NavGroup({ label, items, onNavigate }: NavGroupProps) {
+export function NavGroup({ label, hint, items, onNavigate }: NavGroupProps) {
 	return (
 		<div className={s.navGroup}>
 			<div className={s.navGroupLabel}>{label}</div>
+			{hint && <div className={s.navGroupHint}>{hint}</div>}
 			{items.map((item) => (
 				<NavLink
 					key={item.path}

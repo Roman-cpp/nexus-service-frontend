@@ -54,6 +54,13 @@
 	font-weight: 500;
 }
 
+.navGroupHint {
+	font-size: 11px;
+	color: var(--text-faint);
+	padding: 0 8px;
+	margin: -2px 0 8px;
+}
+
 /* Класс применяется и к NavLink, и к <button> (триггер модалки документации),
    поэтому здесь же сброс собственных стилей кнопки. */
 .navItem {

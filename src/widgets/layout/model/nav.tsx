@@ -100,16 +100,26 @@ const ITEMS = {
 	},
 } satisfies Record<string, NavItem>;
 
-/** Полный список — порядок боковой панели. */
-export const NAV_MAIN: NavItem[] = [
+/** Разделы, которыми уже можно пользоваться. */
+export const NAV_READY: NavItem[] = [
 	ITEMS.files,
 	ITEMS.clipboard,
 	ITEMS.bookmarks,
-	ITEMS.calendar,
 	ITEMS.notes,
+];
+
+/**
+ * Разделы в разработке: открываются, но могут работать не полностью.
+ * В боковой панели — отдельной группой под готовыми.
+ */
+export const NAV_IN_PROGRESS: NavItem[] = [
+	ITEMS.calendar,
 	ITEMS.tasks,
 	ITEMS.voiceRooms,
 ];
+
+/** Полный список — порядок боковой панели: сначала готовые, потом в работе. */
+export const NAV_MAIN: NavItem[] = [...NAV_READY, ...NAV_IN_PROGRESS];
 
 /** Слоты нижней панели, слева направо. Четвёртый и пятый — «Ещё» и профиль. */
 export const NAV_BOTTOM_BAR: NavItem[] = [
