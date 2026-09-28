@@ -25,7 +25,7 @@ interface PathEntry {
 	name: string;
 }
 
-const ROOT: PathEntry = { id: null, name: "Главная" };
+const ROOT: PathEntry = { id: null, name: "Диск" };
 
 const FOLDER_ICON = (
 	<svg viewBox="0 0 16 16" aria-hidden="true">

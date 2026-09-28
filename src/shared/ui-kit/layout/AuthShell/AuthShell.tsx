@@ -10,10 +10,21 @@ interface Props {
 	footer?: ReactNode;
 }
 
+/*
+ * Что показывает панель — сам проект, как он описан в резюме автора: страницу
+ * входа видят в первую очередь те, кто пришёл по ссылке из резюме.
+ */
 const FEATURES = [
-	"Шифрование при передаче и хранении",
-	"Гибкое управление доступом",
-	"История и аудит загрузок",
+	"Наружу открыт только nginx-gateway, сервисы — во внутренней сети",
+	"Вход через auth-service: JWT и второй фактор по коду из письма",
+	"Метрики и логи: Prometheus, Grafana, Loki",
+];
+
+const STACK = ["Go", "PostgreSQL", "nginx", "Docker Compose", "MinIO"];
+
+const AUTHOR_LINKS = [
+	{ href: "https://github.com/Roman-cpp", label: "GitHub" },
+	{ href: "https://t.me/RomanArlamov", label: "Telegram" },
 ];
 
 /**
@@ -37,11 +48,11 @@ export function AuthShell({ title, subtitle, children, footer }: Props) {
 					</div>
 
 					<h1 className={s.brandHeading}>
-						Безопасный обмен файлами внутри команды
+						Мастерская утилит на Go-микросервисах
 					</h1>
 					<p className={s.brandSub}>
-						Загружайте, делитесь и контролируйте доступ к&nbsp;документам
-						в&nbsp;одном месте.
+						Файлы, заметки, закладки и голосовые комнаты. Четыре независимых
+						сервиса за&nbsp;единым шлюзом на&nbsp;своём сервере.
 					</p>
 
 					<ul className={s.featureList}>
@@ -54,6 +65,14 @@ export function AuthShell({ title, subtitle, children, footer }: Props) {
 							</li>
 						))}
 					</ul>
+
+					<ul className={s.stack} aria-label="Стек">
+						{STACK.map((tech) => (
+							<li key={tech}>{tech}</li>
+						))}
+					</ul>
+
+					<Author className={s.author} />
 				</div>
 			</aside>
 
@@ -70,8 +89,28 @@ export function AuthShell({ title, subtitle, children, footer }: Props) {
 					{children}
 
 					{footer && <p className={s.footer}>{footer}</p>}
+
+					{/* Брендовая панель на узком экране скрыта — автор переезжает
+					    под форму, чтобы с телефона было видно, чей это проект. */}
+					<Author className={s.authorSm} />
 				</div>
 			</main>
 		</div>
+	);
+}
+
+function Author({ className }: { className: string }) {
+	return (
+		<p className={className}>
+			Pet-проект Романа Арламова
+			{AUTHOR_LINKS.map((link) => (
+				<span key={link.href}>
+					{" · "}
+					<a href={link.href} target="_blank" rel="noreferrer">
+						{link.label}
+					</a>
+				</span>
+			))}
+		</p>
 	);
 }

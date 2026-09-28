@@ -1,10 +1,10 @@
 import { type FormEvent, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
-import { loginApi } from "@/core/auth/api/login-api";
+import { useLocation, useNavigate } from "react-router";
+import { changeInitialPasswordApi, loginApi } from "@/core/auth/api/login-api";
 import { resendMfaApi, verifyMfaApi } from "@/core/auth/api/mfa-api";
 import { resendCodeApi } from "@/core/auth/api/resend-code-api";
 import { verifyEmailApi } from "@/core/auth/api/verify-email-api";
-import { authErrorCode } from "@/core/auth/lib/auth-error";
+import { authErrorCode, codeErrorMessage } from "@/core/auth/lib/auth-error";
 import type { CodeChallenge } from "@/core/auth/model/auth.type";
 import { useSessionStore } from "@/core/auth/store/useSessionStore";
 import { actionSetAuth } from "@/core/auth/store/useSessionStore.actions";
@@ -24,6 +24,9 @@ import s from "./LoginPage.module.css";
 
 /** Куда попадает пользователь после успешного входа. */
 const AFTER_LOGIN = "/files";
+
+/** Совпадает с min=8 на бэкенде (ChangeInitialPassword.NewPassword). */
+const MIN_PASSWORD_LENGTH = 8;
 
 /**
  * Какой код подтверждения сейчас ждём. Второй фактор и подтверждение почты
@@ -54,6 +57,11 @@ export function LoginPage() {
 	const [email, setEmail] = useState(initial.email ?? "");
 	const [password, setPassword] = useState("");
 	const [pending, setPending] = useState<PendingStep | null>(null);
+	// Пароль верный, но временный — выдан модератором. Сессии нет, пока
+	// пользователь не задаст свой: показываем форму нового пароля.
+	const [mustChangePassword, setMustChangePassword] = useState(false);
+	const [newPassword, setNewPassword] = useState("");
+	const [newPasswordRepeat, setNewPasswordRepeat] = useState("");
 
 	const [error, setError] = useState<string | null>(null);
 	const [submitting, setSubmitting] = useState(false);
@@ -96,6 +104,11 @@ export function LoginPage() {
 				}
 			}
 
+			if (code === "password_change_required") {
+				setMustChangePassword(true);
+				return;
+			}
+
 			setError(
 				code === "invalid_credentials"
 					? "Неверный email или пароль"
@@ -104,6 +117,50 @@ export function LoginPage() {
 		} finally {
 			setSubmitting(false);
 		}
+	};
+
+	const handleInitialPassword = async (event: FormEvent) => {
+		event.preventDefault();
+		setError(null);
+
+		if (newPassword.length < MIN_PASSWORD_LENGTH) {
+			setError(`Пароль должен быть не короче ${MIN_PASSWORD_LENGTH} символов.`);
+			return;
+		}
+		if (newPassword !== newPasswordRepeat) {
+			setError("Пароли не совпадают.");
+			return;
+		}
+
+		setSubmitting(true);
+		try {
+			const result = await changeInitialPasswordApi({
+				email,
+				password,
+				newPassword,
+			});
+
+			setMustChangePassword(false);
+			// Дальше вход идёт своим путём: второй фактор, если он включён.
+			setPassword(newPassword);
+			if (result.data.mfaRequired) {
+				setPending({ kind: "mfa", challenge: result.data.challenge });
+				return;
+			}
+			finish(result.data.user);
+		} catch (err) {
+			setError(codeErrorMessage(err));
+		} finally {
+			setSubmitting(false);
+		}
+	};
+
+	const backToLogin = () => {
+		setMustChangePassword(false);
+		setPassword("");
+		setNewPassword("");
+		setNewPasswordRepeat("");
+		setError(null);
 	};
 
 	const handleVerify = async (code: string) => {
@@ -166,18 +223,51 @@ export function LoginPage() {
 		);
 	}
 
+	if (mustChangePassword) {
+		return (
+			<AuthShell
+				title="Задайте свой пароль"
+				subtitle="Вы вошли с временным паролем от модератора — замените его на собственный"
+			>
+				<AuthForm onSubmit={handleInitialPassword}>
+					<AuthPasswordField
+						label="Новый пароль"
+						placeholder="Не короче 8 символов"
+						autoComplete="new-password"
+						value={newPassword}
+						onChange={(event) => setNewPassword(event.target.value)}
+						required
+					/>
+
+					<AuthPasswordField
+						label="Повторите пароль"
+						placeholder="••••••••"
+						autoComplete="new-password"
+						value={newPasswordRepeat}
+						onChange={(event) => setNewPasswordRepeat(event.target.value)}
+						required
+					/>
+
+					<AuthError>{error}</AuthError>
+
+					<AuthSubmit loading={submitting}>Сохранить и войти</AuthSubmit>
+
+					<div className={s.secondary}>
+						<AuthTextButton onClick={backToLogin}>
+							Войти под другим аккаунтом
+						</AuthTextButton>
+					</div>
+				</AuthForm>
+			</AuthShell>
+		);
+	}
+
+	// Ссылок на регистрацию и восстановление пароля нет: оба экрана отключены
+	// (см. router.tsx), и ссылки вели бы на заглушку.
 	return (
 		<AuthShell
 			title="Вход в аккаунт"
 			subtitle="Введите данные для доступа к платформе"
-			footer={
-				<>
-					Нет аккаунта?{" "}
-					<Link className={s.link} to="/register">
-						Создать
-					</Link>
-				</>
-			}
 		>
 			<AuthForm onSubmit={handleSubmit}>
 				{initial.notice && !error && <AuthNotice>{initial.notice}</AuthNotice>}
@@ -195,11 +285,6 @@ export function LoginPage() {
 
 				<AuthPasswordField
 					label="Пароль"
-					labelAction={
-						<Link className={s.link} to="/forgot-password">
-							Забыли пароль?
-						</Link>
-					}
 					placeholder="••••••••"
 					autoComplete="current-password"
 					value={password}

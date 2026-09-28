@@ -1,5 +1,6 @@
+export { axiosClientAuth } from "./api/axios-client-auth";
 export { getMeApi } from "./api/get-me-api";
-export { loginApi } from "./api/login-api";
+export { changeInitialPasswordApi, loginApi } from "./api/login-api";
 export { logoutApi } from "./api/logout-api";
 export { resendMfaApi, verifyMfaApi } from "./api/mfa-api";
 export { forgotPasswordApi, resetPasswordApi } from "./api/password-reset-api";
@@ -23,7 +24,7 @@ export { isAuth } from "./lib/isAuth";
 export { loadSession } from "./lib/loadSession";
 export { useResendCountdown } from "./lib/useResendCountdown";
 export type { CodeChallenge, LoginOutcome } from "./model/auth.type";
-export type { User } from "./model/user.type";
+export type { User, UserRole } from "./model/user.type";
 
 // store
 export { useSessionStore } from "./store/useSessionStore";
@@ -34,4 +35,8 @@ export {
 	actionSetUser,
 } from "./store/useSessionStore.actions";
 
-export { selectIsAuth, selectUser } from "./store/useSessionStore.selectors";
+export {
+	selectIsAuth,
+	selectIsModerator,
+	selectUser,
+} from "./store/useSessionStore.selectors";

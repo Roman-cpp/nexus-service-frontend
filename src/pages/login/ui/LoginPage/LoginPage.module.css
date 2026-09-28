@@ -1,17 +1,6 @@
 /* Каркас, форма и брендовая панель переехали в shared/ui-kit/layout —
    страница держит только то, что есть у неё одной. */
 
-.link {
-	color: var(--accent);
-	text-decoration: none;
-	font-weight: 500;
-	transition: opacity var(--t-base);
-}
-
-.link:hover {
-	opacity: 0.75;
-}
-
 .secondary {
 	display: flex;
 	justify-content: center;

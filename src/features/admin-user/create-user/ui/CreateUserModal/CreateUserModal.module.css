@@ -1,0 +1,66 @@
+.body {
+	gap: 14px;
+	padding: 16px;
+}
+
+.error {
+	margin: 0;
+	font-family: var(--font);
+	font-size: 13px;
+	color: var(--danger);
+}
+
+.hint {
+	margin: 0;
+	font-family: var(--font);
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--text-muted);
+}
+
+.credentials {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 12px;
+	background: var(--surface2);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	font-family: var(--font);
+	font-size: 13px;
+}
+
+.credRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.credLabel {
+	color: var(--text-muted);
+}
+
+.credValue {
+	font-family: var(--font-mono, monospace);
+	color: var(--text);
+	user-select: all;
+	word-break: break-all;
+}
+
+.copyBtn {
+	align-self: flex-start;
+	padding: 6px 12px;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	color: var(--text);
+	font-family: var(--font);
+	font-size: 12px;
+	cursor: pointer;
+	transition: border-color var(--t-base);
+}
+
+.copyBtn:hover {
+	border-color: var(--accent);
+}

@@ -236,7 +236,7 @@ export function FilesharePage() {
 	);
 
 	const [breadcrumb, setBreadcrumb] = useState<BreadcrumbEntry[]>([
-		{ id: null, name: "Главная" },
+		{ id: null, name: "Диск" },
 	]);
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 	const [isCreateOpen, setIsCreateOpen] = useState(false);

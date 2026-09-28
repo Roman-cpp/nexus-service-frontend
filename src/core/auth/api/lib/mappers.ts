@@ -1,5 +1,5 @@
 import type { CodeChallenge } from "../../model/auth.type";
-import type { User } from "../../model/user.type";
+import type { User, UserRole } from "../../model/user.type";
 
 export interface UserPayload {
 	id: string;
@@ -8,6 +8,7 @@ export interface UserPayload {
 	last_name: string;
 	patronymic: string | null;
 	two_factor_enabled: boolean;
+	role: UserRole;
 }
 
 export interface ChallengePayload {
@@ -26,6 +27,7 @@ export function mapUser(payload: UserPayload): User {
 		lastName: payload.last_name,
 		patronymic: payload.patronymic,
 		twoFactorEnabled: payload.two_factor_enabled,
+		role: payload.role,
 	};
 }
 

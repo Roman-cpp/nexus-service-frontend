@@ -1,0 +1,22 @@
+.root {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 2px;
+	z-index: 1000;
+	pointer-events: none;
+	transition: opacity 0.25s ease 0.2s;
+}
+
+.done {
+	opacity: 0;
+}
+
+.bar {
+	height: 100%;
+	background: var(--accent);
+	box-shadow: 0 0 6px var(--accent);
+	transform-origin: left;
+	transition: transform 0.3s ease-out;
+}

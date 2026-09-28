@@ -10,12 +10,14 @@ export interface NavItem {
 	path: string;
 	label: string;
 	icon: ReactNode;
+	/** Активна только на самом пути, а не на вложенных — как у NavLink. */
+	end?: boolean;
 }
 
 const ITEMS = {
 	files: {
 		path: "/files",
-		label: "Файлы",
+		label: "Диск",
 		icon: (
 			<svg viewBox="0 0 16 16">
 				<rect x="2" y="2" width="5" height="5" rx="1" />
@@ -98,36 +100,73 @@ const ITEMS = {
 	},
 } satisfies Record<string, NavItem>;
 
-/** Полный список — порядок боковой панели. */
-export const NAV_MAIN: NavItem[] = [
+/** Разделы, которыми уже можно пользоваться. */
+export const NAV_READY: NavItem[] = [
 	ITEMS.files,
 	ITEMS.clipboard,
 	ITEMS.bookmarks,
-	ITEMS.calendar,
 	ITEMS.notes,
+];
+
+/**
+ * Разделы в разработке: открываются, но могут работать не полностью.
+ * В боковой панели — отдельной группой под готовыми.
+ */
+export const NAV_IN_PROGRESS: NavItem[] = [
+	ITEMS.calendar,
 	ITEMS.tasks,
 	ITEMS.voiceRooms,
 ];
+
+/** Полный список — порядок боковой панели: сначала готовые, потом в работе. */
+export const NAV_MAIN: NavItem[] = [...NAV_READY, ...NAV_IN_PROGRESS];
 
 /** Слоты нижней панели, слева направо. Четвёртый и пятый — «Ещё» и профиль. */
 export const NAV_BOTTOM_BAR: NavItem[] = [
 	ITEMS.files,
 	ITEMS.notes,
-	ITEMS.calendar,
+	ITEMS.clipboard,
 ];
 
 /*
- * Всё, что в нижнюю панель не поместилось. Считается из списков, а не
- * перечисляется руками: новый раздел, добавленный в NAV_MAIN, сам появится
- * под кнопкой «Ещё», а не потеряется на телефоне.
+ * Всё, что в нижнюю панель не поместилось, — шторка «Ещё». Считается из
+ * списков, а не перечисляется руками: новый раздел, добавленный в NAV_READY
+ * или NAV_IN_PROGRESS, сам появится под кнопкой «Ещё», а не потеряется
+ * на телефоне. Группы те же, что в боковой панели.
  */
-export const NAV_MORE: NavItem[] = NAV_MAIN.filter(
-	(item) => !NAV_BOTTOM_BAR.includes(item),
-);
+const notInBottomBar = (item: NavItem) => !NAV_BOTTOM_BAR.includes(item);
 
-/** Профиль — отдельный слот панели, в списке разделов его нет. */
+export const NAV_MORE_READY: NavItem[] = NAV_READY.filter(notInBottomBar);
+export const NAV_MORE_IN_PROGRESS: NavItem[] =
+	NAV_IN_PROGRESS.filter(notInBottomBar);
+export const NAV_MORE: NavItem[] = [...NAV_MORE_READY, ...NAV_MORE_IN_PROGRESS];
+
+/**
+ * Админка — только для модератора и только из профиля: в разделах
+ * приложения её нет. Показывается по роли; решает это раскладка профиля,
+ * а не список.
+ */
+export const NAV_ADMIN: NavItem[] = [
+	{
+		path: "/profile/admin/users",
+		label: "Пользователи",
+		icon: (
+			<svg viewBox="0 0 16 16">
+				<circle cx="6" cy="5.5" r="2.3" />
+				<path d="M1.8 13.5c0-2.5 1.9-4.3 4.2-4.3s4.2 1.8 4.2 4.3" />
+				<path d="M10.5 3.4a2.3 2.3 0 010 4.2M12 9.5c1.3.6 2.2 2 2.2 4" />
+			</svg>
+		),
+	},
+];
+
+/**
+ * Профиль — отдельный слот панели, в списке разделов его нет. end: под
+ * /profile живёт и админка, и пункт профиля не должен гореть на ней.
+ */
 export const NAV_PROFILE: NavItem = {
 	path: "/profile",
+	end: true,
 	label: "Профиль",
 	icon: (
 		<svg viewBox="0 0 16 16">
