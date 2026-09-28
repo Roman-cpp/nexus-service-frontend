@@ -142,6 +142,35 @@
 	stroke-linejoin: round;
 }
 
+.stack {
+	list-style: none;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 32px;
+}
+
+.stack li {
+	font-family: var(--mono);
+	font-size: 12px;
+	color: rgba(255, 255, 255, 0.88);
+	background: rgba(255, 255, 255, 0.12);
+	border-radius: 100px;
+	padding: 3px 10px;
+}
+
+.author {
+	margin-top: 40px;
+	font-size: 13px;
+	color: rgba(255, 255, 255, 0.72);
+}
+
+.author a {
+	color: var(--on-accent);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
 /* ── Панель формы (справа) ── */
 
 .formSide {
@@ -202,6 +231,18 @@
 	color: var(--text-muted);
 }
 
+.authorSm {
+	display: none;
+	margin-top: 32px;
+	text-align: center;
+	font-size: 12px;
+	color: var(--text-faint);
+}
+
+.authorSm a {
+	color: var(--text-muted);
+}
+
 /* ── Адаптив ── */
 
 @media (max-width: 900px) {
@@ -216,6 +257,10 @@
 
 	.logoMarkSm {
 		display: flex;
+	}
+
+	.authorSm {
+		display: block;
 	}
 }
 

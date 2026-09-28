@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { changeInitialPasswordApi, loginApi } from "@/core/auth/api/login-api";
 import { resendMfaApi, verifyMfaApi } from "@/core/auth/api/mfa-api";
 import { resendCodeApi } from "@/core/auth/api/resend-code-api";
@@ -262,18 +262,12 @@ export function LoginPage() {
 		);
 	}
 
+	// Ссылок на регистрацию и восстановление пароля нет: оба экрана отключены
+	// (см. router.tsx), и ссылки вели бы на заглушку.
 	return (
 		<AuthShell
 			title="Вход в аккаунт"
 			subtitle="Введите данные для доступа к платформе"
-			footer={
-				<>
-					Нет аккаунта?{" "}
-					<Link className={s.link} to="/register">
-						Создать
-					</Link>
-				</>
-			}
 		>
 			<AuthForm onSubmit={handleSubmit}>
 				{initial.notice && !error && <AuthNotice>{initial.notice}</AuthNotice>}
@@ -291,11 +285,6 @@ export function LoginPage() {
 
 				<AuthPasswordField
 					label="Пароль"
-					labelAction={
-						<Link className={s.link} to="/forgot-password">
-							Забыли пароль?
-						</Link>
-					}
 					placeholder="••••••••"
 					autoComplete="current-password"
 					value={password}
