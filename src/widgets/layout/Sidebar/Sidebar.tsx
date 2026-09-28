@@ -1,6 +1,5 @@
 import { NavLink } from "react-router";
-import { selectIsModerator, useSessionStore } from "@/core/auth";
-import { NAV_ADMIN, NAV_MAIN, type NavItem } from "../model/nav";
+import { NAV_MAIN, type NavItem } from "../model/nav";
 import s from "./Sidebar.module.css";
 
 type SidebarContentProps = {
@@ -9,32 +8,29 @@ type SidebarContentProps = {
 };
 
 export function SidebarContent({ onNavigate }: SidebarContentProps) {
-	const isModerator = useSessionStore(selectIsModerator);
-
 	return (
 		<>
-			<div className={s.logo}>
-				<div className={s.logoMark}>
-					<svg viewBox="0 0 16 16" aria-hidden="true">
-						<path d="M2.8 13.5V2.5l10.4 11V2.5" />
-						<circle cx="2.8" cy="2.5" r="1.9" />
-						<circle cx="2.8" cy="13.5" r="1.9" />
-						<circle cx="13.2" cy="2.5" r="1.9" />
-						<circle cx="13.2" cy="13.5" r="1.9" />
-					</svg>
-				</div>
-				<span className={s.logoName}>Nexus</span>
-			</div>
-
+			<Logo />
 			<NavGroup label="Основное" items={NAV_MAIN} onNavigate={onNavigate} />
-			{isModerator && (
-				<NavGroup
-					label="Администрирование"
-					items={NAV_ADMIN}
-					onNavigate={onNavigate}
-				/>
-			)}
 		</>
+	);
+}
+
+/** Знак и имя приложения в шапке боковой панели. */
+export function Logo() {
+	return (
+		<div className={s.logo}>
+			<div className={s.logoMark}>
+				<svg viewBox="0 0 16 16" aria-hidden="true">
+					<path d="M2.8 13.5V2.5l10.4 11V2.5" />
+					<circle cx="2.8" cy="2.5" r="1.9" />
+					<circle cx="2.8" cy="13.5" r="1.9" />
+					<circle cx="13.2" cy="2.5" r="1.9" />
+					<circle cx="13.2" cy="13.5" r="1.9" />
+				</svg>
+			</div>
+			<span className={s.logoName}>Nexus</span>
+		</div>
 	);
 }
 
@@ -44,7 +40,7 @@ type NavGroupProps = {
 	onNavigate?: () => void;
 };
 
-function NavGroup({ label, items, onNavigate }: NavGroupProps) {
+export function NavGroup({ label, items, onNavigate }: NavGroupProps) {
 	return (
 		<div className={s.navGroup}>
 			<div className={s.navGroupLabel}>{label}</div>
@@ -52,6 +48,7 @@ function NavGroup({ label, items, onNavigate }: NavGroupProps) {
 				<NavLink
 					key={item.path}
 					to={item.path}
+					end={item.end}
 					className={({ isActive }) =>
 						`${s.navItem} ${isActive ? s.navItemActive : ""}`
 					}

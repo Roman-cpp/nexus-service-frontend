@@ -10,6 +10,8 @@ export interface NavItem {
 	path: string;
 	label: string;
 	icon: ReactNode;
+	/** Активна только на самом пути, а не на вложенных — как у NavLink. */
+	end?: boolean;
 }
 
 const ITEMS = {
@@ -126,12 +128,13 @@ export const NAV_MORE: NavItem[] = NAV_MAIN.filter(
 );
 
 /**
- * Админка — только для модератора. Отдельно от NAV_MAIN, потому что
- * показывается по роли; решает это раскладка, а не список.
+ * Админка — только для модератора и только из профиля: в разделах
+ * приложения её нет. Показывается по роли; решает это раскладка профиля,
+ * а не список.
  */
 export const NAV_ADMIN: NavItem[] = [
 	{
-		path: "/admin/users",
+		path: "/profile/admin/users",
 		label: "Пользователи",
 		icon: (
 			<svg viewBox="0 0 16 16">
@@ -143,9 +146,13 @@ export const NAV_ADMIN: NavItem[] = [
 	},
 ];
 
-/** Профиль — отдельный слот панели, в списке разделов его нет. */
+/**
+ * Профиль — отдельный слот панели, в списке разделов его нет. end: под
+ * /profile живёт и админка, и пункт профиля не должен гореть на ней.
+ */
 export const NAV_PROFILE: NavItem = {
 	path: "/profile",
+	end: true,
 	label: "Профиль",
 	icon: (
 		<svg viewBox="0 0 16 16">

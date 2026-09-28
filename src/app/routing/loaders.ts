@@ -9,7 +9,7 @@ export const authLoader = async () => {
 };
 
 /**
- * Разделы админки. Ставится на дочерний маршрут корня — authLoader родителя
+ * Разделы админки. Ставится на дочерний маршрут профиля — authLoader родителя
  * к этому моменту уже подтянул сессию. Роль здесь только для навигации:
  * настоящая проверка — на бэкенде, который ответит 403 без роли модератора.
  */
@@ -17,7 +17,7 @@ export const moderatorLoader = async () => {
 	if (!isAuth()) await loadSession();
 	if (!isAuth()) return redirect("/login");
 	if (useSessionStore.getState().user?.role !== "moderator")
-		return redirect("/");
+		return redirect("/profile");
 
 	return null;
 };

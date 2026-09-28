@@ -1,1 +1,1 @@
-export { SidebarContent } from "./Sidebar";
+export { Logo, NavGroup, SidebarContent } from "./Sidebar";

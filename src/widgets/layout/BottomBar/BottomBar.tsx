@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router";
-import { selectIsModerator, useSessionStore } from "@/core/auth";
 import {
-	NAV_ADMIN,
 	NAV_BOTTOM_BAR,
 	NAV_MORE,
 	NAV_PROFILE,
@@ -22,16 +20,12 @@ import s from "./BottomBar.module.css";
 export function BottomBar() {
 	const [moreOpen, setMoreOpen] = useState(false);
 	const { pathname } = useLocation();
-	const isModerator = useSessionStore(selectIsModerator);
-	const moreItems = isModerator ? [...NAV_MORE, ...NAV_ADMIN] : NAV_MORE;
 
 	// Кнопка «Ещё» подсвечивается, когда открыт раздел из-под неё: иначе на
 	// закладках или задачах панель выглядит так, будто активного раздела нет.
 	// Пути кодируются, а не pathname декодируется: в «/сlipboard» кириллическая
 	// буква, и браузер отдаёт этот путь процентно-закодированным.
-	const moreActive = moreItems.some(
-		(item) => encodeURI(item.path) === pathname,
-	);
+	const moreActive = NAV_MORE.some((item) => encodeURI(item.path) === pathname);
 
 	const linkClass = ({ isActive }: { isActive: boolean }) =>
 		`${s.item} ${isActive ? s.itemActive : ""}`;
@@ -69,7 +63,7 @@ export function BottomBar() {
 
 			<MoreSheet
 				open={moreOpen}
-				items={moreItems}
+				items={NAV_MORE}
 				onClose={() => setMoreOpen(false)}
 			/>
 		</>

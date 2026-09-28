@@ -1,7 +1,7 @@
 import { createBrowserRouter, Navigate } from "react-router";
 import { NotFoundPage } from "@/pages/not-found";
 import { PageLoader } from "@/shared/ui-kit/feedback";
-import { Layout } from "@/widgets/layout";
+import { AccountLayout, Layout } from "@/widgets/layout";
 import {
 	authLoader,
 	guestLoader,
@@ -13,75 +13,88 @@ import { RootShell } from "./RootShell";
 const routeConfig = [
 	{
 		path: "/",
-		element: <Layout />,
 		loader: authLoader,
 		// Страницы разделов — ленивые: каждая в своём чанке, пока он грузится,
-		// в RootShell горит полоса прогресса, а Layout остаётся на месте.
+		// в RootShell горит полоса прогресса, а раскладка остаётся на месте.
 		// При первом заходе ждём authLoader и чанк за PageLoader'ом.
 		HydrateFallback: PageLoader,
 		children: [
-			{ index: true, element: <Navigate to="/сlipboard" replace /> },
 			{
-				path: "files",
-				lazy: async () => ({
-					Component: (await import("@/pages/fileshare")).FilesharePage,
-				}),
+				// Разделы приложения — с боковой и нижней панелями.
+				element: <Layout />,
+				children: [
+					{ index: true, element: <Navigate to="/сlipboard" replace /> },
+					{
+						path: "files",
+						lazy: async () => ({
+							Component: (await import("@/pages/fileshare")).FilesharePage,
+						}),
+					},
+					{
+						path: "сlipboard",
+						lazy: async () => ({
+							Component: (await import("@/pages/clipboard")).CipboardPage,
+						}),
+					},
+					{
+						path: "bookmarks",
+						lazy: async () => ({
+							Component: (await import("@/pages/bookmarks")).BookmarksPage,
+						}),
+					},
+					{
+						path: "calendar",
+						lazy: async () => ({
+							Component: (await import("@/pages/calendar")).CalendarPage,
+						}),
+					},
+					{
+						path: "tasks",
+						lazy: async () => ({
+							Component: (await import("@/pages/tasks")).TasksPage,
+						}),
+					},
+					{
+						path: "notes",
+						lazy: async () => ({
+							Component: (await import("@/pages/notes")).NotesPage,
+						}),
+					},
+					{
+						path: "chat",
+						lazy: async () => ({
+							Component: (await import("@/pages/chat")).ChatPage,
+						}),
+					},
+					{
+						path: "voice-rooms",
+						lazy: async () => ({
+							Component: (await import("@/pages/voice-rooms")).VoiceRoomsPage,
+						}),
+					},
+				],
 			},
 			{
-				path: "сlipboard",
-				lazy: async () => ({
-					Component: (await import("@/pages/clipboard")).CipboardPage,
-				}),
-			},
-			{
-				path: "bookmarks",
-				lazy: async () => ({
-					Component: (await import("@/pages/bookmarks")).BookmarksPage,
-				}),
-			},
-			{
-				path: "calendar",
-				lazy: async () => ({
-					Component: (await import("@/pages/calendar")).CalendarPage,
-				}),
-			},
-			{
-				path: "tasks",
-				lazy: async () => ({
-					Component: (await import("@/pages/tasks")).TasksPage,
-				}),
-			},
-			{
-				path: "notes",
-				lazy: async () => ({
-					Component: (await import("@/pages/notes")).NotesPage,
-				}),
-			},
-			{
-				path: "chat",
-				lazy: async () => ({
-					Component: (await import("@/pages/chat")).ChatPage,
-				}),
-			},
-			{
-				path: "voice-rooms",
-				lazy: async () => ({
-					Component: (await import("@/pages/voice-rooms")).VoiceRoomsPage,
-				}),
-			},
-			{
+				// Профиль — своя раскладка без разделов приложения. Админка
+				// открывается только отсюда: в навигации разделов её нет.
 				path: "profile",
-				lazy: async () => ({
-					Component: (await import("@/pages/profile")).ProfilePage,
-				}),
-			},
-			{
-				// Только модераторам: остальных moderatorLoader уводит на главную.
-				path: "admin/users",
-				loader: moderatorLoader,
-				lazy: async () => ({
-					Component: (await import("@/pages/admin-users")).AdminUsersPage,
-				}),
+				element: <AccountLayout />,
+				children: [
+					{
+						index: true,
+						lazy: async () => ({
+							Component: (await import("@/pages/profile")).ProfilePage,
+						}),
+					},
+					{
+						// Только модераторам: остальных moderatorLoader уводит в профиль.
+						path: "admin/users",
+						loader: moderatorLoader,
+						lazy: async () => ({
+							Component: (await import("@/pages/admin-users")).AdminUsersPage,
+						}),
+					},
+				],
 			},
 		],
 	},
