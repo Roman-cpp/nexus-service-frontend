@@ -17,7 +17,7 @@ export interface NavItem {
 const ITEMS = {
 	files: {
 		path: "/files",
-		label: "Файлы",
+		label: "Диск",
 		icon: (
 			<svg viewBox="0 0 16 16">
 				<rect x="2" y="2" width="5" height="5" rx="1" />
