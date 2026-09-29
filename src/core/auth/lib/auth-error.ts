@@ -24,6 +24,8 @@ export type AuthErrorCode =
 	| "validation_failed"
 	| "bad_request"
 	| "not_found"
+	| "qr_expired"
+	| "qr_state"
 	| "unknown";
 
 interface AuthErrorBody {
@@ -31,23 +33,30 @@ interface AuthErrorBody {
 	message?: string;
 }
 
-// auth-service отдаёт ошибку плоским объектом {code, message} — без обёртки
-// error/meta, которую используют другие сервисы.
-function errorBody(error: unknown): AuthErrorBody | null {
-	if (!isAxiosError(error)) return null;
-
-	const data = error.response?.data as AuthErrorBody | undefined;
+// auth-service отдаёт ошибку в обёртке {error: {code, message}, meta}, как
+// и остальные сервисы. Плоский {code, message} — прежний формат, до перехода
+// бэкенда на platform/httpx; разбирается на случай, если фронт выкатят
+// раньше бэкенда.
+export function errorBody(data: unknown): AuthErrorBody | null {
 	if (!data || typeof data !== "object") return null;
 
-	return data;
+	const nested = (data as { error?: unknown }).error;
+	if (nested && typeof nested === "object") return nested as AuthErrorBody;
+
+	return data as AuthErrorBody;
+}
+
+function responseErrorBody(error: unknown): AuthErrorBody | null {
+	if (!isAxiosError(error)) return null;
+	return errorBody(error.response?.data);
 }
 
 export function authErrorCode(error: unknown): AuthErrorCode {
-	return (errorBody(error)?.code as AuthErrorCode) ?? "unknown";
+	return (responseErrorBody(error)?.code as AuthErrorCode) ?? "unknown";
 }
 
 export function authErrorMessage(error: unknown, fallback: string): string {
-	return errorBody(error)?.message ?? fallback;
+	return responseErrorBody(error)?.message ?? fallback;
 }
 
 // Тексты для кодов, общих всем сценариям подтверждения. Держать их рядом
@@ -68,6 +77,8 @@ const CODE_MESSAGES: Partial<Record<AuthErrorCode, string>> = {
 	validation_failed: "Проверьте правильность заполнения полей.",
 	mail_delivery_failed:
 		"Не удалось отправить письмо. Попробуйте ещё раз через минуту.",
+	qr_expired: "QR-код устарел — обновите его на экране входа.",
+	qr_state: "Этот QR-код уже отсканирован другим аккаунтом.",
 };
 
 export function codeErrorMessage(error: unknown): string {

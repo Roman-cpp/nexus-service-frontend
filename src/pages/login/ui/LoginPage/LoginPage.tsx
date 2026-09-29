@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { changeInitialPasswordApi, loginApi } from "@/core/auth/api/login-api";
 import { resendMfaApi, verifyMfaApi } from "@/core/auth/api/mfa-api";
 import { resendCodeApi } from "@/core/auth/api/resend-code-api";
@@ -9,6 +9,8 @@ import type { CodeChallenge } from "@/core/auth/model/auth.type";
 import { useSessionStore } from "@/core/auth/store/useSessionStore";
 import { actionSetAuth } from "@/core/auth/store/useSessionStore.actions";
 import { CodeConfirmForm } from "@/features/auth/confirm-code";
+import { QrLoginPanel } from "@/features/auth/qr-login";
+import { safeNextPath } from "@/shared/lib";
 import {
 	AuthError,
 	AuthForm,
@@ -66,12 +68,19 @@ export function LoginPage() {
 	const [error, setError] = useState<string | null>(null);
 	const [submitting, setSubmitting] = useState(false);
 
+	// Вход по QR вместо пароля — только на этом экране, до второго шага.
+	const [qrMode, setQrMode] = useState(false);
+
 	const setAuth = useSessionStore(actionSetAuth);
 	const navigate = useNavigate();
+	// Куда вернуть после входа: например, к подтверждению QR на телефоне,
+	// если сессия там истекла.
+	const [searchParams] = useSearchParams();
+	const afterLogin = safeNextPath(searchParams.get("next")) ?? AFTER_LOGIN;
 
 	const finish = (user: Parameters<typeof setAuth>[0]) => {
 		setAuth(user);
-		navigate(AFTER_LOGIN, { replace: true });
+		navigate(afterLogin, { replace: true });
 	};
 
 	const handleSubmit = async (event: FormEvent) => {
@@ -262,6 +271,23 @@ export function LoginPage() {
 		);
 	}
 
+	if (qrMode) {
+		return (
+			<AuthShell
+				title="Вход по QR-коду"
+				subtitle="Отсканируйте код телефоном, на котором вы уже вошли"
+			>
+				<QrLoginPanel onSuccess={finish} />
+
+				<div className={s.secondary}>
+					<AuthTextButton onClick={() => setQrMode(false)}>
+						Войти по паролю
+					</AuthTextButton>
+				</div>
+			</AuthShell>
+		);
+	}
+
 	// Ссылок на регистрацию и восстановление пароля нет: оба экрана отключены
 	// (см. router.tsx), и ссылки вели бы на заглушку.
 	return (
@@ -296,6 +322,17 @@ export function LoginPage() {
 
 				<AuthSubmit loading={submitting}>Войти</AuthSubmit>
 			</AuthForm>
+
+			<div className={s.secondary}>
+				<AuthTextButton
+					onClick={() => {
+						setError(null);
+						setQrMode(true);
+					}}
+				>
+					Войти по QR-коду
+				</AuthTextButton>
+			</div>
 		</AuthShell>
 	);
 }

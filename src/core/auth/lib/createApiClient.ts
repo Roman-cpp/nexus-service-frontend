@@ -4,6 +4,7 @@ import {
 	logSuccessfulResponse,
 } from "../../http-client/axios-client/lib/axios-dev-logger";
 import { refreshTokenApi } from "../api/refresh-token-api";
+import { errorBody } from "./auth-error";
 import { clearSession } from "./clearSession";
 
 declare module "axios" {
@@ -46,6 +47,11 @@ const NO_REFRESH_PATHS = [
 	"/auth/password/forgot",
 	"/auth/password/reset",
 	"/auth/password/initial",
+	// QR-вход со стороны компьютера: сессии нет, опознание по qr_login-куке.
+	// Сканирование и подтверждение с телефона идут внутри сессии и рефрешатся
+	// как обычно.
+	"/auth/qr/start",
+	"/auth/qr/complete",
 ];
 
 /**
@@ -56,8 +62,7 @@ const NO_REFRESH_PATHS = [
 function shouldRefresh(url: string | undefined, data: unknown): boolean {
 	if (url && NO_REFRESH_PATHS.some((path) => url.includes(path))) return false;
 
-	const code = (data as { code?: unknown } | undefined)?.code;
-	return code !== "invalid_credentials";
+	return errorBody(data)?.code !== "invalid_credentials";
 }
 
 /**

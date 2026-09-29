@@ -4,6 +4,14 @@ export { changeInitialPasswordApi, loginApi } from "./api/login-api";
 export { logoutApi } from "./api/logout-api";
 export { resendMfaApi, verifyMfaApi } from "./api/mfa-api";
 export { forgotPasswordApi, resetPasswordApi } from "./api/password-reset-api";
+export {
+	approveQrLoginApi,
+	completeQrLoginApi,
+	openQrLoginEvents,
+	rejectQrLoginApi,
+	scanQrLoginApi,
+	startQrLoginApi,
+} from "./api/qr-login-api";
 export { registerApi } from "./api/register-api";
 export { resendCodeApi } from "./api/resend-code-api";
 export {
@@ -23,7 +31,13 @@ export { createApiClient } from "./lib/createApiClient";
 export { isAuth } from "./lib/isAuth";
 export { loadSession } from "./lib/loadSession";
 export { useResendCountdown } from "./lib/useResendCountdown";
-export type { CodeChallenge, LoginOutcome } from "./model/auth.type";
+export type {
+	CodeChallenge,
+	LoginOutcome,
+	QrLoginRequester,
+	QrLoginStatus,
+	QrLoginTicket,
+} from "./model/auth.type";
 export type { User, UserRole } from "./model/user.type";
 
 // store

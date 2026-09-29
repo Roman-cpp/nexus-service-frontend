@@ -1,0 +1,39 @@
+.panel {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 16px;
+	margin-bottom: 20px;
+	text-align: center;
+}
+
+/* QR всегда тёмный на белом, в том числе в тёмной теме: инвертированный код
+   читают не все камеры. */
+.code {
+	display: flex;
+	padding: 8px;
+	border: 1px solid var(--border-md);
+	border-radius: var(--radius-sm);
+	background: #fff;
+	transition: opacity var(--t-enter);
+}
+
+.codeScanned {
+	opacity: 0.35;
+}
+
+.placeholder {
+	width: 218px;
+	height: 218px;
+	border: 1px solid var(--border-md);
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+}
+
+.hint {
+	max-width: 300px;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--text-muted);
+	text-wrap: pretty;
+}
