@@ -1,0 +1,1 @@
+export { QrLoginConfirm } from "./QrLoginConfirm";

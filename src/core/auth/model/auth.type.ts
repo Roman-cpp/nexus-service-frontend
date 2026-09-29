@@ -18,3 +18,31 @@ export interface CodeChallenge {
 export type LoginOutcome =
 	| { mfaRequired: false; user: User }
 	| { mfaRequired: true; challenge: CodeChallenge };
+
+/**
+ * Этап заявки на вход по QR-коду, как его видит компьютер. Приходит в потоке
+ * /auth/qr/events; approved, rejected и expired — окончательные.
+ */
+export type QrLoginStatus =
+	| "pending"
+	| "scanned"
+	| "approved"
+	| "rejected"
+	| "expired";
+
+/** Заявка, заведённая компьютером: id уходит в QR, секрет — в httpOnly-куку. */
+export interface QrLoginTicket {
+	id: string;
+	expiresAt: Date;
+}
+
+/**
+ * Кто просит вход — показывается на телефоне перед подтверждением. По этим
+ * данным пользователь отличает свой компьютер от чужого, подсунувшего ему QR.
+ */
+export interface QrLoginRequester {
+	ip: string;
+	userAgent: string;
+	createdAt: Date;
+	expiresAt: Date;
+}

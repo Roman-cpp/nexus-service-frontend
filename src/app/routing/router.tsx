@@ -7,6 +7,7 @@ import {
 	guestLoader,
 	moderatorLoader,
 	optionalSessionLoader,
+	qrConfirmLoader,
 } from "./loaders";
 import { RootShell } from "./RootShell";
 
@@ -144,6 +145,17 @@ const routeConfig = [
 		HydrateFallback: PageLoader,
 		lazy: async () => ({
 			Component: (await import("@/pages/room")).RoomPage,
+		}),
+	},
+	{
+		// Подтверждение входа по QR — открывается на телефоне по ссылке из
+		// QR-кода. Сосед корневого роута: внутри он получил бы раскладку
+		// разделов, а экрану подтверждения нужна карточка, как у входа.
+		path: "qr/:id",
+		loader: qrConfirmLoader,
+		HydrateFallback: PageLoader,
+		lazy: async () => ({
+			Component: (await import("@/pages/qr-confirm")).QrConfirmPage,
 		}),
 	},
 	{
