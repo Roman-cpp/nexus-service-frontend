@@ -5,6 +5,7 @@ import {
 	ContextMenu,
 	type ContextMenuAnchor,
 } from "@roman-cpp/nexus-ui-kit";
+import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import type { Catalog } from "@/entities/fileshares/catalog";
@@ -18,6 +19,7 @@ import {
 	isImageFile,
 	isJsonFile,
 	isMarkdownFile,
+	fileshareKeys,
 	isPdfFile,
 	isTextFile,
 	useFileshareStore,
@@ -207,6 +209,7 @@ interface MenuState {
 }
 
 export function FilesharePage() {
+	const queryClient = useQueryClient();
 	const [searchParams, setSearchParams] = useSearchParams();
 	const catalogId = searchParams.get("catalogId");
 
@@ -350,7 +353,12 @@ export function FilesharePage() {
 		if (pendingDelete.kind === "file") {
 			deleteFileshare(pendingDelete.id);
 		} else {
-			deleteCatalog(pendingDelete.id);
+			// Каталог удаляется со всем содержимым — списки файлов тоже
+			// устарели, а не только список каталогов.
+			deleteCatalog(pendingDelete.id, {
+				onSuccess: () =>
+					queryClient.invalidateQueries({ queryKey: fileshareKeys.lists() }),
+			});
 		}
 		setSelectedId(null);
 		setPendingDelete(null);
@@ -735,9 +743,11 @@ export function FilesharePage() {
 						: "Удалить файл?"
 				}
 				description={
-					pendingDelete
-						? `«${pendingDelete.name}» будет удалён безвозвратно.`
-						: undefined
+					pendingDelete?.kind === "folder"
+						? `Каталог «${pendingDelete.name}» будет удалён безвозвратно вместе со всем содержимым — вложенными каталогами и файлами.`
+						: pendingDelete
+							? `«${pendingDelete.name}» будет удалён безвозвратно.`
+							: undefined
 				}
 				onConfirm={confirmDelete}
 				onCancel={() => setPendingDelete(null)}
