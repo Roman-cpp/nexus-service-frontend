@@ -14,5 +14,7 @@ export function mapAdminUser(payload: AdminUserPayload): AdminUser {
 		mustChangePassword: payload.must_change_password,
 		createdBy: payload.created_by,
 		createdAt: payload.created_at,
+		deletedAt: payload.deleted_at ?? null,
+		restoreAvailableUntil: payload.restore_available_until ?? null,
 	};
 }

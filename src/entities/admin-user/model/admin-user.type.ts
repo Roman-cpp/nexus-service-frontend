@@ -19,7 +19,14 @@ export interface AdminUser {
 	createdBy: string | null;
 	/** ISO-строка. */
 	createdAt: string;
+	/** ISO-строка; null — аккаунт не удалён. */
+	deletedAt: string | null;
+	/** ISO-строка: до этого момента удалённый аккаунт можно вернуть. */
+	restoreAvailableUntil: string | null;
 }
+
+/** Какой список показывает админка: живые аккаунты или удалённые. */
+export type AdminUserStatus = "active" | "deleted";
 
 export interface AdminUserList {
 	users: AdminUser[];

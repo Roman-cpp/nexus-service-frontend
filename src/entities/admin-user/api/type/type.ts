@@ -12,6 +12,8 @@ export interface AdminUserPayload {
 	must_change_password: boolean;
 	created_by: string | null;
 	created_at: string;
+	deleted_at: string | null;
+	restore_available_until: string | null;
 }
 
 export interface AdminUserListPayload {
