@@ -26,6 +26,9 @@ export type AuthErrorCode =
 	| "not_found"
 	| "qr_expired"
 	| "qr_state"
+	| "protected_account"
+	| "account_not_deleted"
+	| "restore_expired"
 	| "unknown";
 
 interface AuthErrorBody {
@@ -79,6 +82,10 @@ const CODE_MESSAGES: Partial<Record<AuthErrorCode, string>> = {
 		"Не удалось отправить письмо. Попробуйте ещё раз через минуту.",
 	qr_expired: "QR-код устарел — обновите его на экране входа.",
 	qr_state: "Этот QR-код уже отсканирован другим аккаунтом.",
+	protected_account: "Свой аккаунт и аккаунты модераторов удалить нельзя.",
+	account_not_deleted:
+		"Аккаунт не удалён — навсегда удаляются только уже удалённые.",
+	restore_expired: "Срок восстановления аккаунта истёк.",
 };
 
 export function codeErrorMessage(error: unknown): string {

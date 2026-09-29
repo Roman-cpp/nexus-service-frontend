@@ -12,7 +12,12 @@ export async function listAdminUsersApi(
 	const result = await axiosClientAuth.get<
 		HttpSuccessResponse<AdminUserListPayload>
 	>("/admin/users", {
-		params: { q: params?.query, limit: params?.limit, offset: params?.offset },
+		params: {
+			q: params?.query,
+			status: params?.status,
+			limit: params?.limit,
+			offset: params?.offset,
+		},
 	});
 
 	const payload = result.data.data;

@@ -1,4 +1,5 @@
 import type { UserRole } from "@/core/auth";
+import type { AdminUserStatus } from "./admin-user.type";
 
 export interface CreateAdminUserDTO {
 	email: string;
@@ -10,6 +11,7 @@ export interface CreateAdminUserDTO {
 
 export interface ListAdminUsersParams {
 	query?: string;
+	status?: AdminUserStatus;
 	limit?: number;
 	offset?: number;
 }

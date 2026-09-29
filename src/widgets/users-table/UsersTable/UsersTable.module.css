@@ -202,3 +202,37 @@
 	color: var(--text-faint);
 	font-size: 12px;
 }
+
+.thPlain {
+	padding: 10px 14px;
+}
+
+.actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 6px;
+}
+
+.actionBtn {
+	padding: 4px 10px;
+	background: transparent;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	color: var(--text-muted);
+	font-family: var(--font);
+	font-size: 12px;
+	cursor: pointer;
+	transition:
+		border-color var(--t-base),
+		color var(--t-base);
+}
+
+.actionBtn:hover {
+	border-color: var(--accent);
+	color: var(--text);
+}
+
+.actionDanger:hover {
+	border-color: var(--danger);
+	color: var(--danger);
+}
