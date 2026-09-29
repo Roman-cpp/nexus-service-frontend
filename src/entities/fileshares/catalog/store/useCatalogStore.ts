@@ -101,7 +101,7 @@ export const useCatalogStore = ({ parentId }: UseCatalogStoreParams) => {
 		onError: () => {
 			toast({
 				title: "Не удалось удалить каталог",
-				description: "Каталог не пуст",
+				description: "Попробуйте ещё раз.",
 				variant: "error",
 			});
 		},
