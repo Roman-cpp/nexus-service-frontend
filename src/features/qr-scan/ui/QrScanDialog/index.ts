@@ -1,0 +1,1 @@
+export { QrScanDialog } from "./QrScanDialog";

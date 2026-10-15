@@ -1,0 +1,83 @@
+.body {
+	font-family: var(--font);
+	gap: 12px;
+	padding: 16px;
+}
+
+.domain {
+	margin: 0;
+	font-size: 13px;
+	color: var(--text-muted);
+}
+
+.domain strong {
+	color: var(--text);
+	font-weight: 600;
+}
+
+/* Адрес целиком и моноширинно: подменённые символы и длинный хвост ссылки
+   должны быть видны, а не спрятаны многоточием. */
+.value {
+	max-height: 160px;
+	overflow-y: auto;
+	padding: 10px 12px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	background: var(--surface2);
+	font-family: var(--mono);
+	font-size: 12.5px;
+	line-height: 1.5;
+	color: var(--text);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	user-select: text;
+}
+
+.open {
+	height: 40px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--radius-sm);
+	background: var(--accent);
+	color: var(--on-accent);
+	font-size: 14px;
+	font-weight: 500;
+	text-decoration: none;
+	transition: background var(--t-base);
+}
+
+.open:hover {
+	background: var(--accent-dark);
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.action {
+	flex: 1 1 0;
+	min-width: 110px;
+	height: 36px;
+	padding: 0 12px;
+	border: 1px solid var(--border-md);
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+	color: var(--text);
+	font-family: var(--font);
+	font-size: 13px;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: background var(--t-base);
+}
+
+.action:hover:not(:disabled) {
+	background: var(--surface2);
+}
+
+.action:disabled {
+	color: var(--text-muted);
+	cursor: default;
+}

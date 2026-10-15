@@ -10,6 +10,7 @@ import { selectUser } from "@/core/auth/store/useSessionStore.selectors";
 import { TwoFactorSettings } from "@/features/auth/two-factor";
 import { ExportBookmarksButton } from "@/features/bookmark/export-bookmarks";
 import { ImportBookmarksButton } from "@/features/bookmark/import-bookmarks";
+import { QrScanButton } from "@/widgets/qr-scanner";
 import s from "./ProfilePage.module.css";
 
 export function ProfilePage() {
@@ -68,6 +69,20 @@ export function ProfilePage() {
 						onUserChange={setUser}
 						buttonClassName={s.actionBtn}
 					/>
+				</div>
+			</div>
+
+			<div className={s.sectionLabel}>QR-код</div>
+
+			<div className={s.card}>
+				<div className={s.row}>
+					<div className={s.rowText}>
+						<div className={s.rowTitle}>Сканер QR-кодов</div>
+						<div className={s.rowSub}>
+							Подтвердить вход на компьютере или открыть ссылку из QR
+						</div>
+					</div>
+					<QrScanButton className={s.actionBtn} />
 				</div>
 			</div>
 
