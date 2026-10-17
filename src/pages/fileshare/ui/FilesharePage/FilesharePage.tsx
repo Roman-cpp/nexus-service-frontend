@@ -14,12 +14,12 @@ import type { FileShareListItem } from "@/entities/fileshares/file";
 import {
 	createTextFile,
 	downloadFileshareApi,
+	fileshareKeys,
 	isBinaryFile,
 	isCodeFile,
 	isImageFile,
 	isJsonFile,
 	isMarkdownFile,
-	fileshareKeys,
 	isPdfFile,
 	isTextFile,
 	useFileshareStore,
@@ -39,7 +39,6 @@ import {
 	CreateCatalogModal,
 	CreateTextFileModal,
 	copyFileshareLink,
-	downloadAllFileshares,
 	EditContentModal,
 	FileDropZone,
 	ImagePreviewModal,
@@ -268,7 +267,6 @@ export function FilesharePage() {
 	const [mediaPreview, setMediaPreview] = useState<MediaPreviewTarget | null>(
 		null,
 	);
-	const [isDownloadingArchive, setIsDownloadingArchive] = useState(false);
 
 	/**
 	 * У markdown, картинок, PDF, видео и аудио своя модалка. Всё остальное
@@ -403,15 +401,6 @@ export function FilesharePage() {
 		);
 	}
 
-	async function handleDownloadAll() {
-		setIsDownloadingArchive(true);
-		try {
-			await downloadAllFileshares();
-		} finally {
-			setIsDownloadingArchive(false);
-		}
-	}
-
 	const isEmpty = currentFolders.length === 0 && currentFiles.length === 0;
 
 	return (
@@ -486,28 +475,6 @@ export function FilesharePage() {
 							<path d="M8 7.5v4M6 9.5h4" />
 						</svg>
 						Новый каталог
-					</button>
-
-					<button
-						className={s.newFolderBtn}
-						onClick={handleDownloadAll}
-						disabled={isDownloadingArchive}
-						title="Скачать все файлы из всех каталогов одним ZIP-архивом"
-						type="button"
-					>
-						<svg
-							viewBox="0 0 16 16"
-							fill="none"
-							stroke="currentColor"
-							strokeWidth="1.6"
-							strokeLinecap="round"
-							strokeLinejoin="round"
-							width="14"
-							height="14"
-						>
-							<path d="M8 10.5V3M4.5 7L8 10.5 11.5 7M3 13h10" />
-						</svg>
-						{isDownloadingArchive ? "Скачиваю…" : "Скачать всё"}
 					</button>
 				</div>
 

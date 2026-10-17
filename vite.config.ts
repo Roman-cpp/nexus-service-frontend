@@ -70,6 +70,9 @@ export default defineConfig(({ mode }) => {
 					// проекта — и API, и скачивание с предпросмотром файлов — идут под
 					// /api (см. VITE_SERVICE_*), поэтому одного правила достаточно.
 					navigateFallbackDenylist: [/^\/api/],
+					// Обработчики push и клика по уведомлению (напоминания о
+					// мероприятиях). Лежат в public/, workbox их только подключает.
+					importScripts: ["push-sw.js"],
 				},
 			}),
 		],

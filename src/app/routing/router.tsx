@@ -68,6 +68,42 @@ const routeConfig = [
 						}),
 					},
 					{
+						path: "events",
+						lazy: async () => ({
+							Component: (await import("@/pages/events")).EventsPage,
+						}),
+					},
+					{
+						path: "events/:id",
+						lazy: async () => ({
+							Component: (await import("@/pages/event")).EventPage,
+						}),
+					},
+					{
+						path: "contacts",
+						lazy: async () => ({
+							Component: (await import("@/pages/contacts")).ContactsPage,
+						}),
+					},
+					{
+						path: "contacts/:id",
+						lazy: async () => ({
+							Component: (await import("@/pages/contact")).ContactPage,
+						}),
+					},
+					{
+						path: "companies",
+						lazy: async () => ({
+							Component: (await import("@/pages/companies")).CompaniesPage,
+						}),
+					},
+					{
+						path: "companies/:id",
+						lazy: async () => ({
+							Component: (await import("@/pages/company")).CompanyPage,
+						}),
+					},
+					{
 						path: "voice-rooms",
 						lazy: async () => ({
 							Component: (await import("@/pages/voice-rooms")).VoiceRoomsPage,

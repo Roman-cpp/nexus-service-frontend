@@ -98,6 +98,39 @@ const ITEMS = {
 			</svg>
 		),
 	},
+	events: {
+		path: "/events",
+		label: "Мероприятия",
+		icon: (
+			<svg viewBox="0 0 16 16">
+				<rect x="2" y="3" width="12" height="11" rx="1" />
+				<path d="M2 6.5h12M5.5 2v2.5M10.5 2v2.5" />
+				<path d="M8 8.5l.8 1.6 1.7.2-1.2 1.2.3 1.7L8 12.4l-1.6.8.3-1.7-1.2-1.2 1.7-.2z" />
+			</svg>
+		),
+	},
+	contacts: {
+		path: "/contacts",
+		label: "Контакты",
+		icon: (
+			<svg viewBox="0 0 16 16">
+				<rect x="2.5" y="2" width="11" height="12" rx="1.5" />
+				<circle cx="8" cy="6.5" r="2" />
+				<path d="M4.8 11.5c.5-1.5 1.7-2.3 3.2-2.3s2.7.8 3.2 2.3" />
+			</svg>
+		),
+	},
+	companies: {
+		path: "/companies",
+		label: "Компании",
+		icon: (
+			<svg viewBox="0 0 16 16">
+				<path d="M2.5 14V3.5a1 1 0 011-1h5a1 1 0 011 1V14" />
+				<path d="M9.5 6.5h3a1 1 0 011 1V14M1.5 14h13" />
+				<path d="M4.5 5h2M4.5 7.5h2M4.5 10h2M11 9h.5M11 11.5h.5" />
+			</svg>
+		),
+	},
 } satisfies Record<string, NavItem>;
 
 /** Разделы, которыми уже можно пользоваться. */
@@ -106,6 +139,9 @@ export const NAV_READY: NavItem[] = [
 	ITEMS.clipboard,
 	ITEMS.bookmarks,
 	ITEMS.notes,
+	ITEMS.events,
+	ITEMS.contacts,
+	ITEMS.companies,
 ];
 
 /**

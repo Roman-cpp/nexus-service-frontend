@@ -1,0 +1,264 @@
+.back {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-bottom: 14px;
+	font-size: 13px;
+	color: var(--text-muted);
+	text-decoration: none;
+}
+
+.back:hover {
+	color: var(--accent);
+}
+
+.back svg {
+	width: 14px;
+	height: 14px;
+	stroke: currentColor;
+	fill: none;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.emptyState {
+	padding: 32px 24px;
+	text-align: center;
+	color: var(--text-faint);
+	font-size: 13px;
+	background: var(--surface);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+}
+
+.card,
+.noteCard {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+	margin-bottom: 16px;
+}
+
+.card {
+	padding: 18px 20px;
+}
+
+.titleRow {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.title {
+	margin: 0;
+	font-size: 20px;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	color: var(--text);
+	overflow-wrap: anywhere;
+}
+
+.titleCancelled {
+	text-decoration: line-through;
+	color: var(--text-faint);
+}
+
+.titleActions {
+	display: flex;
+	gap: 6px;
+	flex-shrink: 0;
+}
+
+.btn {
+	height: 30px;
+	padding: 0 12px;
+	border: 1px solid var(--border-md);
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+	font-family: var(--font);
+	font-size: 12.5px;
+	color: var(--text-muted);
+	cursor: pointer;
+	transition:
+		border-color var(--t-base),
+		color var(--t-base);
+}
+
+.btn:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+.btnDanger:hover {
+	border-color: var(--danger);
+	color: var(--danger);
+}
+
+.facts {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 6px 14px;
+	margin: 14px 0 16px;
+	font-size: 13.5px;
+}
+
+.facts dt {
+	color: var(--text-faint);
+}
+
+.facts dd {
+	margin: 0;
+	color: var(--text);
+	overflow-wrap: anywhere;
+}
+
+.mapLink {
+	margin-left: 10px;
+	font-size: 12.5px;
+	color: var(--accent);
+	white-space: nowrap;
+}
+
+.statuses {
+	/* fieldset: снимаем рамку и отступы по умолчанию */
+	border: none;
+	margin: 0;
+	padding: 0;
+	min-width: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.statusChip {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	color: var(--text-muted);
+	border-radius: 999px;
+	padding: 5px 12px;
+	font-family: var(--font);
+	font-size: 12px;
+	font-weight: 500;
+	cursor: pointer;
+	transition:
+		background 0.15s,
+		color 0.15s,
+		border-color 0.15s;
+}
+
+.statusChip:hover {
+	border-color: var(--accent);
+	color: var(--text);
+}
+
+.statusChipActive,
+.statusChipActive:hover {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: #fff;
+}
+
+.reminders {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin-top: 16px;
+	padding-top: 14px;
+	border-top: 1px solid var(--border);
+}
+
+.remindersRow {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.remindersLabel {
+	font-size: 13px;
+	color: var(--text-faint);
+}
+
+.reminderChip {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	background: var(--surface);
+	border: 1px dashed var(--border-md);
+	color: var(--text-muted);
+	border-radius: 999px;
+	padding: 4px 11px;
+	font-family: var(--font);
+	font-size: 12px;
+	cursor: pointer;
+	transition:
+		background 0.15s,
+		color 0.15s,
+		border-color 0.15s;
+}
+
+.reminderChip:hover:not(:disabled) {
+	border-color: var(--accent);
+	color: var(--text);
+}
+
+.reminderChip:disabled {
+	cursor: progress;
+}
+
+.reminderChipActive,
+.reminderChipActive:hover:not(:disabled) {
+	border-style: solid;
+	border-color: var(--accent);
+	background: var(--accent-light);
+	color: var(--accent-dark);
+}
+
+.reminderChip svg {
+	width: 12px;
+	height: 12px;
+	stroke: currentColor;
+	fill: none;
+	stroke-width: 1.6;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.noteCard {
+	overflow: hidden;
+}
+
+.noteHeader {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 10px 16px;
+	border-bottom: 1px solid var(--border);
+}
+
+.noteTitle {
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--text);
+}
+
+.saveState {
+	font-size: 12px;
+	color: var(--text-faint);
+}
+
+@media (max-width: 640px) {
+	.card {
+		padding: 14px;
+	}
+	.titleRow {
+		flex-direction: column;
+		gap: 10px;
+	}
+	.title {
+		font-size: 18px;
+	}
+}

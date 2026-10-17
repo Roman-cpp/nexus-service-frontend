@@ -1,0 +1,257 @@
+/* Каналы связи: редакторы формы и строки просмотра карточки. */
+
+.group {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	border: none;
+	min-width: 0;
+	font-family: var(--font);
+}
+
+.groupTitle {
+	padding: 0;
+	margin-bottom: 2px;
+	font-size: 11px;
+	font-weight: 500;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+
+.channel {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.channelRow {
+	display: flex;
+	gap: 6px;
+	min-width: 0;
+}
+
+.labelInput,
+.valueInput,
+.tagInput {
+	height: 36px;
+	padding: 0 10px;
+	border: 1px solid var(--border-md);
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+	font-family: var(--font);
+	font-size: 13.5px;
+	color: var(--text);
+	outline: none;
+	transition: border-color var(--t-base);
+	min-width: 0;
+}
+
+.labelInput:focus,
+.valueInput:focus {
+	border-color: var(--accent);
+}
+
+.labelInput {
+	width: 130px;
+	flex-shrink: 0;
+	color: var(--text-muted);
+}
+
+.valueInput {
+	flex: 1;
+	width: 100%;
+}
+
+.remove {
+	width: 36px;
+	height: 36px;
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: none;
+	border-radius: var(--radius-sm);
+	background: transparent;
+	cursor: pointer;
+}
+
+.remove:hover {
+	background: var(--surface2);
+}
+
+.remove svg {
+	width: 13px;
+	height: 13px;
+	stroke: var(--text-faint);
+	fill: none;
+	stroke-width: 2;
+	stroke-linecap: round;
+}
+
+.remove:hover svg {
+	stroke: var(--danger);
+}
+
+.addBtn {
+	align-self: flex-start;
+	border: none;
+	background: transparent;
+	padding: 2px 0;
+	font-family: var(--font);
+	font-size: 12.5px;
+	color: var(--accent);
+	cursor: pointer;
+}
+
+.addBtn:hover {
+	text-decoration: underline;
+}
+
+.tags {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	min-height: 36px;
+	padding: 4px 6px;
+	border: 1px solid var(--border-md);
+	border-radius: var(--radius-sm);
+}
+
+.tags:focus-within {
+	border-color: var(--accent);
+}
+
+.tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 3px 4px 3px 10px;
+	border-radius: 999px;
+	background: var(--accent-light);
+	color: var(--accent-dark);
+	font-size: 12px;
+}
+
+.tagRemove {
+	border: none;
+	background: transparent;
+	color: inherit;
+	font-size: 14px;
+	line-height: 1;
+	padding: 0 4px;
+	cursor: pointer;
+	opacity: 0.6;
+}
+
+.tagRemove:hover {
+	opacity: 1;
+}
+
+.tags .tagInput {
+	flex: 1;
+	min-width: 120px;
+	height: 28px;
+	border: none;
+	padding: 0 4px;
+}
+
+.error {
+	margin: 0;
+	font-size: 12px;
+	color: var(--danger);
+}
+
+/* ── Строки просмотра ── */
+
+.list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 8px 0;
+	border-bottom: 1px solid var(--border);
+	font-size: 13.5px;
+}
+
+.item:last-child {
+	border-bottom: none;
+}
+
+.itemLabel {
+	width: 110px;
+	flex-shrink: 0;
+	color: var(--text-faint);
+	font-size: 12.5px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.itemValue {
+	flex: 1;
+	min-width: 0;
+	color: var(--text);
+	overflow-wrap: anywhere;
+}
+
+.itemValue a {
+	color: var(--text);
+	text-decoration: none;
+}
+
+.itemValue a:hover {
+	color: var(--accent);
+	text-decoration: underline;
+}
+
+.itemValue .itemAction {
+	margin-left: 10px;
+	font-size: 12.5px;
+	color: var(--accent);
+	white-space: nowrap;
+}
+
+.copyBtn {
+	width: 30px;
+	height: 30px;
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border: none;
+	border-radius: var(--radius-sm);
+	background: transparent;
+	cursor: pointer;
+}
+
+.copyBtn:hover {
+	background: var(--surface2);
+}
+
+.copyBtn svg {
+	width: 14px;
+	height: 14px;
+	stroke: var(--text-faint);
+	fill: none;
+	stroke-width: 1.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+@media (max-width: 640px) {
+	.labelInput {
+		width: 104px;
+	}
+	.itemLabel {
+		width: 84px;
+	}
+}

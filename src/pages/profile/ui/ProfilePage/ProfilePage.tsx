@@ -10,6 +10,8 @@ import { selectUser } from "@/core/auth/store/useSessionStore.selectors";
 import { TwoFactorSettings } from "@/features/auth/two-factor";
 import { ExportBookmarksButton } from "@/features/bookmark/export-bookmarks";
 import { ImportBookmarksButton } from "@/features/bookmark/import-bookmarks";
+import { DownloadArchiveButton } from "@/features/fileshare";
+import { PushSettings } from "@/features/push-notifications";
 import s from "./ProfilePage.module.css";
 
 export function ProfilePage() {
@@ -71,18 +73,21 @@ export function ProfilePage() {
 				</div>
 			</div>
 
+			<div className={s.sectionLabel}>Уведомления</div>
+
+			<div className={s.card}>
+				<PushSettings
+					rowClassName={s.row}
+					textClassName={s.rowText}
+					titleClassName={s.rowTitle}
+					subClassName={s.rowSub}
+					buttonClassName={s.actionBtn}
+				/>
+			</div>
+
 			<div className={s.sectionLabel}>Закладки</div>
 
 			<div className={s.card}>
-				<div className={s.row}>
-					<div className={s.rowText}>
-						<div className={s.rowTitle}>Экспорт в JSON</div>
-						<div className={s.rowSub}>
-							Скачать все закладки и каталоги файлом
-						</div>
-					</div>
-					<ExportBookmarksButton className={s.actionBtn} />
-				</div>
 				<div className={s.row}>
 					<div className={s.rowText}>
 						<div className={s.rowTitle}>Импорт из JSON</div>
@@ -91,6 +96,30 @@ export function ProfilePage() {
 						</div>
 					</div>
 					<ImportBookmarksButton className={s.actionBtn} />
+				</div>
+			</div>
+
+			<div className={s.sectionLabel}>Выгрузка</div>
+
+			<div className={s.card}>
+				<div className={s.row}>
+					<div className={s.rowText}>
+						<div className={s.rowTitle}>Закладки</div>
+						<div className={s.rowSub}>
+							Все закладки и каталоги одним файлом JSON — его можно загрузить
+							обратно в разделе «Закладки» выше
+						</div>
+					</div>
+					<ExportBookmarksButton className={s.actionBtn} />
+				</div>
+				<div className={s.row}>
+					<div className={s.rowText}>
+						<div className={s.rowTitle}>Диск</div>
+						<div className={s.rowSub}>
+							Все файлы из всех каталогов одним ZIP-архивом, с папками
+						</div>
+					</div>
+					<DownloadArchiveButton className={s.actionBtn} />
 				</div>
 			</div>
 

@@ -1,0 +1,58 @@
+.wrap {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	flex-shrink: 0;
+}
+
+.btn {
+	position: relative;
+	padding: 0;
+	border: none;
+	background: transparent;
+	border-radius: 22%;
+	cursor: pointer;
+	line-height: 0;
+}
+
+.overlay {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 22%;
+	background: rgba(0, 0, 0, 0.45);
+	color: #fff;
+	font-size: 22px;
+	line-height: 1;
+	opacity: 0;
+	transition: opacity var(--t-base);
+}
+
+.btn:hover .overlay,
+.btn:focus-visible .overlay,
+.overlayBusy {
+	opacity: 1;
+}
+
+.remove {
+	border: none;
+	background: transparent;
+	font-family: var(--font);
+	font-size: 12px;
+	color: var(--text-faint);
+	cursor: pointer;
+}
+
+.remove:hover {
+	color: var(--danger);
+}
+
+@media (hover: none) {
+	.overlay {
+		opacity: 0.7;
+		background: rgba(0, 0, 0, 0.25);
+	}
+}

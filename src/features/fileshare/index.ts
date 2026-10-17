@@ -1,11 +1,17 @@
 export { copyFileshareLink } from "./copy-link";
 export { CreateCatalogModal } from "./create-catalog";
 export { CreateTextFileModal } from "./create-text-file";
-export { downloadAllFileshares } from "./download-archive";
+export {
+	DownloadArchiveButton,
+	downloadAllFileshares,
+} from "./download-archive";
 export type { EditContentTarget } from "./edit-content";
 export { EditContentModal } from "./edit-content";
 export type { MoveEntryTarget } from "./move-entry";
 export { MoveEntryModal } from "./move-entry";
+export { DiskFilePicker } from "./pick-file";
+export type { PreviewableFile } from "./preview-file";
+export { FilePreview } from "./preview-file";
 export type { ImagePreviewTarget } from "./preview-image";
 export { ImagePreviewModal } from "./preview-image";
 export type { JsonPreviewTarget } from "./preview-json";
