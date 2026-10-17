@@ -18,6 +18,9 @@ interface Props {
 	groups: Group[];
 	/** Каталог, выбранный на странице: подставляется в форму */
 	defaultGroupId?: string | null;
+	/** Ссылка и название, с которыми форма открывается, — например, из QR-кода */
+	defaultUrl?: string;
+	defaultTitle?: string;
 	isPending?: boolean;
 	onSubmit: (dto: CreateBookmarkDTO) => void;
 	onClose: () => void;
@@ -35,12 +38,14 @@ export function CreateBookmarkModal({ open, ...rest }: Props) {
 function CreateBookmarkDialog({
 	groups,
 	defaultGroupId,
+	defaultUrl = "",
+	defaultTitle = "",
 	isPending = false,
 	onSubmit,
 	onClose,
 }: Omit<Props, "open">) {
-	const [title, setTitle] = useState("");
-	const [url, setUrl] = useState("");
+	const [title, setTitle] = useState(defaultTitle);
+	const [url, setUrl] = useState(defaultUrl);
 	const [description, setDescription] = useState("");
 	const [groupId, setGroupId] = useState(defaultGroupId ?? NO_GROUP);
 
