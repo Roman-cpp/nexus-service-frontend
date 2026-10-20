@@ -1,0 +1,13 @@
+.lead {
+	margin: 0 0 8px;
+	font-size: 13px;
+	color: var(--text-muted);
+}
+
+.problems {
+	margin: 0;
+	padding-left: 18px;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--text);
+}

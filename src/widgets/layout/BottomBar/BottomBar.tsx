@@ -28,7 +28,11 @@ export function BottomBar() {
 	// закладках или задачах панель выглядит так, будто активного раздела нет.
 	// Пути кодируются, а не pathname декодируется: в «/сlipboard» кириллическая
 	// буква, и браузер отдаёт этот путь процентно-закодированным.
-	const moreActive = NAV_MORE.some((item) => encodeURI(item.path) === pathname);
+	// Вложенные страницы (/events/:id) тоже считаются: это всё ещё раздел.
+	const moreActive = NAV_MORE.some((item) => {
+		const path = encodeURI(item.path);
+		return pathname === path || pathname.startsWith(`${path}/`);
+	});
 
 	const linkClass = ({ isActive }: { isActive: boolean }) =>
 		`${s.item} ${isActive ? s.itemActive : ""}`;

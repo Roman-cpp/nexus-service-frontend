@@ -10,6 +10,14 @@ import { selectUser } from "@/core/auth/store/useSessionStore.selectors";
 import { TwoFactorSettings } from "@/features/auth/two-factor";
 import { ExportBookmarksButton } from "@/features/bookmark/export-bookmarks";
 import { ImportBookmarksButton } from "@/features/bookmark/import-bookmarks";
+import {
+	ExportContactsButton,
+	ImportContactsButton,
+} from "@/features/contact/contact-exchange";
+import { DownloadArchiveButton } from "@/features/fileshare";
+import { PushSettings } from "@/features/push-notifications";
+import { DownloadWikiButton } from "@/features/wiki/download-archive";
+import { QrScanButton } from "@/widgets/qr-scanner";
 import s from "./ProfilePage.module.css";
 
 export function ProfilePage() {
@@ -71,18 +79,35 @@ export function ProfilePage() {
 				</div>
 			</div>
 
-			<div className={s.sectionLabel}>Закладки</div>
+			<div className={s.sectionLabel}>QR-код</div>
 
 			<div className={s.card}>
 				<div className={s.row}>
 					<div className={s.rowText}>
-						<div className={s.rowTitle}>Экспорт в JSON</div>
+						<div className={s.rowTitle}>Сканер QR-кодов</div>
 						<div className={s.rowSub}>
-							Скачать все закладки и каталоги файлом
+							Подтвердить вход на компьютере или открыть ссылку из QR
 						</div>
 					</div>
-					<ExportBookmarksButton className={s.actionBtn} />
+					<QrScanButton className={s.actionBtn} />
 				</div>
+			</div>
+
+			<div className={s.sectionLabel}>Уведомления</div>
+
+			<div className={s.card}>
+				<PushSettings
+					rowClassName={s.row}
+					textClassName={s.rowText}
+					titleClassName={s.rowTitle}
+					subClassName={s.rowSub}
+					buttonClassName={s.actionBtn}
+				/>
+			</div>
+
+			<div className={s.sectionLabel}>Закладки</div>
+
+			<div className={s.card}>
 				<div className={s.row}>
 					<div className={s.rowText}>
 						<div className={s.rowTitle}>Импорт из JSON</div>
@@ -91,6 +116,65 @@ export function ProfilePage() {
 						</div>
 					</div>
 					<ImportBookmarksButton className={s.actionBtn} />
+				</div>
+			</div>
+
+			<div className={s.sectionLabel}>Контакты</div>
+
+			<div className={s.card}>
+				<div className={s.row}>
+					<div className={s.rowText}>
+						<div className={s.rowTitle}>Выгрузка в vCard</div>
+						<div className={s.rowSub}>
+							Вся книга одним файлом .vcf — с фото, метками и напоминаниями; его
+							понимают и телефоны
+						</div>
+					</div>
+					<ExportContactsButton className={s.actionBtn} />
+				</div>
+				<div className={s.row}>
+					<div className={s.rowText}>
+						<div className={s.rowTitle}>Загрузка из vCard</div>
+						<div className={s.rowSub}>
+							Заменяет книгу целиком: останутся ровно контакты из файла,
+							остальные удалятся
+						</div>
+					</div>
+					<ImportContactsButton className={s.actionBtn} />
+				</div>
+			</div>
+
+			<div className={s.sectionLabel}>Выгрузка</div>
+
+			<div className={s.card}>
+				<div className={s.row}>
+					<div className={s.rowText}>
+						<div className={s.rowTitle}>Закладки</div>
+						<div className={s.rowSub}>
+							Все закладки и каталоги одним файлом JSON — его можно загрузить
+							обратно в разделе «Закладки» выше
+						</div>
+					</div>
+					<ExportBookmarksButton className={s.actionBtn} />
+				</div>
+				<div className={s.row}>
+					<div className={s.rowText}>
+						<div className={s.rowTitle}>Диск</div>
+						<div className={s.rowSub}>
+							Все файлы из всех каталогов одним ZIP-архивом, с папками
+						</div>
+					</div>
+					<DownloadArchiveButton className={s.actionBtn} />
+				</div>
+				<div className={s.row}>
+					<div className={s.rowText}>
+						<div className={s.rowTitle}>Вики</div>
+						<div className={s.rowSub}>
+							Все вики одним ZIP, папка на каждую — любую папку можно открыть в
+							Obsidian как хранилище
+						</div>
+					</div>
+					<DownloadWikiButton className={s.actionBtn} />
 				</div>
 			</div>
 

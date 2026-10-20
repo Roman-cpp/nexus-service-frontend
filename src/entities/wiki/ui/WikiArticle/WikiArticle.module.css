@@ -1,0 +1,193 @@
+/*
+ * Типографика — в лад с Markdown из ui-kit (data-display/Markdown): статья
+ * вики и заметка должны выглядеть одной системой. Отличие — базовый размер:
+ * здесь страница чтения, а не боковая панель, и 13px мелковато.
+ */
+.prose {
+	font-family: var(--font);
+	font-size: var(--prose-size, 15px);
+	line-height: 1.7;
+	color: var(--text);
+	overflow-wrap: break-word;
+}
+
+.prose > *:first-child {
+	margin-top: 0;
+}
+
+.prose > *:last-child {
+	margin-bottom: 0;
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4,
+.prose h5,
+.prose h6 {
+	color: var(--text);
+	font-weight: 600;
+	line-height: 1.3;
+	margin: 1.6em 0 0.5em;
+	/* якорь из оглавления не должен прятать заголовок под край колонки */
+	scroll-margin-top: 16px;
+}
+
+.prose h1 {
+	font-size: 1.6em;
+	letter-spacing: -0.01em;
+}
+
+.prose h2 {
+	font-size: 1.3em;
+	padding-bottom: 6px;
+	border-bottom: 1px solid var(--border);
+}
+
+.prose h3 {
+	font-size: 1.12em;
+}
+
+.prose h4,
+.prose h5,
+.prose h6 {
+	font-size: 1em;
+	color: var(--text-muted);
+}
+
+.prose p {
+	margin: 0 0 0.85em;
+}
+
+.prose ul,
+.prose ol {
+	margin: 0 0 0.85em;
+	padding-left: 22px;
+}
+
+.prose li {
+	margin-bottom: 4px;
+}
+
+.prose li > ul,
+.prose li > ol {
+	margin: 4px 0 0;
+}
+
+/* список задач GFM: галочка вместо маркера */
+.prose li:has(> input[type="checkbox"]) {
+	list-style: none;
+	margin-left: -20px;
+}
+
+.prose li > input[type="checkbox"] {
+	margin: 0 8px 0 0;
+	vertical-align: -1px;
+	accent-color: var(--accent);
+}
+
+.prose strong {
+	font-weight: 600;
+}
+
+.prose hr {
+	height: 1px;
+	border: none;
+	background: var(--border);
+	margin: 24px 0;
+}
+
+.prose blockquote {
+	margin: 0 0 0.85em;
+	padding: 2px 0 2px 14px;
+	border-left: 3px solid var(--border-md);
+	color: var(--text-muted);
+}
+
+.prose img {
+	max-width: 100%;
+	height: auto;
+	border-radius: var(--radius-sm);
+}
+
+/* Инлайновый код; блоки рисует Code из ui-kit со своими стилями. */
+.prose code {
+	font-family: var(--mono);
+	font-size: 0.88em;
+	background: var(--surface2);
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	padding: 1px 5px;
+}
+
+.codeBlock {
+	margin: 0 0 1em;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	overflow: hidden;
+	font-size: 13px;
+}
+
+/* Code из ui-kit отступов не задаёт — их даёт обёртка. И подсвеченный
+   (pre.shiki), и простой вариант — это pre. */
+.codeBlock pre {
+	padding: 12px 14px;
+}
+
+/* Внутри блока code — часть вывода Shiki, а не инлайновый код: рамка и
+   фон инлайнового легли бы на каждую строку. */
+.prose .codeBlock code {
+	font-size: inherit;
+	background: none;
+	border: none;
+	border-radius: 0;
+	padding: 0;
+}
+
+.codeFallback {
+	margin: 0;
+	padding: 12px 14px;
+	font-family: var(--mono);
+	white-space: pre;
+	overflow-x: auto;
+	/* как у Code из ui-kit: подмена при загрузке подсветки не дёргает отступы */
+	tab-size: 4;
+}
+
+.tableWrap {
+	overflow-x: auto;
+	margin: 0 0 1em;
+}
+
+.tableWrap table {
+	border-collapse: collapse;
+	width: 100%;
+	font-size: 0.92em;
+}
+
+.tableWrap th,
+.tableWrap td {
+	border: 1px solid var(--border);
+	padding: 6px 10px;
+	text-align: left;
+	vertical-align: top;
+}
+
+.tableWrap th {
+	background: var(--surface2);
+	font-weight: 600;
+}
+
+.prose a {
+	color: var(--accent);
+	text-decoration: none;
+}
+
+.prose a:hover {
+	text-decoration: underline;
+}
+
+.deadLink {
+	color: var(--text-faint);
+	text-decoration: line-through;
+}

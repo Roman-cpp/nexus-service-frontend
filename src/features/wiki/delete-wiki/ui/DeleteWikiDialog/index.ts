@@ -1,0 +1,1 @@
+export { DeleteWikiDialog } from "./DeleteWikiDialog";

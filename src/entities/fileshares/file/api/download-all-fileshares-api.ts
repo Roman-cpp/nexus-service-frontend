@@ -1,5 +1,5 @@
 import { axiosClientNexus } from "@/core/http-client";
-import { parseContentDispositionFileName } from "../lib/parseContentDispositionFileName";
+import { parseContentDispositionFileName } from "@/shared/lib";
 
 /**
  * Архив собирается на бэкенде потоково и может занять заметно больше

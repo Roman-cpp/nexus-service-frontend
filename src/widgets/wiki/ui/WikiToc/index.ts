@@ -1,0 +1,1 @@
+export { WikiToc } from "./WikiToc";

@@ -1,0 +1,12 @@
+.body {
+	padding: 16px;
+	gap: 14px;
+}
+
+.text {
+	margin: 0;
+	font-family: var(--font);
+	font-size: 13.5px;
+	line-height: 1.5;
+	color: var(--text-muted);
+}

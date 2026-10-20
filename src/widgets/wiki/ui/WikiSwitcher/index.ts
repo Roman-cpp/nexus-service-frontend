@@ -1,0 +1,1 @@
+export { WikiSwitcher } from "./WikiSwitcher";

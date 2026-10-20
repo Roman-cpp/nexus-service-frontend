@@ -1,3 +1,4 @@
+export type { Channel, Messenger, MessengerType } from "./channel.type";
 export type { EnvConfig } from "./env-type";
 export type {
 	ApiMeta,

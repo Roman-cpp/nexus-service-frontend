@@ -1,0 +1,1 @@
+export { DownloadWikiButton } from "./DownloadWikiButton";

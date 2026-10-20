@@ -1,0 +1,8 @@
+.body {
+	/* окно ui-kit живёт в портале, вне раскладки с её шрифтом */
+	font-family: var(--font);
+	padding: 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}

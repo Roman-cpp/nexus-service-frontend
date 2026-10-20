@@ -1,0 +1,40 @@
+.toc {
+	font-size: 12.5px;
+}
+
+.heading {
+	font-size: 10px;
+	color: var(--text-faint);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	font-weight: 500;
+	padding: 0 0 8px 10px;
+}
+
+.list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	border-left: 1px solid var(--border);
+}
+
+.link {
+	display: block;
+	padding: 4px 8px 4px 10px;
+	margin-left: -1px;
+	border-left: 2px solid transparent;
+	color: var(--text-muted);
+	text-decoration: none;
+	line-height: 1.4;
+	overflow-wrap: anywhere;
+}
+
+.link:hover {
+	color: var(--text);
+}
+
+.linkActive {
+	color: var(--accent-dark);
+	border-left-color: var(--accent);
+	font-weight: 500;
+}
