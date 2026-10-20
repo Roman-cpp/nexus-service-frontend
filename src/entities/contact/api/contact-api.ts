@@ -1,9 +1,11 @@
 import { axiosClientNexus } from "@/core/http-client";
+import { parseContentDispositionFileName } from "@/shared/lib";
 import type { HttpSuccessResponse } from "@/shared/model";
 import type {
 	BirthdayOccurrence,
 	Contact,
 	ContactFields,
+	ContactImportStats,
 	ContactPage,
 	ContactTag,
 } from "../model/contact.type";
@@ -174,4 +176,46 @@ export async function listBirthdaysApi(
 		turns: o.turns,
 		photoVersion: o.photo_version,
 	}));
+}
+
+/**
+ * Вся книга файлом vCard, с фото внутри. Файл сразу сохраняется: имя —
+ * из ответа сервера, `contacts-ГГГГ-ММ-ДД.vcf`.
+ */
+export async function exportContactsApi(): Promise<void> {
+	const result = await axiosClientNexus.get<Blob>("/contacts/export", {
+		responseType: "blob",
+		// книга с фото — мегабайты: общий таймаут клиента для неё мал
+		timeout: 0,
+	});
+	const disposition = result.headers["content-disposition"] as
+		| string
+		| undefined;
+
+	const url = URL.createObjectURL(result.data);
+	const anchor = document.createElement("a");
+	anchor.href = url;
+	anchor.download =
+		parseContentDispositionFileName(disposition) ?? "contacts.vcf";
+	anchor.click();
+	URL.revokeObjectURL(url);
+}
+
+/**
+ * Заменить книгу файлом vCard: после загрузки контактов ровно столько и
+ * ровно таких, как в файле. Тело — сам файл, без multipart. `timeZone` —
+ * пояс напоминаний для карточек из чужих программ: в них его нет.
+ */
+export async function importContactsApi(
+	file: File,
+	timeZone: string,
+): Promise<ContactImportStats> {
+	const result = await axiosClientNexus.post<
+		HttpSuccessResponse<ContactImportStats>
+	>("/contacts/import", file, {
+		params: { time_zone: timeZone },
+		headers: { "Content-Type": "text/vcard" },
+		timeout: 0,
+	});
+	return result.data.data;
 }

@@ -10,6 +10,10 @@ import { selectUser } from "@/core/auth/store/useSessionStore.selectors";
 import { TwoFactorSettings } from "@/features/auth/two-factor";
 import { ExportBookmarksButton } from "@/features/bookmark/export-bookmarks";
 import { ImportBookmarksButton } from "@/features/bookmark/import-bookmarks";
+import {
+	ExportContactsButton,
+	ImportContactsButton,
+} from "@/features/contact/contact-exchange";
 import { DownloadArchiveButton } from "@/features/fileshare";
 import { PushSettings } from "@/features/push-notifications";
 import { DownloadWikiButton } from "@/features/wiki/download-archive";
@@ -112,6 +116,31 @@ export function ProfilePage() {
 						</div>
 					</div>
 					<ImportBookmarksButton className={s.actionBtn} />
+				</div>
+			</div>
+
+			<div className={s.sectionLabel}>Контакты</div>
+
+			<div className={s.card}>
+				<div className={s.row}>
+					<div className={s.rowText}>
+						<div className={s.rowTitle}>Выгрузка в vCard</div>
+						<div className={s.rowSub}>
+							Вся книга одним файлом .vcf — с фото, метками и напоминаниями; его
+							понимают и телефоны
+						</div>
+					</div>
+					<ExportContactsButton className={s.actionBtn} />
+				</div>
+				<div className={s.row}>
+					<div className={s.rowText}>
+						<div className={s.rowTitle}>Загрузка из vCard</div>
+						<div className={s.rowSub}>
+							Заменяет книгу целиком: останутся ровно контакты из файла,
+							остальные удалятся
+						</div>
+					</div>
+					<ImportContactsButton className={s.actionBtn} />
 				</div>
 			</div>
 

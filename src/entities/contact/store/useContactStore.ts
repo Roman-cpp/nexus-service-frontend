@@ -8,7 +8,9 @@ import {
 	createContactApi,
 	deleteContactApi,
 	deleteContactPhotoApi,
+	exportContactsApi,
 	getContactApi,
+	importContactsApi,
 	type ListContactsParams,
 	listBirthdaysApi,
 	listContactsApi,
@@ -117,11 +119,27 @@ export function useContactMutations() {
 		},
 	});
 
+	const exportContacts = useMutation({
+		mutationFn: () => exportContactsApi(),
+	});
+
+	/** Книга заменена целиком — устарело всё, что о ней известно. */
+	const importContacts = useMutation({
+		mutationFn: (file: File) =>
+			importContactsApi(file, Intl.DateTimeFormat().resolvedOptions().timeZone),
+		onSuccess: () => {
+			queryClient.removeQueries({ queryKey: [...contactKeys.all, "detail"] });
+			queryClient.invalidateQueries({ queryKey: contactKeys.all });
+		},
+	});
+
 	return {
 		createContact,
 		replaceContact,
 		deleteContact,
 		setPhoto,
 		deletePhoto,
+		exportContacts,
+		importContacts,
 	};
 }

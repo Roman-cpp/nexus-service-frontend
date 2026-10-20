@@ -67,3 +67,10 @@ export interface ContactPage {
 		totalPages: number;
 	};
 }
+
+/** Что сделала загрузка книги из файла. */
+export interface ContactImportStats {
+	created: number;
+	updated: number;
+	deleted: number;
+}
