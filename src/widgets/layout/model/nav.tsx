@@ -69,6 +69,17 @@ const ITEMS = {
 			</svg>
 		),
 	},
+	wiki: {
+		path: "/wiki",
+		label: "Вики",
+		icon: (
+			<svg viewBox="0 0 16 16">
+				<path d="M2 3.5A1 1 0 013 2.5h4v11H3a1 1 0 01-1-1z" />
+				<path d="M14 3.5a1 1 0 00-1-1H9v11h4a1 1 0 001-1z" />
+				<path d="M7 13.5h2" />
+			</svg>
+		),
+	},
 	tasks: {
 		path: "/tasks",
 		label: "Задачи",
@@ -139,6 +150,7 @@ export const NAV_READY: NavItem[] = [
 	ITEMS.clipboard,
 	ITEMS.bookmarks,
 	ITEMS.notes,
+	ITEMS.wiki,
 	ITEMS.events,
 	ITEMS.contacts,
 	ITEMS.companies,

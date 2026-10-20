@@ -1,5 +1,5 @@
 import { axiosClientNexus } from "@/core/http-client";
-import { parseContentDispositionFileName } from "../lib/parseContentDispositionFileName";
+import { parseContentDispositionFileName } from "@/shared/lib";
 
 export async function downloadFileshareApi(token: string): Promise<void> {
 	const result = await axiosClientNexus.get<Blob>(

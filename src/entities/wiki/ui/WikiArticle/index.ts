@@ -1,0 +1,1 @@
+export { WikiArticle } from "./WikiArticle";

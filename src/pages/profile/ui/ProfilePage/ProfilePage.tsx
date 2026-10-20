@@ -12,6 +12,7 @@ import { ExportBookmarksButton } from "@/features/bookmark/export-bookmarks";
 import { ImportBookmarksButton } from "@/features/bookmark/import-bookmarks";
 import { DownloadArchiveButton } from "@/features/fileshare";
 import { PushSettings } from "@/features/push-notifications";
+import { DownloadWikiButton } from "@/features/wiki/download-archive";
 import { QrScanButton } from "@/widgets/qr-scanner";
 import s from "./ProfilePage.module.css";
 
@@ -135,6 +136,16 @@ export function ProfilePage() {
 						</div>
 					</div>
 					<DownloadArchiveButton className={s.actionBtn} />
+				</div>
+				<div className={s.row}>
+					<div className={s.rowText}>
+						<div className={s.rowTitle}>Вики</div>
+						<div className={s.rowSub}>
+							Все вики одним ZIP, папка на каждую — любую папку можно открыть в
+							Obsidian как хранилище
+						</div>
+					</div>
+					<DownloadWikiButton className={s.actionBtn} />
 				</div>
 			</div>
 

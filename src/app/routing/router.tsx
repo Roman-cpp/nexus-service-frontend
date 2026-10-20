@@ -62,6 +62,24 @@ const routeConfig = [
 						}),
 					},
 					{
+						path: "wiki",
+						lazy: async () => ({
+							Component: (await import("@/pages/wiki")).WikiListPage,
+						}),
+					},
+					{
+						path: "wiki/:wikiId",
+						lazy: async () => ({
+							Component: (await import("@/pages/wiki")).WikiPage,
+						}),
+					},
+					{
+						path: "wiki/:wikiId/:pageId",
+						lazy: async () => ({
+							Component: (await import("@/pages/wiki")).WikiPage,
+						}),
+					},
+					{
 						path: "chat",
 						lazy: async () => ({
 							Component: (await import("@/pages/chat")).ChatPage,

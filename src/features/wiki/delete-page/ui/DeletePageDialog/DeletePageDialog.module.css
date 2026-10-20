@@ -1,0 +1,17 @@
+.body {
+	/* окно ui-kit живёт в портале, вне раскладки с её шрифтом */
+	font-family: var(--font);
+	padding: 16px;
+}
+
+.text {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.55;
+	color: var(--text-muted);
+}
+
+.text strong {
+	color: var(--text);
+	font-weight: 600;
+}
