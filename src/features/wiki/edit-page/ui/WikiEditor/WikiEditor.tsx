@@ -3,7 +3,7 @@ import { MarkdownEditor } from "@roman-cpp/nexus-ui-kit/markdown";
 interface Props {
 	value: string;
 	onChange: (next: string) => void;
-	height?: number;
+	height?: number | "auto" | "fill";
 	className?: string;
 }
 

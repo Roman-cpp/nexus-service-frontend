@@ -239,8 +239,13 @@ function PageContent({
 	const updatedAt = dateFormat.format(new Date(page.updatedAt));
 
 	return (
-		<div className={s.root}>
-			<div className={s.columns}>
+		// data-wiki-editing: по нему раскладка страницы (WikiPage) растягивает
+		// колонку до низа окна
+		<div
+			className={`${s.root} ${editing ? s.rootEditing : ""}`}
+			data-wiki-editing={editing || undefined}
+		>
+			<div className={`${s.columns} ${editing ? s.columnsEditing : ""}`}>
 				<article className={s.main}>
 					<nav className={s.crumbs} aria-label="Путь к странице">
 						<Link to={`/wiki/${wiki.id}`}>{wiki.name}</Link>
@@ -339,7 +344,9 @@ function PageContent({
 					)}
 
 					{editing ? (
-						<WikiEditor value={draft} onChange={setDraft} height={520} />
+						<div className={s.editorBox}>
+							<WikiEditor value={draft} onChange={setDraft} height="fill" />
+						</div>
 					) : page.content.trim() ? (
 						<WikiArticle content={page.content} onHeadings={setHeadings} />
 					) : (

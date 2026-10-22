@@ -1,12 +1,16 @@
+/* Секция — во всю высоту и ширину области: клик по свободному месту
+   открывает меню создания, а содержимое держит прежнюю ширину. */
 .section {
+	min-height: 100%;
+}
+
+.header,
+.grid,
+.empty {
 	max-width: 1040px;
 }
 
 .header {
-	display: flex;
-	align-items: flex-start;
-	justify-content: space-between;
-	gap: 16px;
 	margin-bottom: 20px;
 }
 
@@ -23,45 +27,6 @@
 	font-size: 13px;
 	color: var(--text-muted);
 	max-width: 520px;
-}
-
-.headerActions {
-	display: flex;
-	gap: 6px;
-	flex-shrink: 0;
-}
-
-.btn {
-	height: 32px;
-	padding: 0 14px;
-	border: 1px solid var(--border-md);
-	border-radius: var(--radius-sm);
-	background: var(--surface);
-	color: var(--text);
-	font-family: var(--font);
-	font-size: 13px;
-	cursor: pointer;
-	white-space: nowrap;
-}
-
-.btn:hover:not(:disabled) {
-	background: var(--surface2);
-}
-
-.btn:disabled {
-	opacity: 0.6;
-	cursor: default;
-}
-
-.btnPrimary {
-	background: var(--accent);
-	border-color: var(--accent);
-	color: var(--on-accent);
-	font-weight: 500;
-}
-
-.btnPrimary:hover:not(:disabled) {
-	background: var(--accent-dark);
 }
 
 .grid {
@@ -175,24 +140,5 @@
 }
 
 .empty p {
-	margin: 0 0 14px;
-}
-
-.emptyActions {
-	display: flex;
-	justify-content: center;
-	flex-wrap: wrap;
-	gap: 6px;
-}
-
-@media (max-width: 640px) {
-	.headerActions {
-		flex-wrap: wrap;
-	}
-}
-
-@media (max-width: 640px) {
-	.header {
-		flex-direction: column;
-	}
+	margin: 0;
 }
