@@ -133,6 +133,11 @@ export function WikiList({ wikis }: { wikis: Wiki[] }) {
 							Настройки
 						</ContextMenu.Item>
 						<ContextMenu.Item
+							onSelect={() => manage.openAttachments(menu.wiki)}
+						>
+							Картинки…
+						</ContextMenu.Item>
+						<ContextMenu.Item
 							onSelect={() => downloadWikiArchive(menu.wiki.id)}
 						>
 							Скачать архив

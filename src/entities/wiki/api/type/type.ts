@@ -21,6 +21,17 @@ export interface WikiImportPayload {
 	skipped: { path: string; reason: string }[] | null;
 	skipped_count: number;
 	renamed_count: number;
+	attachments_count: number;
+}
+
+export interface WikiAttachmentPayload {
+	id: string;
+	wiki_id: string;
+	name: string;
+	content_type: string;
+	size: number;
+	created_at: string;
+	updated_at: string;
 }
 
 export interface WikiPagePayload extends WikiNodePayload {
