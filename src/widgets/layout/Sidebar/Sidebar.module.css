@@ -32,6 +32,11 @@
 	stroke: none;
 }
 
+/* в свёрнутой панели (64px) знак встаёт по центру */
+.logoCollapsed {
+	padding: 0 16px 28px;
+}
+
 .logoName {
 	font-size: 15px;
 	font-weight: 500;
@@ -86,6 +91,12 @@
 	user-select: none;
 }
 
+.navLabel {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
 .navItem:hover {
 	background: var(--surface2);
 	color: var(--text);
@@ -106,6 +117,72 @@
 	stroke-linecap: round;
 	stroke-linejoin: round;
 	flex-shrink: 0;
+}
+
+/* ── Свёрнутая панель: только иконки ── */
+
+.navGroupCollapsed {
+	padding: 0 12px;
+	margin-bottom: 12px;
+}
+
+/* заголовок группы — тонкой чертой: где кончается одна группа и начинается
+   другая, видно и без слов */
+.navGroupDivider {
+	height: 1px;
+	margin: 0 8px 10px;
+	background: var(--border);
+}
+
+.logo + .navGroupCollapsed .navGroupDivider {
+	display: none;
+}
+
+.navItemCollapsed {
+	position: relative;
+	justify-content: center;
+	padding: 9px 0;
+}
+
+.navItemCollapsed svg {
+	width: 16px;
+	height: 16px;
+}
+
+/* Подпись свёрнутого пункта — подсказкой справа, по наведению и по фокусу
+   с клавиатуры. Своя, а не title: та появляется с задержкой в секунду и не
+   видна при переходе Tab'ом. */
+.navItemCollapsed::after {
+	content: attr(data-label);
+	position: absolute;
+	left: calc(100% + 10px);
+	top: 50%;
+	transform: translate(-4px, -50%);
+	padding: 4px 8px;
+	border-radius: var(--radius-sm);
+	background: var(--text);
+	color: var(--surface);
+	font-size: 12px;
+	font-weight: 500;
+	white-space: nowrap;
+	box-shadow: var(--shadow-md);
+	opacity: 0;
+	pointer-events: none;
+	transition:
+		opacity 0.12s,
+		transform 0.12s;
+	z-index: 10;
+}
+
+.navItemCollapsed:hover::after,
+.navItemCollapsed:focus-visible::after {
+	opacity: 1;
+	transform: translate(0, -50%);
+}
+
+.toggle {
+	margin: auto 12px 0;
+	width: auto;
 }
 
 .footer {
