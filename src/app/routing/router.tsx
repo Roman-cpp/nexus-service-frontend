@@ -56,6 +56,30 @@ const routeConfig = [
 						}),
 					},
 					{
+						path: "tasks/:id",
+						lazy: async () => ({
+							Component: (await import("@/pages/task")).TaskPage,
+						}),
+					},
+					{
+						path: "projects",
+						lazy: async () => ({
+							Component: (await import("@/pages/projects")).ProjectsPage,
+						}),
+					},
+					{
+						path: "projects/:id",
+						lazy: async () => ({
+							Component: (await import("@/pages/project")).ProjectPage,
+						}),
+					},
+					{
+						path: "projects/:id/tasks/:taskId",
+						lazy: async () => ({
+							Component: (await import("@/pages/project-task")).ProjectTaskPage,
+						}),
+					},
+					{
 						path: "notes",
 						lazy: async () => ({
 							Component: (await import("@/pages/notes")).NotesPage,

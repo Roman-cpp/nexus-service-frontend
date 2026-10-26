@@ -90,6 +90,16 @@ const ITEMS = {
 			</svg>
 		),
 	},
+	projects: {
+		path: "/projects",
+		label: "Проекты",
+		icon: (
+			<svg viewBox="0 0 16 16">
+				<path d="M2 4.5a1 1 0 011-1h3.5l1.5 1.5h5a1 1 0 011 1V12.5a1 1 0 01-1 1H3a1 1 0 01-1-1z" />
+				<path d="M5.5 9.5l1.5 1.5 3-3" />
+			</svg>
+		),
+	},
 	// chat: {
 	// 	path: "/chat",
 	// 	label: "Чаты",
@@ -163,6 +173,7 @@ export const NAV_READY: NavItem[] = [
 export const NAV_IN_PROGRESS: NavItem[] = [
 	ITEMS.calendar,
 	ITEMS.tasks,
+	ITEMS.projects,
 	ITEMS.voiceRooms,
 ];
 

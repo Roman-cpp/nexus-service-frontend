@@ -1,0 +1,395 @@
+.board {
+	max-width: 860px;
+}
+
+.state {
+	max-width: 860px;
+	padding: 32px 24px;
+	text-align: center;
+	color: var(--text-faint);
+	font-size: 13px;
+	background: var(--surface);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+}
+
+/* ── Фильтры ── */
+
+.filters {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 14px;
+	margin-bottom: 14px;
+}
+
+.chip {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	color: var(--text-muted);
+	border-radius: 999px;
+	padding: 5px 12px;
+	font-family: var(--font);
+	font-size: 12px;
+	font-weight: 500;
+	cursor: pointer;
+	transition:
+		background 0.15s,
+		color 0.15s,
+		border-color 0.15s;
+}
+
+.chip:hover:not(:disabled) {
+	border-color: var(--accent);
+	color: var(--text);
+}
+
+.chip:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.chipActive,
+.chipActive:hover:not(:disabled) {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--on-accent);
+}
+
+.filter {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 12px;
+	color: var(--text-faint);
+}
+
+.filter select {
+	height: 28px;
+	padding: 0 8px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+	font-family: var(--font);
+	font-size: 12px;
+	color: var(--text);
+	cursor: pointer;
+}
+
+/* ── Тема ── */
+
+.topic {
+	position: relative;
+	margin-bottom: 12px;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+}
+
+/* куда встанет перетаскиваемая тема — полоса над или под блоком */
+.dropBefore::before,
+.dropAfter::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	height: 2px;
+	border-radius: 2px;
+	background: var(--accent);
+}
+
+.dropBefore::before {
+	top: -7px;
+}
+
+.dropAfter::after {
+	bottom: -7px;
+}
+
+/* задачу бросают в конец темы — подсвечивается весь блок */
+.dropEnd {
+	border-color: var(--accent);
+}
+
+.dragging {
+	opacity: 0.45;
+}
+
+.topicHeader {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 10px 8px 6px;
+	min-height: 42px;
+}
+
+.collapse {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: none;
+	border-radius: var(--radius-sm);
+	background: none;
+	color: var(--text-faint);
+	cursor: pointer;
+	flex-shrink: 0;
+}
+
+.collapse:hover {
+	background: var(--surface2);
+	color: var(--text);
+}
+
+.collapse svg {
+	width: 14px;
+	height: 14px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	transition: transform var(--t-base);
+}
+
+.chevronCollapsed {
+	transform: rotate(-90deg);
+}
+
+.topicName {
+	flex: 1;
+	min-width: 0;
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--text);
+	overflow-wrap: anywhere;
+}
+
+.topicDraggable {
+	cursor: grab;
+}
+
+.topicNone {
+	color: var(--text-muted);
+	font-weight: 500;
+}
+
+.counter {
+	font-family: var(--mono);
+	font-size: 11px;
+	color: var(--text-faint);
+	flex-shrink: 0;
+}
+
+.more {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	border: none;
+	border-radius: var(--radius-sm);
+	background: none;
+	color: var(--text-faint);
+	cursor: pointer;
+	flex-shrink: 0;
+}
+
+.more:hover {
+	background: var(--surface2);
+	color: var(--text);
+}
+
+.more svg {
+	width: 14px;
+	height: 14px;
+}
+
+.more svg circle {
+	fill: currentColor;
+}
+
+.nameInput {
+	flex: 1;
+	min-width: 0;
+	height: 28px;
+	padding: 0 8px;
+	border: 1px solid var(--accent);
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+	font-family: var(--font);
+	font-size: 14px;
+	color: var(--text);
+	outline: none;
+}
+
+/* ── Строки задач ── */
+
+.rows {
+	border-top: 1px solid var(--border);
+}
+
+.row {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 7px 10px 7px 14px;
+	border-bottom: 1px solid var(--border);
+	cursor: grab;
+	transition: background 0.12s;
+}
+
+.row:hover {
+	background: var(--surface2);
+}
+
+.rowDropBefore {
+	box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.rowDropAfter {
+	box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.check {
+	width: 16px;
+	height: 16px;
+	margin: 0;
+	accent-color: var(--accent);
+	cursor: pointer;
+	flex-shrink: 0;
+}
+
+.title {
+	flex: 1;
+	min-width: 0;
+	font-size: 13.5px;
+	color: var(--text);
+	text-decoration: none;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+
+.title:hover {
+	color: var(--accent);
+}
+
+.titleDone {
+	text-decoration: line-through;
+	color: var(--text-faint);
+}
+
+.inProgress {
+	margin-left: 8px;
+	font-size: 11px;
+	color: var(--warning);
+}
+
+.priority,
+.due {
+	flex-shrink: 0;
+	padding: 2px 7px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+
+.priorityHigh {
+	background: color-mix(in srgb, var(--danger) 14%, transparent);
+	color: var(--danger);
+}
+
+.priorityLow {
+	background: var(--surface2);
+	color: var(--text-faint);
+}
+
+.due {
+	color: var(--text-muted);
+	background: var(--surface2);
+}
+
+.dueOverdue {
+	background: color-mix(in srgb, var(--danger) 14%, transparent);
+	color: var(--danger);
+}
+
+.empty {
+	padding: 10px 14px;
+	font-size: 12.5px;
+	color: var(--text-faint);
+	border-bottom: 1px solid var(--border);
+}
+
+.quickAdd {
+	display: block;
+	width: 100%;
+	height: 36px;
+	padding: 0 14px;
+	border: none;
+	border-radius: 0 0 var(--radius) var(--radius);
+	background: none;
+	font-family: var(--font);
+	font-size: 13px;
+	color: var(--text);
+	outline: none;
+}
+
+.quickAdd::placeholder {
+	color: var(--text-faint);
+}
+
+.quickAdd:focus {
+	background: var(--surface2);
+}
+
+/* ── Новая тема ── */
+
+.addTopic {
+	padding: 8px 12px;
+	border: 1px dashed var(--border-md);
+	border-radius: var(--radius);
+	background: none;
+	font-family: var(--font);
+	font-size: 13px;
+	color: var(--text-muted);
+	cursor: pointer;
+	width: 100%;
+	text-align: left;
+}
+
+.addTopic:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+.newTopic {
+	display: flex;
+	padding: 6px;
+	border: 1px dashed var(--accent);
+	border-radius: var(--radius);
+}
+
+@media (max-width: 640px) {
+	.row {
+		padding-left: 10px;
+		gap: 8px;
+		cursor: default;
+	}
+
+	/* на узком экране метка «низкий» — лишний шум */
+	.priorityLow,
+	.inProgress {
+		display: none;
+	}
+
+	.topicDraggable {
+		cursor: default;
+	}
+}

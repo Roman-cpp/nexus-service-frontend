@@ -1,0 +1,60 @@
+.crumbs {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 14px;
+	font-size: 13px;
+	color: var(--text-faint);
+}
+
+.crumbs a {
+	color: var(--text-muted);
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+
+.crumbs a:hover {
+	color: var(--accent);
+}
+
+.emptyState {
+	max-width: 860px;
+	padding: 32px 24px;
+	text-align: center;
+	color: var(--text-faint);
+	font-size: 13px;
+	background: var(--surface);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+}
+
+.field {
+	flex: 1 1 180px;
+	min-width: 0;
+}
+
+.transfer {
+	height: 34px;
+	padding: 0 12px;
+	border: 1px solid var(--border-md);
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+	font-family: var(--font);
+	font-size: 12.5px;
+	color: var(--text-muted);
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.transfer:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+@media (max-width: 640px) {
+	.field,
+	.transfer {
+		flex-basis: 100%;
+	}
+}

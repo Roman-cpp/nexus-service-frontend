@@ -1,0 +1,300 @@
+.back {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-bottom: 14px;
+	font-size: 13px;
+	color: var(--text-muted);
+	text-decoration: none;
+}
+
+.back:hover {
+	color: var(--accent);
+}
+
+.back svg {
+	width: 14px;
+	height: 14px;
+	stroke: currentColor;
+	fill: none;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.emptyState {
+	max-width: 860px;
+	padding: 32px 24px;
+	text-align: center;
+	color: var(--text-faint);
+	font-size: 13px;
+	background: var(--surface);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+}
+
+.card,
+.descriptionCard {
+	max-width: 860px;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+	margin-bottom: 16px;
+}
+
+.card {
+	padding: 18px 20px;
+}
+
+.archived {
+	margin: -4px 0 14px;
+	padding: 8px 12px;
+	border-radius: var(--radius-sm);
+	background: var(--surface2);
+	font-size: 12.5px;
+	color: var(--text-muted);
+}
+
+.titleRow {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 14px;
+}
+
+.title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	font-size: 20px;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	color: var(--text);
+	overflow-wrap: anywhere;
+}
+
+.mark {
+	width: 14px;
+	height: 14px;
+	border-radius: 4px;
+	flex-shrink: 0;
+}
+
+.actions {
+	display: flex;
+	gap: 6px;
+	flex-shrink: 0;
+}
+
+.btn {
+	height: 30px;
+	padding: 0 12px;
+	border: 1px solid var(--border-md);
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+	font-family: var(--font);
+	font-size: 12.5px;
+	color: var(--text-muted);
+	cursor: pointer;
+	transition:
+		border-color var(--t-base),
+		color var(--t-base);
+}
+
+.btn:hover:not(:disabled) {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+.btn:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+
+.btnPrimary {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--on-accent);
+	font-weight: 500;
+}
+
+.btnPrimary:hover:not(:disabled) {
+	background: var(--accent-dark);
+	border-color: var(--accent-dark);
+	color: var(--on-accent);
+}
+
+.btnDanger:hover:not(:disabled) {
+	border-color: var(--danger);
+	color: var(--danger);
+}
+
+.statuses {
+	border: none;
+	margin: 0;
+	padding: 0;
+	min-width: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.statusChip {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	color: var(--text-muted);
+	border-radius: 999px;
+	padding: 5px 12px;
+	font-family: var(--font);
+	font-size: 12px;
+	font-weight: 500;
+	cursor: pointer;
+	transition:
+		background 0.15s,
+		color 0.15s,
+		border-color 0.15s;
+}
+
+.statusChip:hover {
+	border-color: var(--accent);
+	color: var(--text);
+}
+
+.statusChipActive,
+.statusChipActive:hover {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--on-accent);
+}
+
+.progress {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin-top: 16px;
+}
+
+.progressText {
+	font-size: 12.5px;
+	color: var(--text-muted);
+}
+
+.overdue {
+	color: var(--danger);
+}
+
+.bar {
+	display: block;
+	height: 5px;
+	border-radius: 999px;
+	background: var(--surface2);
+	overflow: hidden;
+}
+
+.barFill {
+	display: block;
+	height: 100%;
+	border-radius: 999px;
+	transition: width var(--t-base);
+}
+
+.descriptionCard {
+	overflow: hidden;
+}
+
+.descriptionHeader {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	min-height: 44px;
+	padding: 6px 16px;
+	border-bottom: 1px solid var(--border);
+}
+
+.descriptionTitle {
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--text);
+}
+
+.editor {
+	border: none;
+	border-radius: 0;
+}
+
+.description {
+	padding: 14px 18px;
+}
+
+/* длинное описание — несколько строк, остальное по «Показать полностью» */
+.descriptionClamped {
+	max-height: 180px;
+	overflow: hidden;
+	mask-image: linear-gradient(to bottom, #000 70%, transparent);
+}
+
+.expand {
+	display: block;
+	width: 100%;
+	padding: 8px 18px;
+	border: none;
+	border-top: 1px solid var(--border);
+	background: none;
+	font-family: var(--font);
+	font-size: 12.5px;
+	color: var(--accent);
+	text-align: left;
+	cursor: pointer;
+}
+
+.expand:hover {
+	background: var(--surface2);
+}
+
+.descriptionEmpty {
+	padding: 18px;
+	font-size: 13px;
+	color: var(--text-faint);
+}
+
+.linkBtn {
+	margin-left: 6px;
+	padding: 0;
+	border: none;
+	background: none;
+	font-family: var(--font);
+	font-size: 13px;
+	color: var(--accent);
+	cursor: pointer;
+}
+
+.linkBtn:hover {
+	text-decoration: underline;
+}
+
+.fieldError {
+	margin: 0;
+	padding: 8px 16px;
+	border-top: 1px solid var(--border);
+	font-size: 12px;
+	color: var(--danger);
+}
+
+@media (max-width: 640px) {
+	.card {
+		padding: 14px;
+	}
+
+	.titleRow {
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.actions {
+		flex-wrap: wrap;
+	}
+}

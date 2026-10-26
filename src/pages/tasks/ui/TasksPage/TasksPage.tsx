@@ -1,5 +1,6 @@
 import { ConfirmDialog } from "@roman-cpp/nexus-ui-kit";
 import { useState } from "react";
+import { Link, useNavigate } from "react-router";
 import {
 	TASK_STATUS_LABEL,
 	TASK_STATUS_OPTIONS,
@@ -8,7 +9,7 @@ import {
 	useTaskStore,
 } from "@/entities/task";
 import { CreateTaskModal } from "@/features/task/create-task";
-import { EditTaskModal } from "@/features/task/edit-task";
+import { descriptionExcerpt } from "@/shared/lib";
 import t from "./TasksPage.module.css";
 
 const ALL_STATUS = "__all__";
@@ -57,6 +58,7 @@ function TaskGlyph() {
 }
 
 export function TasksPage() {
+	const navigate = useNavigate();
 	const [activeStatus, setActiveStatus] = useState<
 		TaskStatus | typeof ALL_STATUS
 	>(ALL_STATUS);
@@ -72,13 +74,11 @@ export function TasksPage() {
 		updateTask,
 		deleteTask,
 		isCreatingTask,
-		isSavingTask,
 	} = useTaskStore({
 		status: activeStatus === ALL_STATUS ? null : activeStatus,
 	});
 
 	const [isCreateOpen, setIsCreateOpen] = useState(false);
-	const [editingTask, setEditingTask] = useState<Task | null>(null);
 	const [pendingDelete, setPendingDelete] = useState<Task | null>(null);
 
 	const handleChangeStatus = (id: string, status: TaskStatus) => {
@@ -89,7 +89,6 @@ export function TasksPage() {
 		if (!pendingDelete) return;
 
 		deleteTask(pendingDelete.id);
-		if (editingTask?.id === pendingDelete.id) setEditingTask(null);
 		setPendingDelete(null);
 	};
 
@@ -156,18 +155,23 @@ export function TasksPage() {
 								className={`${t.statusMark} ${STATUS_CLASS[task.status]}`}
 							/>
 
-							<div className={t.taskInfo}>
+							{/* вся строка ведёт на страницу задачи: ссылка растянута
+							    на строку (::after), контролы справа лежат поверх */}
+							<Link to={`/tasks/${task.id}`} className={t.taskInfo}>
 								<span
 									className={`${t.taskTitle} ${task.status === "done" ? t.taskTitleDone : ""}`}
 								>
 									{task.title}
 								</span>
 								<span className={t.taskMeta}>
-									{task.description
-										? `${task.description} · ${formatDate(task.createdAt)}`
-										: formatDate(task.createdAt)}
+									{[
+										descriptionExcerpt(task.description),
+										formatDate(task.createdAt),
+									]
+										.filter(Boolean)
+										.join(" · ")}
 								</span>
-							</div>
+							</Link>
 
 							<div className={t.taskActions}>
 								{/* статус меняется прямо в строке: это одно движение,
@@ -189,7 +193,9 @@ export function TasksPage() {
 								<button
 									type="button"
 									className={t.iconBtn}
-									onClick={() => setEditingTask(task)}
+									onClick={() =>
+										navigate(`/tasks/${task.id}`, { state: { edit: true } })
+									}
 									aria-label="Редактировать задачу"
 									title="Редактировать задачу"
 								>
@@ -217,21 +223,6 @@ export function TasksPage() {
 					createTask(dto, { onSuccess: () => setIsCreateOpen(false) })
 				}
 				onClose={() => setIsCreateOpen(false)}
-			/>
-
-			<EditTaskModal
-				task={editingTask}
-				isPending={isSavingTask}
-				onSubmit={(dto) => {
-					if (!editingTask) return;
-					// окно закрывается только после успеха: иначе при ошибке
-					// сохранения набранный текст было бы уже не вернуть
-					updateTask(
-						{ id: editingTask.id, dto },
-						{ onSuccess: () => setEditingTask(null) },
-					);
-				}}
-				onClose={() => setEditingTask(null)}
 			/>
 
 			<ConfirmDialog

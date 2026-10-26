@@ -6,6 +6,7 @@ export {
 	telHref,
 } from "./channelLinks";
 export { copyToClipboard } from "./copyToClipboard";
+export { descriptionExcerpt } from "./descriptionExcerpt";
 export { fieldViolations } from "./fieldViolations";
 export { parseContentDispositionFileName } from "./parseContentDispositionFileName";
 export { safeNextPath } from "./safeNextPath";
