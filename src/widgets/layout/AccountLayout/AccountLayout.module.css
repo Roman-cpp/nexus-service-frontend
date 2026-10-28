@@ -19,6 +19,13 @@
 	flex-shrink: 0;
 }
 
+/* разделов полтора десятка: меню прокручивается, лого и «назад» — на месте */
+.sideNav {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+}
+
 .main {
 	flex: 1;
 	display: flex;
@@ -96,6 +103,7 @@
 	background: var(--surface);
 	border-bottom: 1px solid var(--border);
 	overflow-x: auto;
+	scrollbar-width: none;
 }
 
 .tab {

@@ -1,0 +1,161 @@
+.sectionLabel {
+	font-size: 11px;
+	color: var(--text-faint);
+	margin-bottom: 10px;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	font-weight: 500;
+}
+
+.card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+	overflow: hidden;
+	margin-bottom: 20px;
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 13px 18px;
+	border-bottom: 1px solid var(--border);
+}
+
+.row:last-child {
+	border-bottom: none;
+}
+
+.rowText {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.rowTitle {
+	font-size: 13px;
+	color: var(--text);
+	font-weight: 500;
+}
+
+.rowSub {
+	font-size: 12px;
+	color: var(--text-muted);
+}
+
+.rowExtra {
+	margin-top: 6px;
+}
+
+.actionBtn {
+	flex-shrink: 0;
+	padding: 7px 16px;
+	border-radius: var(--radius-sm);
+	border: 1px solid var(--border-md);
+	background: var(--surface);
+	color: var(--text);
+	font-family: var(--font);
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+	transition:
+		background 0.12s,
+		border-color 0.12s;
+}
+
+.actionBtn:hover:not(:disabled) {
+	background: var(--surface2);
+	border-color: var(--accent);
+	color: var(--accent-dark);
+}
+
+.actionBtn:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+/* ── Занятое место ── */
+
+.usage {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	flex-shrink: 0;
+	font-size: 12px;
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.bar {
+	display: block;
+	width: 120px;
+	height: 5px;
+	border-radius: 999px;
+	background: var(--surface2);
+	box-shadow: inset 0 0 0 1px var(--border);
+	overflow: hidden;
+}
+
+.barFill {
+	display: block;
+	height: 100%;
+	border-radius: 999px;
+	background: var(--accent);
+}
+
+.barFull {
+	background: var(--danger);
+}
+
+/* ── Шапка вкладки раздела ── */
+
+.header {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 6px;
+}
+
+.header svg {
+	width: 18px;
+	height: 18px;
+	stroke: currentColor;
+	fill: none;
+	stroke-width: 1.6;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	color: var(--text-muted);
+}
+
+.title {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	color: var(--text);
+}
+
+.lead {
+	margin: 0 0 20px;
+	font-size: 13px;
+	color: var(--text-muted);
+}
+
+.link {
+	color: var(--accent);
+}
+
+@media (max-width: 520px) {
+	.row {
+		flex-wrap: wrap;
+	}
+
+	.bar {
+		width: 80px;
+	}
+}

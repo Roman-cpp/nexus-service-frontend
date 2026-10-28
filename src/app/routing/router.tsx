@@ -186,6 +186,14 @@ const routeConfig = [
 						}),
 					},
 					{
+						// Настройки раздела: /profile/library, /profile/wiki…
+						// Статический admin/users React Router предпочтёт параметру.
+						path: ":section",
+						lazy: async () => ({
+							Component: (await import("@/pages/profile")).SectionSettingsPage,
+						}),
+					},
+					{
 						// Только модераторам: остальных moderatorLoader уводит в профиль.
 						path: "admin/users",
 						loader: moderatorLoader,

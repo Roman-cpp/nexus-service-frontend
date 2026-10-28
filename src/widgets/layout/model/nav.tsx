@@ -212,6 +212,27 @@ export const NAV_MORE_IN_PROGRESS: NavItem[] =
 export const NAV_MORE: NavItem[] = [...NAV_MORE_READY, ...NAV_MORE_IN_PROGRESS];
 
 /**
+ * Вкладки профиля «Настройки разделов»: те же иконки, что в меню, но адреса
+ * свои — /profile/<slug>. Только разделы, у которых есть что настраивать;
+ * появится настройка у нового — добавьте его сюда и в SectionSettingsPage.
+ * Slug задан явно, а не выведен из пути раздела: у буфера обмена в пути
+ * кириллическая «с», и в адрес настроек ей переезжать незачем.
+ */
+const settingsItem = (item: NavItem, slug: string): NavItem => ({
+	...item,
+	path: `/profile/${slug}`,
+});
+
+export const NAV_SETTINGS: NavItem[] = [
+	settingsItem(ITEMS.files, "files"),
+	settingsItem(ITEMS.bookmarks, "bookmarks"),
+	settingsItem(ITEMS.wiki, "wiki"),
+	settingsItem(ITEMS.events, "events"),
+	settingsItem(ITEMS.contacts, "contacts"),
+	settingsItem(ITEMS.library, "library"),
+];
+
+/**
  * Админка — только для модератора и только из профиля: в разделах
  * приложения её нет. Показывается по роли; решает это раскладка профиля,
  * а не список.
