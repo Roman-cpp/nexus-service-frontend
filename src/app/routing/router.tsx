@@ -80,6 +80,18 @@ const routeConfig = [
 						}),
 					},
 					{
+						path: "library",
+						lazy: async () => ({
+							Component: (await import("@/pages/library")).LibraryPage,
+						}),
+					},
+					{
+						path: "library/:id",
+						lazy: async () => ({
+							Component: (await import("@/pages/book")).BookPage,
+						}),
+					},
+					{
 						path: "notes",
 						lazy: async () => ({
 							Component: (await import("@/pages/notes")).NotesPage,
@@ -152,6 +164,14 @@ const routeConfig = [
 						}),
 					},
 				],
+			},
+			{
+				// Читалка книги — во весь экран, без боковой и нижней панелей:
+				// им не место над страницей книги. Лениво: тянет pdf.js.
+				path: "library/:id/read",
+				lazy: async () => ({
+					Component: (await import("@/pages/book-reader")).BookReaderPage,
+				}),
 			},
 			{
 				// Профиль — своя раскладка без разделов приложения. Админка

@@ -1,0 +1,159 @@
+.body {
+	font-family: var(--font);
+	padding: 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.add {
+	display: flex;
+	gap: 8px;
+}
+
+.input {
+	flex: 1;
+	min-width: 0;
+	height: 34px;
+	padding: 0 10px;
+	border: 1px solid var(--border-md);
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+	font-family: var(--font);
+	font-size: 13.5px;
+	color: var(--text);
+}
+
+.input:focus {
+	outline: none;
+	border-color: var(--accent);
+}
+
+.addBtn {
+	flex-shrink: 0;
+	height: 34px;
+	padding: 0 14px;
+	border: none;
+	border-radius: var(--radius-sm);
+	background: var(--accent);
+	font-family: var(--font);
+	font-size: 13px;
+	color: var(--on-accent, #fff);
+	cursor: pointer;
+}
+
+.addBtn:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.row {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.rowMain {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.rowMain .input {
+	height: 30px;
+	border-color: transparent;
+	background: var(--surface2);
+}
+
+.rowMain .input:focus {
+	border-color: var(--accent);
+	background: var(--surface);
+}
+
+.colors {
+	display: flex;
+	gap: 3px;
+	flex-shrink: 0;
+}
+
+.swatch {
+	width: 14px;
+	height: 14px;
+	padding: 0;
+	border: 2px solid transparent;
+	border-radius: 999px;
+	cursor: pointer;
+	box-shadow: inset 0 0 0 1px var(--surface);
+}
+
+.swatchActive {
+	border-color: var(--text);
+}
+
+.count {
+	flex-shrink: 0;
+	min-width: 20px;
+	text-align: right;
+	font-size: 12px;
+	color: var(--text-faint);
+}
+
+.delete {
+	flex-shrink: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: none;
+	border-radius: var(--radius-sm);
+	background: none;
+	color: var(--text-faint);
+	cursor: pointer;
+}
+
+.delete:hover {
+	background: var(--surface2);
+	color: var(--danger);
+}
+
+.delete svg {
+	width: 14px;
+	height: 14px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.empty {
+	margin: 0;
+	padding: 12px 0;
+	font-size: 13px;
+	color: var(--text-faint);
+	text-align: center;
+}
+
+.error {
+	margin: 0;
+	font-size: 12px;
+	color: var(--danger);
+}
+
+@media (max-width: 480px) {
+	.colors {
+		display: grid;
+		grid-template-columns: repeat(4, 14px);
+	}
+}
