@@ -92,6 +92,35 @@ const routeConfig = [
 						}),
 					},
 					{
+						// Раскладка с плеером: переходы внутри раздела музыку не
+						// прерывают, а уход из раздела снимает плеер и останавливает её.
+						path: "music",
+						lazy: async () => ({
+							Component: (await import("@/pages/music")).MusicLayout,
+						}),
+						children: [
+							{
+								index: true,
+								lazy: async () => ({
+									Component: (await import("@/pages/music")).MusicPage,
+								}),
+							},
+							{
+								path: "playlists/:id",
+								lazy: async () => ({
+									Component: (await import("@/pages/music-playlist"))
+										.PlaylistPage,
+								}),
+							},
+							{
+								path: "tracks/:id",
+								lazy: async () => ({
+									Component: (await import("@/pages/music-track")).TrackPage,
+								}),
+							},
+						],
+					},
+					{
 						path: "notes",
 						lazy: async () => ({
 							Component: (await import("@/pages/notes")).NotesPage,

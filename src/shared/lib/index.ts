@@ -1,3 +1,6 @@
+// music-metadata грузится лениво внутри readAudioFile
+export type { AudioFileInfo } from "./audio";
+export { canPlayAudio, readAudioFile } from "./audio";
 export {
 	MESSENGER_LABELS,
 	MESSENGER_TYPES,

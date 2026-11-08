@@ -90,6 +90,17 @@ const ITEMS = {
 			</svg>
 		),
 	},
+	music: {
+		path: "/music",
+		label: "Музыка",
+		icon: (
+			<svg viewBox="0 0 16 16">
+				<path d="M6 12V3.5l7-1.5V10.5" />
+				<circle cx="4.5" cy="12" r="1.8" />
+				<circle cx="11.5" cy="10.5" r="1.8" />
+			</svg>
+		),
+	},
 	tasks: {
 		path: "/tasks",
 		label: "Задачи",
@@ -185,6 +196,7 @@ export const NAV_IN_PROGRESS: NavItem[] = [
 	ITEMS.tasks,
 	ITEMS.projects,
 	ITEMS.library,
+	ITEMS.music,
 	ITEMS.voiceRooms,
 ];
 

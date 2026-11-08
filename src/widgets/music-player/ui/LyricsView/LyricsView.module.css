@@ -1,0 +1,61 @@
+.box {
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.plain {
+	margin: 0;
+	white-space: pre-wrap;
+	font-size: 14px;
+	line-height: 1.7;
+	color: var(--text);
+}
+
+.hint {
+	margin: 14px 0 0;
+	font-size: 12px;
+	color: var(--text-faint);
+}
+
+/* offsetTop строк — от этого блока: по нему считается прокрутка */
+.syncedBox {
+	position: relative;
+}
+
+.lines {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.line {
+	display: block;
+	width: 100%;
+	padding: 5px 8px;
+	border: 0;
+	border-radius: var(--radius-sm);
+	background: none;
+	font-family: var(--font);
+	font-size: 17px;
+	font-weight: 500;
+	line-height: 1.45;
+	text-align: left;
+	color: var(--text-faint);
+	cursor: pointer;
+	transition:
+		color 0.2s,
+		background var(--t-base);
+}
+
+.line:hover {
+	background: var(--surface2);
+}
+
+.past {
+	color: var(--text-muted);
+}
+
+.active {
+	color: var(--text);
+	font-weight: 600;
+}

@@ -1,0 +1,154 @@
+.page {
+	min-width: 0;
+}
+
+.header {
+	display: flex;
+	align-items: flex-end;
+	gap: 20px;
+	margin-bottom: 20px;
+}
+
+.cover {
+	width: 160px;
+	font-size: 26px;
+	box-shadow: var(--shadow-md);
+}
+
+.info {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	min-width: 0;
+}
+
+.kicker {
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+
+.title {
+	margin: 0;
+	font-size: 26px;
+	font-weight: 650;
+	letter-spacing: -0.02em;
+	line-height: 1.2;
+	overflow-wrap: anywhere;
+}
+
+.description {
+	margin: 2px 0 0;
+	font-size: 13px;
+	color: var(--text-muted);
+	white-space: pre-wrap;
+}
+
+.meta {
+	margin: 0;
+	font-size: 12.5px;
+	color: var(--text-faint);
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin-top: 10px;
+}
+
+.btn {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	padding: 6px 12px;
+	font-family: var(--font);
+	font-size: 13px;
+	color: var(--text-muted);
+	cursor: pointer;
+	white-space: nowrap;
+	transition:
+		border-color var(--t-base),
+		color var(--t-base);
+}
+
+.btn:hover:not(:disabled) {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+.btn:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.btnPrimary,
+.btnPrimary:hover:not(:disabled) {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--on-accent, #fff);
+}
+
+.more {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+	color: var(--text-muted);
+	cursor: pointer;
+}
+
+.more:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+.more svg {
+	width: 15px;
+	height: 15px;
+	fill: currentColor;
+}
+
+.hint {
+	margin: 0 0 8px;
+	font-size: 12px;
+	color: var(--text-faint);
+}
+
+.empty {
+	padding: 40px 24px;
+	text-align: center;
+	color: var(--text-muted);
+	font-size: 13px;
+	border: 1px dashed var(--border-md);
+	border-radius: var(--radius);
+}
+
+.empty a {
+	color: var(--accent);
+}
+
+@media (pointer: coarse) {
+	.hint {
+		display: none;
+	}
+}
+
+@media (max-width: 560px) {
+	.header {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.cover {
+		width: 120px;
+	}
+}
