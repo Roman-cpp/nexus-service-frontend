@@ -26,6 +26,37 @@ export interface WikiImportResult {
 	skippedCount: number;
 	/** Сколько названий поправлено под правила вики. */
 	renamedCount: number;
+	/** Сколько картинок стало вложениями. */
+	attachmentsCount: number;
+}
+
+/**
+ * Картинка вики. Страницы ссылаются на неё по имени — `![[схема.png]]`, как
+ * в Obsidian, — поэтому имя уникально в вики, а сослаться можно с любой
+ * страницы.
+ */
+export interface WikiAttachment {
+	id: string;
+	wikiId: string;
+	/** С расширением. */
+	name: string;
+	contentType: string;
+	/** Байты. */
+	size: number;
+	createdAt: string;
+	updatedAt: string;
+}
+
+/** Место под картинки — одно на все вики пользователя. */
+export interface WikiAttachmentsQuota {
+	used: number;
+	limit: number;
+}
+
+/** Страница, которая ссылается на картинку. */
+export interface WikiPageRef {
+	id: string;
+	title: string;
 }
 
 /**

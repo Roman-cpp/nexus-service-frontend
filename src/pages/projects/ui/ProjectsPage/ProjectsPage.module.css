@@ -1,0 +1,272 @@
+.page,
+.header,
+.grid {
+	max-width: 1040px;
+}
+
+.header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 16px;
+}
+
+.title {
+	margin: 0;
+	font-size: 22px;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	color: var(--text);
+}
+
+.subtitle {
+	margin: 4px 0 0;
+	font-size: 13px;
+	color: var(--text-muted);
+}
+
+.newBtn {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	padding: 6px 12px;
+	font-family: var(--font);
+	font-size: 13px;
+	color: var(--text-muted);
+	cursor: pointer;
+	white-space: nowrap;
+	flex-shrink: 0;
+	transition:
+		border-color var(--t-base),
+		color var(--t-base);
+}
+
+.newBtn:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+.filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-bottom: 16px;
+}
+
+.chip {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	color: var(--text-muted);
+	border-radius: 999px;
+	padding: 5px 12px;
+	font-family: var(--font);
+	font-size: 12px;
+	font-weight: 500;
+	cursor: pointer;
+	transition:
+		background 0.15s,
+		color 0.15s,
+		border-color 0.15s;
+}
+
+.chip:hover {
+	border-color: var(--accent);
+	color: var(--text);
+}
+
+.chipActive,
+.chipActive:hover {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--on-accent);
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 12px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.card {
+	position: relative;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+	transition: border-color 0.12s;
+}
+
+.card:hover {
+	border-color: var(--accent);
+}
+
+.cardLink {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-height: 150px;
+	padding: 16px 16px 14px;
+	color: inherit;
+	text-decoration: none;
+}
+
+.cardTop {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding-right: 24px;
+}
+
+.mark {
+	width: 12px;
+	height: 12px;
+	border-radius: 4px;
+	flex-shrink: 0;
+}
+
+.cardName {
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--text);
+	overflow-wrap: anywhere;
+}
+
+.cardExcerpt {
+	font-size: 12.5px;
+	color: var(--text-muted);
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.cardMeta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin-top: auto;
+}
+
+.status,
+.overdue {
+	padding: 2px 8px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 500;
+}
+
+.status {
+	background: var(--surface2);
+	color: var(--text-muted);
+}
+
+.status_active {
+	background: var(--accent-light);
+	color: var(--accent-dark);
+}
+
+.status_paused {
+	color: var(--warning);
+}
+
+.overdue {
+	background: color-mix(in srgb, var(--danger) 14%, transparent);
+	color: var(--danger);
+}
+
+.progress {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+
+.progressText {
+	font-size: 12px;
+	color: var(--text-faint);
+}
+
+.bar {
+	display: block;
+	height: 4px;
+	border-radius: 999px;
+	background: var(--surface2);
+	overflow: hidden;
+}
+
+.barFill {
+	display: block;
+	height: 100%;
+	border-radius: 999px;
+	transition: width var(--t-base);
+}
+
+.more {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: none;
+	border-radius: var(--radius-sm);
+	background: none;
+	color: var(--text-faint);
+	cursor: pointer;
+}
+
+.more:hover {
+	background: var(--surface2);
+	color: var(--text);
+}
+
+.more svg {
+	width: 14px;
+	height: 14px;
+}
+
+.more svg circle {
+	fill: currentColor;
+}
+
+.empty {
+	max-width: 1040px;
+	padding: 40px 24px;
+	text-align: center;
+	color: var(--text-muted);
+	font-size: 13px;
+	border: 1px dashed var(--border-md);
+	border-radius: var(--radius);
+}
+
+.linkBtn {
+	margin-left: 6px;
+	padding: 0;
+	border: none;
+	background: none;
+	font-family: var(--font);
+	font-size: 13px;
+	color: var(--accent);
+	cursor: pointer;
+}
+
+.linkBtn:hover {
+	text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+	.grid {
+		grid-template-columns: 1fr;
+	}
+
+	.cardLink {
+		min-height: 0;
+	}
+}

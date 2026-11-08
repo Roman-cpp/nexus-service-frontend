@@ -8,7 +8,6 @@ import {
 	type Wiki,
 	type WikiNode,
 } from "@/entities/wiki";
-import { DownloadWikiButton } from "@/features/wiki/download-archive";
 import {
 	readLastPage,
 	useWikiActions,
@@ -107,15 +106,6 @@ function WikiLayout({
 				activeId={pageId}
 				onNavigate={() => setDrawerOpen(false)}
 			/>
-			<div className={s.treeFooter}>
-				<DownloadWikiButton
-					wikiId={wiki.id}
-					className={s.downloadBtn}
-					title="Вики ZIP-архивом — откроется в Obsidian как хранилище"
-				>
-					Скачать вики (.zip)
-				</DownloadWikiButton>
-			</div>
 		</>
 	);
 

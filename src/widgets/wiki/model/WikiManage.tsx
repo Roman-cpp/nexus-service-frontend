@@ -13,6 +13,7 @@ import {
 	type Wiki,
 	type WikiImportResult,
 } from "@/entities/wiki";
+import { WikiAttachmentsDialog } from "@/features/wiki/attachments";
 import { DeleteWikiDialog } from "@/features/wiki/delete-wiki";
 import { ImportWikiDialog } from "@/features/wiki/import-archive";
 import { WikiFormDialog, type WikiFormValues } from "@/features/wiki/wiki-form";
@@ -28,6 +29,8 @@ interface WikiManage {
 	deleteWiki: (wiki: Wiki) => void;
 	/** Загрузка ZIP — новые вики из архива. */
 	importWiki: () => void;
+	/** Картинки вики: загрузить, переименовать, удалить. */
+	openAttachments: (wiki: Wiki) => void;
 }
 
 const WikiManageContext = createContext<WikiManage | null>(null);
@@ -43,6 +46,7 @@ type Dialog =
 	| { kind: "edit"; wiki: Wiki }
 	| { kind: "delete"; wiki: Wiki }
 	| { kind: "import" }
+	| { kind: "attachments"; wiki: Wiki }
 	| null;
 
 export function WikiManageProvider({ children }: { children: ReactNode }) {
@@ -66,6 +70,7 @@ export function WikiManageProvider({ children }: { children: ReactNode }) {
 			editWiki: (wiki) => setDialog({ kind: "edit", wiki }),
 			deleteWiki: (wiki) => setDialog({ kind: "delete", wiki }),
 			importWiki: () => setDialog({ kind: "import" }),
+			openAttachments: (wiki) => setDialog({ kind: "attachments", wiki }),
 		}),
 		[],
 	);
@@ -141,6 +146,11 @@ export function WikiManageProvider({ children }: { children: ReactNode }) {
 					close();
 					navigate(`/wiki/${wikiId}`);
 				}}
+				onClose={close}
+			/>
+
+			<WikiAttachmentsDialog
+				wiki={dialog?.kind === "attachments" ? dialog.wiki : null}
 				onClose={close}
 			/>
 

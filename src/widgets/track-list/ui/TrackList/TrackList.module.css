@@ -1,0 +1,307 @@
+.list {
+	list-style: none;
+	margin: 0;
+	padding: 4px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background: var(--surface);
+}
+
+.row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 6px 8px;
+	border-radius: var(--radius-sm);
+	transition: background var(--t-base);
+}
+
+.row:hover {
+	background: var(--surface2);
+}
+
+.selected {
+	background: var(--accent-light);
+}
+
+.selected:hover {
+	background: var(--accent-light);
+}
+
+.dragging {
+	opacity: 0.4;
+}
+
+.dropTarget {
+	box-shadow: inset 0 2px 0 var(--accent);
+}
+
+.row[draggable="true"] {
+	cursor: grab;
+}
+
+.check {
+	flex-shrink: 0;
+	width: 15px;
+	height: 15px;
+	margin: 0;
+	accent-color: var(--accent);
+}
+
+.index {
+	flex-shrink: 0;
+	width: 22px;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-faint);
+	text-align: right;
+}
+
+.coverBtn {
+	position: relative;
+	flex-shrink: 0;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-sm);
+	background: none;
+	cursor: pointer;
+}
+
+.coverBtn:disabled {
+	cursor: default;
+}
+
+.cover {
+	width: 40px;
+}
+
+.coverIcon {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--radius-sm);
+	background: rgb(0 0 0 / 0.45);
+	opacity: 0;
+	transition: opacity var(--t-base);
+}
+
+.coverBtn:hover .coverIcon,
+.coverBtn:focus-visible .coverIcon {
+	opacity: 1;
+}
+
+.coverIcon svg {
+	width: 16px;
+	height: 16px;
+	fill: none;
+	stroke: #fff;
+	stroke-width: 1.6;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.fill {
+	fill: #fff;
+}
+
+/* «Играет» — три полоски поверх обложки, пока на неё не навели */
+.eq {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	gap: 2px;
+	padding-bottom: 10px;
+	border-radius: var(--radius-sm);
+	background: rgb(0 0 0 / 0.35);
+	transition: opacity var(--t-base);
+}
+
+.coverBtn:hover .eq {
+	opacity: 0;
+}
+
+.eq i {
+	width: 3px;
+	height: 14px;
+	border-radius: 1px;
+	background: #fff;
+	transform-origin: bottom;
+	animation: eq 0.9s ease-in-out infinite;
+}
+
+.eq i:nth-child(2) {
+	animation-delay: -0.3s;
+}
+
+.eq i:nth-child(3) {
+	animation-delay: -0.6s;
+}
+
+@keyframes eq {
+	0%,
+	100% {
+		transform: scaleY(0.3);
+	}
+	50% {
+		transform: scaleY(1);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.eq i {
+		animation: none;
+		transform: scaleY(0.7);
+	}
+}
+
+.main {
+	flex: 2 1 0;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.title {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 13.5px;
+	font-weight: 500;
+	color: var(--text);
+	text-decoration: none;
+}
+
+.title:hover {
+	text-decoration: underline;
+}
+
+.current .title {
+	color: var(--accent);
+}
+
+.artist,
+.album {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 12.5px;
+	color: var(--text-muted);
+}
+
+.album {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.badges {
+	display: flex;
+	gap: 4px;
+	flex-shrink: 0;
+	width: 104px;
+	justify-content: flex-end;
+}
+
+.badge {
+	padding: 1px 6px;
+	border: 1px solid var(--border);
+	border-radius: 999px;
+	font-size: 11px;
+	color: var(--text-faint);
+}
+
+.heart,
+.more,
+.move {
+	flex-shrink: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	color: var(--text-faint);
+	cursor: pointer;
+}
+
+.heart:hover,
+.more:hover,
+.move:hover:not(:disabled) {
+	background: var(--surface);
+	color: var(--text);
+}
+
+.move:disabled {
+	opacity: 0.3;
+	cursor: default;
+}
+
+.heart svg,
+.more svg {
+	width: 15px;
+	height: 15px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.4;
+	stroke-linejoin: round;
+}
+
+.more svg {
+	fill: currentColor;
+	stroke: none;
+}
+
+.heartOn,
+.heartOn:hover {
+	color: var(--danger);
+}
+
+.heartOn svg {
+	fill: currentColor;
+}
+
+.duration {
+	flex-shrink: 0;
+	width: 44px;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-faint);
+	text-align: right;
+}
+
+.moveBtns {
+	display: none;
+	flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+	.album,
+	.badges {
+		display: none;
+	}
+}
+
+/* на касании перетаскивания нет — порядок стрелками */
+@media (pointer: coarse) {
+	.moveBtns {
+		display: flex;
+	}
+}
+
+@media (max-width: 520px) {
+	.row {
+		gap: 8px;
+	}
+
+	.duration {
+		display: none;
+	}
+}

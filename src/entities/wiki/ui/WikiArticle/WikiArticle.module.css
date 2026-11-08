@@ -191,3 +191,95 @@
 	color: var(--text-faint);
 	text-decoration: line-through;
 }
+
+/* ── Синтаксис Obsidian — в лад с Markdown из ui-kit ── */
+
+.prose mark {
+	padding: 0 2px;
+	border-radius: 3px;
+	background: color-mix(in srgb, var(--warning) 28%, transparent);
+	color: inherit;
+}
+
+.prose [data-tag] {
+	padding: 0 6px;
+	border-radius: 999px;
+	background: var(--accent-light);
+	color: var(--accent-dark);
+	font-size: 0.92em;
+	white-space: nowrap;
+}
+
+/* Картинка ![[…]] одна в абзаце — блок; размер из «|300» — не больше
+   ширины колонки. */
+.embedImage {
+	margin: 0 0 0.85em;
+}
+
+.embedImage img {
+	display: block;
+}
+
+.embedPage::before {
+	content: "↪ ";
+	color: var(--text-faint);
+}
+
+.deadEmbed {
+	color: var(--text-faint);
+	font-size: 0.92em;
+}
+
+/*
+ * Выноски. Цвет задаёт тип через --callout, остальное общее — как в ui-kit.
+ */
+.prose [data-callout] {
+	--callout: var(--info);
+	margin: 0 0 0.85em;
+	padding: 8px 12px;
+	border-left: 3px solid var(--callout);
+	border-radius: var(--radius-sm);
+	background: color-mix(in srgb, var(--callout) 8%, transparent);
+}
+
+.prose [data-callout="abstract"],
+.prose [data-callout="tip"],
+.prose [data-callout="success"] {
+	--callout: var(--accent);
+}
+
+.prose [data-callout="question"],
+.prose [data-callout="warning"] {
+	--callout: var(--warning);
+}
+
+.prose [data-callout="failure"],
+.prose [data-callout="danger"],
+.prose [data-callout="bug"] {
+	--callout: var(--danger);
+}
+
+.prose [data-callout="quote"] {
+	--callout: var(--text-faint);
+}
+
+.prose [data-callout-title] {
+	margin: 0;
+	font-weight: 600;
+	color: var(--callout);
+}
+
+.prose summary[data-callout-title] {
+	cursor: pointer;
+}
+
+.prose [data-callout-content] {
+	margin: 6px 0 0;
+	padding: 0;
+	border: none;
+	color: var(--text);
+}
+
+.prose [data-callout-content] > *:last-child {
+	margin-bottom: 0;
+}

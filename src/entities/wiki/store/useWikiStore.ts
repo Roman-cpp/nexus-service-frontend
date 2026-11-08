@@ -1,5 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/core/toast";
+import {
+	deleteWikiAttachmentApi,
+	getWikiAttachmentsQuotaApi,
+	listWikiAttachmentsApi,
+	renameWikiAttachmentApi,
+	uploadWikiAttachmentApi,
+} from "../api/attachments-api";
 import { createWikiPageApi } from "../api/create-wiki-page-api";
 import { deleteWikiPageApi } from "../api/delete-wiki-page-api";
 import { getWikiPageApi } from "../api/get-wiki-page-api";
@@ -21,7 +28,12 @@ import type {
 	UpdateWikiDTO,
 	UpdateWikiPageDTO,
 } from "../model/wiki.dto";
-import type { Wiki, WikiNode, WikiPage } from "../model/wiki.type";
+import type {
+	Wiki,
+	WikiAttachment,
+	WikiNode,
+	WikiPage,
+} from "../model/wiki.type";
 
 // Query Keys — иерархия: сущность → тип → параметры. Дерево и страницы —
 // внутри своей вики: удаление вики сбрасывает их одним ключом.
@@ -35,6 +47,9 @@ export const wikiKeys = {
 	pages: (wikiId: string) => [...wikiKeys.wiki(wikiId), "page"] as const,
 	page: (wikiId: string, id: string) =>
 		[...wikiKeys.pages(wikiId), id] as const,
+	attachments: (wikiId: string) =>
+		[...wikiKeys.wiki(wikiId), "attachments"] as const,
+	quota: () => [...wikiKeys.all, "quota"] as const,
 };
 
 /** Все вики пользователя — для списка и переключателя. */
@@ -100,6 +115,8 @@ export function useWikiListMutations() {
 			queryClient.setQueryData<Wiki[]>(wikiKeys.lists(), (list) =>
 				list?.filter((w) => w.id !== id),
 			);
+			// картинки удалённой вики освободили место
+			queryClient.invalidateQueries({ queryKey: wikiKeys.quota() });
 		},
 		onError: () =>
 			toast({ title: "Не удалось удалить вики", variant: "error" }),
@@ -114,6 +131,7 @@ export function useWikiListMutations() {
 				queryClient.setQueryData(wikiKeys.info(wiki.id), wiki);
 			}
 			queryClient.invalidateQueries({ queryKey: wikiKeys.lists() });
+			queryClient.invalidateQueries({ queryKey: wikiKeys.quota() });
 		},
 	});
 
@@ -237,4 +255,71 @@ export function useWikiMutations(wikiId: string) {
 	});
 
 	return { createPage, updatePage, renamePage, movePage, deletePage };
+}
+
+/** Картинки вики — для статьи, редактора и окна «Картинки». */
+export function useWikiAttachments(wikiId: string) {
+	return useQuery({
+		queryKey: wikiKeys.attachments(wikiId),
+		queryFn: () => listWikiAttachmentsApi(wikiId),
+	});
+}
+
+/** Место под картинки — одно на все вики. */
+export function useWikiAttachmentsQuota(enabled = true) {
+	return useQuery({
+		queryKey: wikiKeys.quota(),
+		queryFn: getWikiAttachmentsQuotaApi,
+		enabled,
+	});
+}
+
+/**
+ * Загрузка, переименование и удаление картинок. Ошибки разбирает
+ * вызывающий: занятое имя — у поля, квоту и размер — тостом с причиной.
+ */
+export function useWikiAttachmentMutations(wikiId: string) {
+	const queryClient = useQueryClient();
+
+	const put = (attachment: WikiAttachment) =>
+		queryClient.setQueryData<WikiAttachment[]>(
+			wikiKeys.attachments(wikiId),
+			(list) => {
+				if (!list) return list;
+				const rest = list.filter((a) => a.id !== attachment.id);
+				return [...rest, attachment].sort((a, b) =>
+					a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1,
+				);
+			},
+		);
+
+	const uploadAttachment = useMutation({
+		mutationFn: (file: File) => uploadWikiAttachmentApi(wikiId, file),
+		onSuccess: (attachment) => {
+			put(attachment);
+			queryClient.invalidateQueries({ queryKey: wikiKeys.attachments(wikiId) });
+			queryClient.invalidateQueries({ queryKey: wikiKeys.quota() });
+		},
+	});
+
+	const renameAttachment = useMutation({
+		mutationFn: ({ id, name }: { id: string; name: string }) =>
+			renameWikiAttachmentApi(wikiId, id, name),
+		onSuccess: put,
+	});
+
+	const deleteAttachment = useMutation({
+		mutationFn: (id: string) => deleteWikiAttachmentApi(wikiId, id),
+		onSuccess: (_, id) => {
+			queryClient.setQueryData<WikiAttachment[]>(
+				wikiKeys.attachments(wikiId),
+				(list) => list?.filter((a) => a.id !== id),
+			);
+			queryClient.invalidateQueries({ queryKey: wikiKeys.quota() });
+		},
+		onError: () =>
+			toast({ title: "Не удалось удалить картинку", variant: "error" }),
+	});
+
+	return { uploadAttachment, renameAttachment, deleteAttachment };
 }

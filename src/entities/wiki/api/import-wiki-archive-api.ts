@@ -35,5 +35,6 @@ export async function importWikiArchiveApi(
 		skipped: p.skipped ?? [],
 		skippedCount: p.skipped_count,
 		renamedCount: p.renamed_count,
+		attachmentsCount: p.attachments_count ?? 0,
 	};
 }

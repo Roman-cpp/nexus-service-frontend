@@ -1,3 +1,12 @@
+export {
+	deleteWikiAttachmentApi,
+	getWikiAttachmentUsageApi,
+	MAX_WIKI_ATTACHMENT_SIZE,
+	renameWikiAttachmentApi,
+	uploadWikiAttachmentApi,
+	WIKI_ATTACHMENT_ACCEPT,
+	wikiAttachmentUrl,
+} from "./api/attachments-api";
 export { createWikiPageApi } from "./api/create-wiki-page-api";
 export { deleteWikiPageApi } from "./api/delete-wiki-page-api";
 export { downloadWikiArchiveApi } from "./api/download-wiki-archive-api";
@@ -18,7 +27,18 @@ export {
 } from "./api/wikis-api";
 
 export { archiveName } from "./lib/archiveName";
-export { isNotFound, isVersionConflict } from "./lib/errors";
+export {
+	attachmentEmbed,
+	findAttachment,
+	formatFileSize,
+	pastedFileName,
+} from "./lib/attachments";
+export {
+	isNotFound,
+	isQuotaExceeded,
+	isTooLarge,
+	isVersionConflict,
+} from "./lib/errors";
 export type { WikiHeading } from "./lib/headings";
 export { createSlugger, slugify } from "./lib/headings";
 export {
@@ -46,14 +66,20 @@ export type {
 } from "./model/wiki.dto";
 export type {
 	Wiki,
+	WikiAttachment,
+	WikiAttachmentsQuota,
 	WikiImportResult,
 	WikiImportSkipped,
 	WikiNode,
 	WikiPage,
+	WikiPageRef,
 } from "./model/wiki.type";
 
 export {
 	useWiki,
+	useWikiAttachmentMutations,
+	useWikiAttachments,
+	useWikiAttachmentsQuota,
 	useWikiListMutations,
 	useWikiMutations,
 	useWikiPage,

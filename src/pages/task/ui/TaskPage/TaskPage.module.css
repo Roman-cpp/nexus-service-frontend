@@ -1,0 +1,33 @@
+.back {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-bottom: 14px;
+	font-size: 13px;
+	color: var(--text-muted);
+	text-decoration: none;
+}
+
+.back:hover {
+	color: var(--accent);
+}
+
+.back svg {
+	width: 14px;
+	height: 14px;
+	stroke: currentColor;
+	fill: none;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.emptyState {
+	padding: 32px 24px;
+	text-align: center;
+	color: var(--text-faint);
+	font-size: 13px;
+	background: var(--surface);
+	border-radius: var(--radius);
+	box-shadow: var(--shadow);
+}

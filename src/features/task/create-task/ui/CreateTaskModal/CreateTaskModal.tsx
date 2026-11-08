@@ -1,9 +1,5 @@
-import {
-	Dialog,
-	SelectField,
-	TextAreaField,
-	TextField,
-} from "@roman-cpp/nexus-ui-kit";
+import { Dialog, SelectField, TextField } from "@roman-cpp/nexus-ui-kit";
+import { MarkdownEditor } from "@roman-cpp/nexus-ui-kit/markdown";
 import { useState } from "react";
 import type { CreateTaskDTO, TaskStatus } from "@/entities/task";
 import { TASK_STATUS_OPTIONS } from "@/entities/task";
@@ -47,7 +43,7 @@ function CreateTaskDialog({
 	}
 
 	return (
-		<Dialog.Root open onOpenChange={() => !isPending && onClose()} width={440}>
+		<Dialog.Root open onOpenChange={() => !isPending && onClose()} width={560}>
 			<Dialog.Header>
 				<Dialog.Title>Новая задача</Dialog.Title>
 				<Dialog.Close />
@@ -64,12 +60,13 @@ function CreateTaskDialog({
 					}}
 				/>
 
-				<TextAreaField
-					label="Описание"
-					placeholder="Необязательно"
-					rows={3}
+				<MarkdownEditor
 					value={description}
-					onChange={(e) => setDescription(e.target.value)}
+					onChange={setDescription}
+					onSave={submit}
+					placeholder="Описание в Markdown — необязательно"
+					height={200}
+					aria-label="Описание"
 				/>
 
 				<SelectField

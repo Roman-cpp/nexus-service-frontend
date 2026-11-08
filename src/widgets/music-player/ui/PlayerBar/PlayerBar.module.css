@@ -1,0 +1,318 @@
+/* Полоса — карточка, прилипшая к низу области прокрутки раздела. */
+.bar {
+	position: sticky;
+	bottom: 0;
+	z-index: 20;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr);
+	align-items: center;
+	gap: 16px;
+	margin-top: 20px;
+	padding: 10px 14px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg, 12px);
+	background: var(--surface);
+	box-shadow: var(--shadow-md);
+}
+
+.now {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+}
+
+.cover {
+	width: 44px;
+}
+
+.nowText {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.title {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--text);
+	text-decoration: none;
+}
+
+.title:hover {
+	text-decoration: underline;
+}
+
+.artist {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 12px;
+	color: var(--text-muted);
+}
+
+.center {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	min-width: 0;
+}
+
+.controls {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	color: var(--text-muted);
+	cursor: pointer;
+	transition:
+		color var(--t-base),
+		background var(--t-base);
+}
+
+.icon:hover {
+	background: var(--surface2);
+	color: var(--text);
+}
+
+.icon svg,
+.play svg {
+	width: 16px;
+	height: 16px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.4;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.iconOn,
+.iconOn:hover {
+	color: var(--accent);
+}
+
+.fill {
+	fill: currentColor;
+}
+
+.repeatOne {
+	font-family: var(--font);
+	font-size: 5.5px;
+	font-weight: 700;
+	fill: currentColor;
+	stroke: none;
+	text-anchor: middle;
+}
+
+.play {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: var(--accent);
+	color: var(--on-accent, #fff);
+	cursor: pointer;
+	transition: transform var(--t-base);
+}
+
+.play:hover {
+	transform: scale(1.05);
+}
+
+.play svg {
+	stroke-width: 2;
+}
+
+.timeline {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	max-width: 520px;
+}
+
+.time {
+	flex-shrink: 0;
+	min-width: 36px;
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	color: var(--text-faint);
+	text-align: center;
+}
+
+/* Ползунок: закрашенная часть — через --fill из разметки. */
+.range {
+	--fill: 0%;
+	flex: 1;
+	min-width: 0;
+	height: 4px;
+	margin: 0;
+	border-radius: 2px;
+	background: linear-gradient(
+		to right,
+		var(--accent) var(--fill),
+		var(--border-md) var(--fill)
+	);
+	appearance: none;
+	cursor: pointer;
+}
+
+.range::-webkit-slider-thumb {
+	width: 12px;
+	height: 12px;
+	border: 0;
+	border-radius: 50%;
+	background: var(--accent);
+	appearance: none;
+	opacity: 0;
+	transition: opacity var(--t-base);
+}
+
+.range::-moz-range-thumb {
+	width: 12px;
+	height: 12px;
+	border: 0;
+	border-radius: 50%;
+	background: var(--accent);
+	opacity: 0;
+	transition: opacity var(--t-base);
+}
+
+.range:hover::-webkit-slider-thumb,
+.range:focus-visible::-webkit-slider-thumb {
+	opacity: 1;
+}
+
+.range:hover::-moz-range-thumb,
+.range:focus-visible::-moz-range-thumb {
+	opacity: 1;
+}
+
+.side {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 4px;
+}
+
+.volume {
+	flex: 0 1 96px;
+}
+
+/* Слова — панель над полосой плеера. */
+.lyrics {
+	position: sticky;
+	bottom: 84px;
+	z-index: 19;
+	display: flex;
+	flex-direction: column;
+	width: min(440px, 100%);
+	max-height: min(56vh, 520px);
+	margin: 20px 0 -10px auto;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-lg, 12px);
+	background: var(--surface);
+	box-shadow: var(--shadow-md);
+}
+
+.lyricsHeader {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 8px 8px 8px 16px;
+	border-bottom: 1px solid var(--border);
+}
+
+.lyricsTitle {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.lyricsBody {
+	flex: 1;
+	min-height: 0;
+	padding: 12px 8px;
+}
+
+.lyricsEmpty {
+	margin: 0;
+	padding: 20px 16px;
+	font-size: 13px;
+	color: var(--text-muted);
+}
+
+.lyricsEmpty a {
+	color: var(--accent);
+}
+
+@media (max-width: 760px) {
+	.bar {
+		grid-template-columns: minmax(0, 1fr) auto auto;
+		grid-template-areas:
+			"now controls side"
+			"time time time";
+		gap: 6px 10px;
+		padding: 8px 10px;
+	}
+
+	.now {
+		grid-area: now;
+	}
+
+	.center {
+		display: contents;
+	}
+
+	.controls {
+		grid-area: controls;
+		gap: 0;
+	}
+
+	.timeline {
+		grid-area: time;
+		max-width: none;
+	}
+
+	.cover {
+		width: 38px;
+	}
+
+	/* место на телефоне — под главное: громкость там у кнопок телефона */
+	.secondary,
+	.volume,
+	.volumeIcon {
+		display: none;
+	}
+
+	.side {
+		grid-area: side;
+	}
+
+	.lyrics {
+		bottom: 100px;
+		width: 100%;
+	}
+}

@@ -1,0 +1,70 @@
+.cover {
+	/* шрифт заглушки — от ширины самой обложки: она бывает и 52, и 180 px */
+	container-type: inline-size;
+	display: block;
+	position: relative;
+	aspect-ratio: 2 / 3;
+	width: 100%;
+	overflow: hidden;
+	border-radius: 4px 8px 8px 4px;
+	background: var(--surface2);
+	box-shadow:
+		0 1px 2px rgb(0 0 0 / 0.12),
+		0 4px 12px rgb(0 0 0 / 0.08);
+}
+
+/* блик корешка: обложка читается как книга, а не как карточка */
+.cover::after {
+	content: "";
+	position: absolute;
+	inset: 0 auto 0 0;
+	width: 6px;
+	background: linear-gradient(
+		90deg,
+		rgb(0 0 0 / 0.18),
+		rgb(255 255 255 / 0.08) 60%,
+		transparent
+	);
+	pointer-events: none;
+}
+
+.image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.placeholder {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 8px;
+	width: 100%;
+	height: 100%;
+	padding: 13% 9% 10% 12%;
+	box-sizing: border-box;
+	color: #fff;
+}
+
+.title {
+	font-size: clamp(6px, 10cqi, 18px);
+	font-weight: 600;
+	line-height: 1.25;
+	letter-spacing: -0.01em;
+	/* переносы по слогам: «Совершен-ный», а не «Совершенны / й» */
+	hyphens: auto;
+	overflow-wrap: break-word;
+	display: -webkit-box;
+	-webkit-line-clamp: 5;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.author {
+	font-size: clamp(5px, 7.5cqi, 13px);
+	opacity: 0.85;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}

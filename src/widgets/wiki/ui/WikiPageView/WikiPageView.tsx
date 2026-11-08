@@ -4,22 +4,36 @@ import {
 	ContextMenu,
 	type ContextMenuAnchor,
 } from "@roman-cpp/nexus-ui-kit";
-import { useEffect, useMemo, useRef, useState } from "react";
+import type { MarkdownEditorHandle } from "@roman-cpp/nexus-ui-kit/markdown";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useBlocker, useLocation, useNavigate } from "react-router";
 import { toast } from "@/core/toast";
 import {
 	ancestorsOf,
+	attachmentEmbed,
+	findAttachment,
+	formatFileSize,
 	isNotFound,
 	isVersionConflict,
+	MAX_WIKI_ATTACHMENT_SIZE,
+	pastedFileName,
 	readingOrder,
+	useWikiAttachmentMutations,
+	useWikiAttachments,
 	useWikiMutations,
 	useWikiPage,
+	WIKI_ATTACHMENT_ACCEPT,
 	type Wiki,
 	WikiArticle,
 	type WikiHeading,
 	type WikiNode,
 	type WikiPage,
+	wikiAttachmentUrl,
 } from "@/entities/wiki";
+import {
+	uploadErrorText,
+	WikiAttachmentsDialog,
+} from "@/features/wiki/attachments";
 import { WikiEditor } from "@/features/wiki/edit-page";
 import { copyToClipboard, fieldViolations } from "@/shared/lib";
 import { writeLastPage } from "../../lib/storage";
@@ -85,6 +99,47 @@ function PageContent({
 	const navigate = useNavigate();
 	const actions = useWikiActions();
 	const { updatePage } = useWikiMutations(wiki.id);
+	const attachments = useWikiAttachments(wiki.id);
+	const { uploadAttachment } = useWikiAttachmentMutations(wiki.id);
+	const editorRef = useRef<MarkdownEditorHandle>(null);
+	const [attachmentsOpen, setAttachmentsOpen] = useState(false);
+
+	// ![[схема.png]] и ![](_attachments/схема.png) — картинка этой вики
+	const resolveImage = useCallback(
+		(target: string) => {
+			const found = findAttachment(attachments.data, target);
+			return found ? wikiAttachmentUrl(wiki.id, found.id) : null;
+		},
+		[attachments.data, wiki.id],
+	);
+
+	// [[Страница]] и [[Раздел/Страница]] — по названию, без учёта регистра,
+	// как в Obsidian; путь сверяется по последнему сегменту
+	const resolvePage = useCallback(
+		(target: string) => {
+			const title = target.split("/").pop()?.trim().toLowerCase();
+			const found = nodes.find((n) => n.title.toLowerCase() === title);
+			return found ? `/wiki/${wiki.id}/${found.id}` : null;
+		},
+		[nodes, wiki.id],
+	);
+
+	const uploadFile = async (file: File) => {
+		const saved = await uploadAttachment.mutateAsync(pastedFileName(file));
+		return attachmentEmbed(saved.name);
+	};
+
+	const embedSuggestions = (query: string) => {
+		const q = query.trim().toLowerCase();
+		return (attachments.data ?? [])
+			.filter((a) => a.name.toLowerCase().includes(q))
+			.slice(0, 50)
+			.map((a) => ({
+				label: a.name,
+				insert: a.name,
+				detail: formatFileSize(a.size),
+			}));
+	};
 
 	// Новую страницу открывают сразу в правке: она пустая, читать нечего.
 	const [editing, setEditing] = useState<boolean>(
@@ -239,8 +294,13 @@ function PageContent({
 	const updatedAt = dateFormat.format(new Date(page.updatedAt));
 
 	return (
-		<div className={s.root}>
-			<div className={s.columns}>
+		// data-wiki-editing: по нему раскладка страницы (WikiPage) растягивает
+		// колонку до низа окна
+		<div
+			className={`${s.root} ${editing ? s.rootEditing : ""}`}
+			data-wiki-editing={editing || undefined}
+		>
+			<div className={`${s.columns} ${editing ? s.columnsEditing : ""}`}>
 				<article className={s.main}>
 					<nav className={s.crumbs} aria-label="Путь к странице">
 						<Link to={`/wiki/${wiki.id}`}>{wiki.name}</Link>
@@ -259,6 +319,14 @@ function PageContent({
 						<div className={s.actions}>
 							{editing ? (
 								<>
+									<button
+										type="button"
+										className={s.btn}
+										onClick={() => setAttachmentsOpen(true)}
+										title="Загрузить картинку или вставить уже загруженную"
+									>
+										Картинки
+									</button>
 									<button
 										type="button"
 										className={s.btn}
@@ -339,9 +407,29 @@ function PageContent({
 					)}
 
 					{editing ? (
-						<WikiEditor value={draft} onChange={setDraft} height={520} />
+						<div className={s.editorBox}>
+							<WikiEditor
+								ref={editorRef}
+								value={draft}
+								onChange={setDraft}
+								height="fill"
+								onUploadFile={uploadFile}
+								onUploadError={(_, err) =>
+									toast({ title: uploadErrorText(err), variant: "error" })
+								}
+								acceptFiles={WIKI_ATTACHMENT_ACCEPT}
+								maxFileSize={MAX_WIKI_ATTACHMENT_SIZE}
+								embedSuggestions={embedSuggestions}
+								resolveImage={resolveImage}
+							/>
+						</div>
 					) : page.content.trim() ? (
-						<WikiArticle content={page.content} onHeadings={setHeadings} />
+						<WikiArticle
+							content={page.content}
+							onHeadings={setHeadings}
+							resolveImage={resolveImage}
+							resolvePage={resolvePage}
+						/>
 					) : (
 						<div className={s.empty}>
 							<p>Страница пока пустая.</p>
@@ -407,6 +495,15 @@ function PageContent({
 					Удалить
 				</ContextMenu.Item>
 			</ContextMenu.Root>
+
+			<WikiAttachmentsDialog
+				wiki={attachmentsOpen ? wiki : null}
+				onInsert={(text) => {
+					editorRef.current?.insertText(text);
+					editorRef.current?.focus();
+				}}
+				onClose={() => setAttachmentsOpen(false)}
+			/>
 
 			<ConfirmDialog
 				open={confirmCancel}

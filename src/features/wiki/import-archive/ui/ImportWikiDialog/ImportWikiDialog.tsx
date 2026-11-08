@@ -180,7 +180,11 @@ function ImportDialog({
 				<ul className={s.rules}>
 					<li>Каждый .md — страница, папка — страница с вложенными.</li>
 					<li>Порядок страниц — по алфавиту, как в Obsidian.</li>
-					<li>Картинки и другие файлы пока не загружаются.</li>
+					<li>
+						Картинки (PNG, JPEG, GIF, WebP, BMP, SVG до 10 МБ) становятся
+						картинками вики — ссылки ![[…]] на них работают. Другие файлы не
+						загружаются.
+					</li>
 				</ul>
 			</Dialog.Body>
 
@@ -220,6 +224,9 @@ function ImportSummary({ result }: { result: WikiImportResult }) {
 					: `${result.wikis.length} вики: ${result.wikis.map((w) => `«${w.name}»`).join(", ")}`}
 				.
 			</p>
+			{result.attachmentsCount > 0 && (
+				<p className={s.note}>Картинок: {result.attachmentsCount}.</p>
+			)}
 			{result.renamedCount > 0 && (
 				<p className={s.note}>
 					Названий поправлено под правила вики: {result.renamedCount} — символы

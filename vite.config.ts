@@ -1,7 +1,61 @@
 import react from "@vitejs/plugin-react";
+import fs from "fs";
 import path from "path";
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+
+/**
+ * Данные pdf.js, которые он догружает сам по ходу чтения: cMaps (шрифты
+ * CJK и часть кириллических PDF), стандартные шрифты (для PDF без
+ * встроенных) и wasm-декодеры (JBIG2 и JPEG 2000 — почти все сканы книг).
+ * В бандл они не попадают — это файлы, а не модули. Отдаются из
+ * /pdfjs/<версия>/: версия в пути, потому что nginx фронтенда кеширует
+ * .wasm и .ttf как immutable, и новая версия pdf.js должна получить новый
+ * адрес. Тот же путь собирает shared/lib/pdf из pdfjs.version.
+ */
+const PDFJS_DIRS = ["cmaps", "standard_fonts", "wasm", "iccs"];
+
+function pdfjsAssets(): Plugin {
+	const root = path.resolve(__dirname, "node_modules/pdfjs-dist");
+	const version: string = JSON.parse(
+		fs.readFileSync(path.join(root, "package.json"), "utf8"),
+	).version;
+	const base = `pdfjs/${version}`;
+
+	return {
+		name: "pdfjs-assets",
+		configureServer(server) {
+			server.middlewares.use(`/${base}/`, (req, res, next) => {
+				const rel = decodeURIComponent((req.url ?? "").split("?")[0]);
+				const file = path.join(root, rel);
+				const dir = rel.split("/").filter(Boolean)[0];
+				if (
+					!PDFJS_DIRS.includes(dir) ||
+					!file.startsWith(root + path.sep) ||
+					!fs.existsSync(file)
+				) {
+					next();
+					return;
+				}
+				if (file.endsWith(".wasm"))
+					res.setHeader("Content-Type", "application/wasm");
+				fs.createReadStream(file).pipe(res);
+			});
+		},
+		generateBundle() {
+			for (const dir of PDFJS_DIRS) {
+				for (const name of fs.readdirSync(path.join(root, dir))) {
+					if (name.startsWith("LICENSE")) continue;
+					this.emitFile({
+						type: "asset",
+						fileName: `${base}/${dir}/${name}`,
+						source: fs.readFileSync(path.join(root, dir, name)),
+					});
+				}
+			}
+		},
+	};
+}
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -12,6 +66,7 @@ export default defineConfig(({ mode }) => {
 	return {
 		plugins: [
 			react(),
+			pdfjsAssets(),
 			VitePWA({
 				// Новая сборка активируется сама, без тоста «доступна новая версия»:
 				// приложение не держит несохранённого состояния, ради которого стоило
@@ -70,6 +125,10 @@ export default defineConfig(({ mode }) => {
 					// проекта — и API, и скачивание с предпросмотром файлов — идут под
 					// /api (см. VITE_SERVICE_*), поэтому одного правила достаточно.
 					navigateFallbackDenylist: [/^\/api/],
+					// Данные pdf.js нужны только читалке, и то не все: в прекеш
+					// каждой установки их не тянем. Воркер pdf.js (~1,3 МБ) —
+					// тоже: он грузится при первом открытии книги.
+					globIgnores: ["pdfjs/**", "**/pdf.worker*"],
 					// Обработчики push и клика по уведомлению (напоминания о
 					// мероприятиях). Лежат в public/, workbox их только подключает.
 					importScripts: ["push-sw.js"],

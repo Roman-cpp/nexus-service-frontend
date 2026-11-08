@@ -48,9 +48,25 @@
 	border-right: 1px solid var(--border);
 	display: flex;
 	flex-direction: column;
-	padding: 24px 0;
+	padding: 24px 0 16px;
 	flex-shrink: 0;
 	z-index: 100;
+	transition: width 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+	/* подписи не вылезают за край, пока панель растёт при разворачивании */
+	overflow: hidden;
+}
+
+/* Свёрнутая — только иконки. overflow виден: подсказки с подписями пунктов
+   выходят за правый край панели. */
+.sidebarCollapsed {
+	width: 64px;
+	overflow: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sidebar {
+		transition: none;
+	}
 }
 
 .main {

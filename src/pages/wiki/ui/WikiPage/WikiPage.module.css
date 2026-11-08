@@ -22,6 +22,25 @@
 	min-width: 0;
 }
 
+/* Правка страницы: раскладка ровно по высоте области прокрутки, колонка
+   страницы — flex-колонка, в которой WikiPageView забирает остаток. Так
+   редактор кончается у нижнего края окна, а не уходит под него. */
+.root:has([data-wiki-editing]) {
+	height: 100%;
+}
+
+.root:has([data-wiki-editing]) .layout {
+	height: 100%;
+	grid-template-rows: minmax(0, 1fr);
+}
+
+.root:has([data-wiki-editing]) .pageColumn {
+	align-self: stretch;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+
 .mobileBar {
 	margin-bottom: 12px;
 }
@@ -40,8 +59,7 @@
 	}
 }
 
-.mobileBtn,
-.downloadBtn {
+.mobileBtn {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
@@ -56,8 +74,7 @@
 	cursor: pointer;
 }
 
-.mobileBtn:hover,
-.downloadBtn:hover:not(:disabled) {
+.mobileBtn:hover {
 	background: var(--surface2);
 }
 
@@ -68,24 +85,6 @@
 	fill: none;
 	stroke-width: 1.8;
 	stroke-linecap: round;
-}
-
-.treeFooter {
-	margin-top: 14px;
-	padding: 12px 4px 4px;
-	border-top: 1px solid var(--border);
-}
-
-.downloadBtn {
-	width: 100%;
-	justify-content: center;
-	color: var(--text-muted);
-	font-size: 12px;
-}
-
-.downloadBtn:disabled {
-	opacity: 0.6;
-	cursor: default;
 }
 
 .overlay {

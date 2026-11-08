@@ -80,6 +80,27 @@ const ITEMS = {
 			</svg>
 		),
 	},
+	library: {
+		path: "/library",
+		label: "Библиотека",
+		icon: (
+			<svg viewBox="0 0 16 16">
+				<path d="M2.5 2.5h2.5v11H2.5zM6 2.5h2.5v11H6z" />
+				<path d="M9.8 3.3l2.4-.6 2.3 10.1-2.4.6z" />
+			</svg>
+		),
+	},
+	music: {
+		path: "/music",
+		label: "Музыка",
+		icon: (
+			<svg viewBox="0 0 16 16">
+				<path d="M6 12V3.5l7-1.5V10.5" />
+				<circle cx="4.5" cy="12" r="1.8" />
+				<circle cx="11.5" cy="10.5" r="1.8" />
+			</svg>
+		),
+	},
 	tasks: {
 		path: "/tasks",
 		label: "Задачи",
@@ -87,6 +108,16 @@ const ITEMS = {
 			<svg viewBox="0 0 16 16">
 				<rect x="2.5" y="2.5" width="11" height="11" rx="1.5" />
 				<path d="M5.5 8l1.8 1.8L11 6" />
+			</svg>
+		),
+	},
+	projects: {
+		path: "/projects",
+		label: "Проекты",
+		icon: (
+			<svg viewBox="0 0 16 16">
+				<path d="M2 4.5a1 1 0 011-1h3.5l1.5 1.5h5a1 1 0 011 1V12.5a1 1 0 01-1 1H3a1 1 0 01-1-1z" />
+				<path d="M5.5 9.5l1.5 1.5 3-3" />
 			</svg>
 		),
 	},
@@ -163,6 +194,9 @@ export const NAV_READY: NavItem[] = [
 export const NAV_IN_PROGRESS: NavItem[] = [
 	ITEMS.calendar,
 	ITEMS.tasks,
+	ITEMS.projects,
+	ITEMS.library,
+	ITEMS.music,
 	ITEMS.voiceRooms,
 ];
 
@@ -188,6 +222,27 @@ export const NAV_MORE_READY: NavItem[] = NAV_READY.filter(notInBottomBar);
 export const NAV_MORE_IN_PROGRESS: NavItem[] =
 	NAV_IN_PROGRESS.filter(notInBottomBar);
 export const NAV_MORE: NavItem[] = [...NAV_MORE_READY, ...NAV_MORE_IN_PROGRESS];
+
+/**
+ * Вкладки профиля «Настройки разделов»: те же иконки, что в меню, но адреса
+ * свои — /profile/<slug>. Только разделы, у которых есть что настраивать;
+ * появится настройка у нового — добавьте его сюда и в SectionSettingsPage.
+ * Slug задан явно, а не выведен из пути раздела: у буфера обмена в пути
+ * кириллическая «с», и в адрес настроек ей переезжать незачем.
+ */
+const settingsItem = (item: NavItem, slug: string): NavItem => ({
+	...item,
+	path: `/profile/${slug}`,
+});
+
+export const NAV_SETTINGS: NavItem[] = [
+	settingsItem(ITEMS.files, "files"),
+	settingsItem(ITEMS.bookmarks, "bookmarks"),
+	settingsItem(ITEMS.wiki, "wiki"),
+	settingsItem(ITEMS.events, "events"),
+	settingsItem(ITEMS.contacts, "contacts"),
+	settingsItem(ITEMS.library, "library"),
+];
 
 /**
  * Админка — только для модератора и только из профиля: в разделах

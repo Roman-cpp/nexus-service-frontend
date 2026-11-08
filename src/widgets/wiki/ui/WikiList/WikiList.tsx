@@ -1,15 +1,13 @@
 import {
 	anchorFromElement,
+	anchorFromPointer,
 	ContextMenu,
 	type ContextMenuAnchor,
 } from "@roman-cpp/nexus-ui-kit";
-import { useState } from "react";
+import { type MouseEvent, useRef, useState } from "react";
 import { Link } from "react-router";
 import type { Wiki } from "@/entities/wiki";
-import {
-	DownloadWikiButton,
-	downloadWikiArchive,
-} from "@/features/wiki/download-archive";
+import { downloadWikiArchive } from "@/features/wiki/download-archive";
 import { useWikiManage } from "../../model/WikiManage";
 import s from "./WikiList.module.css";
 
@@ -30,64 +28,62 @@ function pagesLabel(n: number): string {
 	return `${n} страниц`;
 }
 
-/** Все вики пользователя карточками. */
+// клик по этому — не «свободное место»: у карточек и кнопок свои действия
+const INTERACTIVE = "a, button, li, input, textarea, select, [role='menu']";
+
+/**
+ * Все вики пользователя карточками. Создание, загрузка архива и «скачать
+ * все» — в меню по клику (левому или правому) по свободному месту страницы.
+ */
 export function WikiList({ wikis }: { wikis: Wiki[] }) {
 	const manage = useWikiManage();
 	const [menu, setMenu] = useState<{
 		wiki: Wiki;
 		anchor: ContextMenuAnchor;
 	} | null>(null);
+	const [areaMenu, setAreaMenu] = useState<ContextMenuAnchor | null>(null);
+	// меню закрывается на pointerdown, до click: левый клик, который его
+	// закрыл, не должен тут же открыть его снова
+	const menuWasOpen = useRef(false);
+
+	function openAreaMenu(e: MouseEvent) {
+		if (e.defaultPrevented) return;
+		if ((e.target as Element).closest(INTERACTIVE)) return;
+		if (e.type === "click") {
+			if (menuWasOpen.current) return;
+			// конец выделения текста мышью — тоже click
+			if (window.getSelection()?.toString()) return;
+		}
+		e.preventDefault();
+		setAreaMenu(anchorFromPointer(e));
+	}
 
 	return (
-		<section className={s.section}>
+		// biome-ignore lint/a11y/noStaticElementInteractions: клик по свободному месту — то же меню, что и правый клик; своих действий у секции нет
+		// biome-ignore lint/a11y/useKeyWithClickEvents: клавиатурного «свободного места» нет — фокус всегда на карточке или кнопке
+		<section
+			className={s.section}
+			onPointerDownCapture={() => {
+				menuWasOpen.current = areaMenu !== null || menu !== null;
+			}}
+			onClick={openAreaMenu}
+			onContextMenu={openAreaMenu}
+		>
 			<header className={s.header}>
-				<div>
-					<h1 className={s.title}>Вики</h1>
-					<p className={s.subtitle}>
-						У каждой вики своё дерево страниц и свой архив — в Obsidian она
-						откроется отдельным хранилищем.
-					</p>
-				</div>
-				<div className={s.headerActions}>
-					{wikis.length > 1 && (
-						<DownloadWikiButton
-							className={s.btn}
-							title="Все вики одним ZIP, папка на каждую"
-						>
-							Скачать все
-						</DownloadWikiButton>
-					)}
-					<button type="button" className={s.btn} onClick={manage.importWiki}>
-						Загрузить архив
-					</button>
-					<button
-						type="button"
-						className={`${s.btn} ${s.btnPrimary}`}
-						onClick={manage.createWiki}
-					>
-						Новая вики
-					</button>
-				</div>
+				<h1 className={s.title}>Вики</h1>
+				<p className={s.subtitle}>
+					У каждой вики своё дерево страниц и свой архив — в Obsidian она
+					откроется отдельным хранилищем.
+				</p>
 			</header>
 
 			{wikis.length === 0 ? (
 				<div className={s.empty}>
 					<p>
-						Вики пока нет. Заведите первую — например, «Работа» или «Дом», — или
-						загрузите архив хранилища Obsidian.
+						Вики пока нет. Нажмите на свободное место, чтобы завести первую —
+						например, «Работа» или «Дом», — или загрузить архив хранилища
+						Obsidian.
 					</p>
-					<div className={s.emptyActions}>
-						<button type="button" className={s.btn} onClick={manage.importWiki}>
-							Загрузить архив
-						</button>
-						<button
-							type="button"
-							className={`${s.btn} ${s.btnPrimary}`}
-							onClick={manage.createWiki}
-						>
-							Создать вики
-						</button>
-					</div>
 				</div>
 			) : (
 				<ul className={s.grid}>
@@ -137,6 +133,11 @@ export function WikiList({ wikis }: { wikis: Wiki[] }) {
 							Настройки
 						</ContextMenu.Item>
 						<ContextMenu.Item
+							onSelect={() => manage.openAttachments(menu.wiki)}
+						>
+							Картинки…
+						</ContextMenu.Item>
+						<ContextMenu.Item
 							onSelect={() => downloadWikiArchive(menu.wiki.id)}
 						>
 							Скачать архив
@@ -148,6 +149,25 @@ export function WikiList({ wikis }: { wikis: Wiki[] }) {
 							Удалить
 						</ContextMenu.Item>
 					</>
+				)}
+			</ContextMenu.Root>
+
+			<ContextMenu.Root
+				open={areaMenu !== null}
+				anchor={areaMenu}
+				onOpenChange={(open) => !open && setAreaMenu(null)}
+				label="Вики"
+			>
+				<ContextMenu.Item onSelect={manage.createWiki}>
+					Новая вики
+				</ContextMenu.Item>
+				<ContextMenu.Item onSelect={manage.importWiki}>
+					Загрузить архив…
+				</ContextMenu.Item>
+				{wikis.length > 1 && (
+					<ContextMenu.Item onSelect={() => downloadWikiArchive()}>
+						Скачать все
+					</ContextMenu.Item>
 				)}
 			</ContextMenu.Root>
 		</section>

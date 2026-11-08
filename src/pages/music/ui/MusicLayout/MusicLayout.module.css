@@ -1,0 +1,177 @@
+.layout {
+	display: grid;
+	grid-template-columns: 210px minmax(0, 1fr);
+	gap: 24px;
+	max-width: 1240px;
+	/* плеер прилипает к низу области прокрутки — колонка тянется на высоту */
+	min-height: 100%;
+}
+
+.aside {
+	position: sticky;
+	top: 0;
+	align-self: start;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	max-height: calc(100vh - 120px);
+	overflow-y: auto;
+}
+
+.nav {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+}
+
+.link {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	padding: 7px 10px;
+	border-radius: var(--radius-sm);
+	font-size: 13.5px;
+	color: var(--text-muted);
+	text-decoration: none;
+	transition:
+		background var(--t-base),
+		color var(--t-base);
+}
+
+.link:hover {
+	background: var(--surface2);
+	color: var(--text);
+}
+
+.linkActive,
+.linkActive:hover {
+	background: var(--accent-light);
+	color: var(--accent-dark);
+	font-weight: 500;
+}
+
+.link svg {
+	flex-shrink: 0;
+	width: 15px;
+	height: 15px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.4;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.dot {
+	flex-shrink: 0;
+	width: 9px;
+	height: 9px;
+	margin-inline: 3px;
+	border-radius: 999px;
+}
+
+.linkText {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.count {
+	font-size: 11.5px;
+	color: var(--text-faint);
+}
+
+.groupHeader {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-top: 14px;
+	padding: 0 4px 0 10px;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--text-faint);
+}
+
+.add {
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-sm);
+	background: none;
+	font-size: 16px;
+	color: var(--text-muted);
+	cursor: pointer;
+}
+
+.add:hover {
+	background: var(--surface2);
+	color: var(--accent);
+}
+
+.emptyBtn {
+	margin: 2px 0;
+	padding: 7px 10px;
+	border: 1px dashed var(--border-md);
+	border-radius: var(--radius-sm);
+	background: none;
+	font-family: var(--font);
+	font-size: 12.5px;
+	color: var(--text-muted);
+	text-align: left;
+	cursor: pointer;
+}
+
+.emptyBtn:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+.select {
+	display: none;
+}
+
+.main {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+/* страница занимает место, плеер — внизу даже под коротким списком */
+.main > :first-child {
+	flex: 1;
+}
+
+@media (max-width: 860px) {
+	.layout {
+		grid-template-columns: minmax(0, 1fr);
+		/* выпадающий список — по высоте содержимого, остальное — странице */
+		grid-template-rows: auto 1fr;
+		gap: 12px;
+	}
+
+	.aside {
+		position: static;
+		max-height: none;
+		overflow: visible;
+	}
+
+	.aside > :not(.select) {
+		display: none;
+	}
+
+	.select {
+		display: block;
+		width: 100%;
+		padding: 8px 10px;
+		border: 1px solid var(--border);
+		border-radius: var(--radius-sm);
+		background: var(--surface);
+		font-family: var(--font);
+		font-size: 14px;
+		color: var(--text);
+	}
+}

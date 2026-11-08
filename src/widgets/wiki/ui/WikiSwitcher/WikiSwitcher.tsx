@@ -65,6 +65,9 @@ export function WikiSwitcher({ wiki }: { wiki: Wiki }) {
 				<ContextMenu.Item onSelect={() => manage.editWiki(wiki)}>
 					Настройки вики
 				</ContextMenu.Item>
+				<ContextMenu.Item onSelect={() => manage.openAttachments(wiki)}>
+					Картинки…
+				</ContextMenu.Item>
 				<ContextMenu.Item onSelect={() => downloadWikiArchive(wiki.id)}>
 					Скачать архив
 				</ContextMenu.Item>

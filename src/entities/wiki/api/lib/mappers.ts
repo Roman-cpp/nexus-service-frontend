@@ -1,5 +1,11 @@
-import type { Wiki, WikiNode, WikiPage } from "../../model/wiki.type";
 import type {
+	Wiki,
+	WikiAttachment,
+	WikiNode,
+	WikiPage,
+} from "../../model/wiki.type";
+import type {
+	WikiAttachmentPayload,
 	WikiNodePayload,
 	WikiPagePayload,
 	WikiPayload,
@@ -33,5 +39,17 @@ export function toWikiPage(p: WikiPagePayload): WikiPage {
 		content: p.content,
 		version: p.version,
 		createdAt: p.created_at,
+	};
+}
+
+export function toWikiAttachment(p: WikiAttachmentPayload): WikiAttachment {
+	return {
+		id: p.id,
+		wikiId: p.wiki_id,
+		name: p.name,
+		contentType: p.content_type,
+		size: p.size,
+		createdAt: p.created_at,
+		updatedAt: p.updated_at,
 	};
 }

@@ -56,6 +56,71 @@ const routeConfig = [
 						}),
 					},
 					{
+						path: "tasks/:id",
+						lazy: async () => ({
+							Component: (await import("@/pages/task")).TaskPage,
+						}),
+					},
+					{
+						path: "projects",
+						lazy: async () => ({
+							Component: (await import("@/pages/projects")).ProjectsPage,
+						}),
+					},
+					{
+						path: "projects/:id",
+						lazy: async () => ({
+							Component: (await import("@/pages/project")).ProjectPage,
+						}),
+					},
+					{
+						path: "projects/:id/tasks/:taskId",
+						lazy: async () => ({
+							Component: (await import("@/pages/project-task")).ProjectTaskPage,
+						}),
+					},
+					{
+						path: "library",
+						lazy: async () => ({
+							Component: (await import("@/pages/library")).LibraryPage,
+						}),
+					},
+					{
+						path: "library/:id",
+						lazy: async () => ({
+							Component: (await import("@/pages/book")).BookPage,
+						}),
+					},
+					{
+						// Раскладка с плеером: переходы внутри раздела музыку не
+						// прерывают, а уход из раздела снимает плеер и останавливает её.
+						path: "music",
+						lazy: async () => ({
+							Component: (await import("@/pages/music")).MusicLayout,
+						}),
+						children: [
+							{
+								index: true,
+								lazy: async () => ({
+									Component: (await import("@/pages/music")).MusicPage,
+								}),
+							},
+							{
+								path: "playlists/:id",
+								lazy: async () => ({
+									Component: (await import("@/pages/music-playlist"))
+										.PlaylistPage,
+								}),
+							},
+							{
+								path: "tracks/:id",
+								lazy: async () => ({
+									Component: (await import("@/pages/music-track")).TrackPage,
+								}),
+							},
+						],
+					},
+					{
 						path: "notes",
 						lazy: async () => ({
 							Component: (await import("@/pages/notes")).NotesPage,
@@ -130,6 +195,14 @@ const routeConfig = [
 				],
 			},
 			{
+				// Читалка книги — во весь экран, без боковой и нижней панелей:
+				// им не место над страницей книги. Лениво: тянет pdf.js.
+				path: "library/:id/read",
+				lazy: async () => ({
+					Component: (await import("@/pages/book-reader")).BookReaderPage,
+				}),
+			},
+			{
 				// Профиль — своя раскладка без разделов приложения. Админка
 				// открывается только отсюда: в навигации разделов её нет.
 				path: "profile",
@@ -139,6 +212,14 @@ const routeConfig = [
 						index: true,
 						lazy: async () => ({
 							Component: (await import("@/pages/profile")).ProfilePage,
+						}),
+					},
+					{
+						// Настройки раздела: /profile/library, /profile/wiki…
+						// Статический admin/users React Router предпочтёт параметру.
+						path: ":section",
+						lazy: async () => ({
+							Component: (await import("@/pages/profile")).SectionSettingsPage,
 						}),
 					},
 					{

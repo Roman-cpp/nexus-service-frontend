@@ -22,6 +22,8 @@ export const taskKeys = {
 	all: ["tasks"] as const,
 	lists: () => [...taskKeys.all, "list"] as const,
 	list: (status: TaskStatus | null) => [...taskKeys.lists(), status] as const,
+	details: () => [...taskKeys.all, "detail"] as const,
+	detail: (id: string) => [...taskKeys.details(), id] as const,
 };
 
 const EMPTY_COUNTS: TaskCounts = {
@@ -156,7 +158,11 @@ export const useTaskStore = ({ status }: UseTaskStoreParams) => {
 			restoreLists(context?.snapshot);
 			toast({ title: "Не удалось сохранить задачу", variant: "error" });
 		},
-		onSettled: invalidateLists,
+		onSettled: (_data, _error, { id }) => {
+			invalidateLists();
+			// страница задачи могла остаться в кеше — пусть перечитается
+			queryClient.invalidateQueries({ queryKey: taskKeys.detail(id) });
+		},
 	});
 
 	const deleteTask = useMutation({

@@ -16,6 +16,43 @@
 	max-width: 780px;
 }
 
+/* Правка: оглавления нет, статья не держит ширину чтения — редактор
+   занимает колонку целиком. */
+.columnsEditing .main {
+	max-width: none;
+}
+
+/* Правка: колонка — flex-цепочка во всю высоту, которую дала страница
+   (WikiPage растягивает её до низа окна). Шапка, путь и плашка конфликта
+   берут своё, редактор — остаток; ниже края окна он не уходит, длинный
+   текст прокручивается внутри него. */
+.rootEditing {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+.rootEditing .columns {
+	flex: 1;
+	min-height: 0;
+	grid-template-rows: minmax(0, 1fr);
+	align-items: stretch;
+}
+
+.rootEditing .main {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+}
+
+.editorBox {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+}
+
 .tocColumn {
 	display: none;
 	position: sticky;
@@ -50,6 +87,10 @@
 	.columns {
 		grid-template-columns: minmax(0, 1fr) 190px;
 		gap: 28px;
+	}
+
+	.columnsEditing {
+		grid-template-columns: minmax(0, 1fr);
 	}
 
 	.tocColumn {
