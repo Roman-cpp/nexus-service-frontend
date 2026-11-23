@@ -8,6 +8,8 @@
 .grid,
 .empty {
 	max-width: 1040px;
+	/* секция во всю ширину, а содержимое — по центру, как у других страниц */
+	margin-inline: auto;
 }
 
 .header {

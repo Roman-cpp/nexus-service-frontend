@@ -92,6 +92,12 @@ const routeConfig = [
 						}),
 					},
 					{
+						path: "movies",
+						lazy: async () => ({
+							Component: (await import("@/pages/movies")).MoviesPage,
+						}),
+					},
+					{
 						// Раскладка с плеером: переходы внутри раздела музыку не
 						// прерывают, а уход из раздела снимает плеер и останавливает её.
 						path: "music",

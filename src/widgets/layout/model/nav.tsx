@@ -101,6 +101,16 @@ const ITEMS = {
 			</svg>
 		),
 	},
+	movies: {
+		path: "/movies",
+		label: "Фильмы",
+		icon: (
+			<svg viewBox="0 0 16 16">
+				<rect x="2" y="3.5" width="12" height="9" rx="1.5" />
+				<path d="M6.5 6.2v3.6L9.6 8z" />
+			</svg>
+		),
+	},
 	tasks: {
 		path: "/tasks",
 		label: "Задачи",
@@ -197,6 +207,7 @@ export const NAV_IN_PROGRESS: NavItem[] = [
 	ITEMS.projects,
 	ITEMS.library,
 	ITEMS.music,
+	ITEMS.movies,
 	ITEMS.voiceRooms,
 ];
 

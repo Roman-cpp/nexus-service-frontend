@@ -59,6 +59,7 @@ function CakeIcon() {
 
 /** Фильтр списка замечаний по тому, прошёл день или ещё нет. */
 type NoteFilter = "all" | "upcoming" | "past";
+type CalendarViewMode = "month" | "year";
 
 const FILTER_OPTIONS: { value: NoteFilter; label: string }[] = [
 	{ value: "all", label: "Все" },
@@ -71,6 +72,11 @@ const EMPTY_TEXT: Record<NoteFilter, string> = {
 	upcoming: "В этом месяце нет предстоящих замечаний",
 	past: "В этом месяце нет прошедших замечаний",
 };
+
+const VIEW_OPTIONS: { value: CalendarViewMode; label: string }[] = [
+	{ value: "month", label: "Месяц" },
+	{ value: "year", label: "Год" },
+];
 
 /** Ключ дня в формате YYYY-MM-DD — по нему хранятся замечания. */
 function toDayKey(date: Date): string {
@@ -185,6 +191,7 @@ export function CalendarPage() {
 
 	const [editingDay, setEditingDay] = useState<Date | null>(null);
 	const [draft, setDraft] = useState("");
+	const [viewMode, setViewMode] = useState<CalendarViewMode>("month");
 
 	// по умолчанию показываются предстоящие: календарь открывают, чтобы увидеть,
 	// что впереди. Фильтр переживает переключение месяцев — пользователь выбирает
@@ -198,13 +205,20 @@ export function CalendarPage() {
 
 	const grid = useMemo(() => buildMonthGrid(year, month), [year, month]);
 
-	// запрашивается вся сетка, а не месяц: дни соседних месяцев тоже видны
+	// В помесячном виде запрашивается вся сетка, а не только месяц:
+	// дни соседних месяцев тоже видны.
 	const range = useMemo(
-		() => ({
-			from: toDayKey(grid[0]),
-			to: toDayKey(grid[GRID_CELLS - 1]),
-		}),
-		[grid],
+		() =>
+			viewMode === "month"
+				? {
+						from: toDayKey(grid[0]),
+						to: toDayKey(grid[GRID_CELLS - 1]),
+					}
+				: {
+						from: `${year}-01-01`,
+						to: `${year}-12-31`,
+					},
+		[grid, viewMode, year],
 	);
 
 	const { notesByDate: notes, saveNote, deleteNote } = useCalendarStore(range);
@@ -224,8 +238,11 @@ export function CalendarPage() {
 		return birthdays.filter((b) => b.date.startsWith(prefix));
 	}, [birthdays, year, month]);
 	const eventsByDay = useMemo(
-		() => groupEventsByDay(events, range.from, range.to),
-		[events, range],
+		() =>
+			viewMode === "month"
+				? groupEventsByDay(events, range.from, range.to)
+				: ({} as Record<string, EventItem[]>),
+		[events, range, viewMode],
 	);
 
 	/** Мероприятия, задевающие текущий месяц, — для списка под сеткой. */
@@ -277,8 +294,50 @@ export function CalendarPage() {
 		[monthNotes, noteFilter],
 	);
 
-	const handlePrevMonth = () => setViewDate(new Date(year, month - 1, 1));
-	const handleNextMonth = () => setViewDate(new Date(year, month + 1, 1));
+	const yearMonths = useMemo(
+		() =>
+			MONTHS.map((name, index) => {
+				const monthNo = String(index + 1).padStart(2, "0");
+				const prefix = `${year}-${monthNo}-`;
+				const startsOn = `${year}-${monthNo}-01`;
+				const endsOn = toDayKey(new Date(year, index + 1, 0));
+				const notesCount = Object.keys(notes).filter((d) =>
+					d.startsWith(prefix),
+				).length;
+				const birthdaysCount = birthdays.filter((b) =>
+					b.date.startsWith(prefix),
+				).length;
+				const eventsCount = events.filter(
+					(e) => e.endsOn >= startsOn && e.startsOn <= endsOn,
+				).length;
+				const isCurrentMonth =
+					year === today.getFullYear() && index === today.getMonth();
+				const grid = buildMonthGrid(year, index);
+				return {
+					index,
+					name,
+					notesCount,
+					birthdaysCount,
+					eventsCount,
+					isCurrentMonth,
+					grid,
+				};
+			}),
+		[year, notes, birthdays, events, today],
+	);
+
+	const handlePrev = () =>
+		setViewDate(
+			viewMode === "month"
+				? new Date(year, month - 1, 1)
+				: new Date(year - 1, month, 1),
+		);
+	const handleNext = () =>
+		setViewDate(
+			viewMode === "month"
+				? new Date(year, month + 1, 1)
+				: new Date(year + 1, month, 1),
+		);
 	const handleToday = () =>
 		setViewDate(new Date(today.getFullYear(), today.getMonth(), 1));
 
@@ -348,16 +407,43 @@ export function CalendarPage() {
 		<>
 			<div className={c.toolbar}>
 				<div className={c.monthTitle}>
-					{MONTHS[month]}
-					<span className={c.monthYear}>{year}</span>
+					{viewMode === "month" ? (
+						<>
+							{MONTHS[month]}
+							<span className={c.monthYear}>{year}</span>
+						</>
+					) : (
+						<>
+							Год
+							<span className={c.monthYear}>{year}</span>
+						</>
+					)}
 				</div>
 
 				<div className={c.toolbarActions}>
+					<div className={c.viewSwitch}>
+						{VIEW_OPTIONS.map((option) => (
+							<button
+								key={option.value}
+								type="button"
+								className={`${c.viewBtn} ${viewMode === option.value ? c.viewBtnActive : ""}`}
+								onClick={() => {
+									setViewMode(option.value);
+									setEditingDay(null);
+								}}
+								aria-pressed={viewMode === option.value}
+							>
+								{option.label}
+							</button>
+						))}
+					</div>
 					<button
 						type="button"
 						className={c.iconBtn}
-						onClick={handlePrevMonth}
-						aria-label="Предыдущий месяц"
+						onClick={handlePrev}
+						aria-label={
+							viewMode === "month" ? "Предыдущий месяц" : "Предыдущий год"
+						}
 					>
 						<ChevronLeftIcon />
 					</button>
@@ -367,118 +453,183 @@ export function CalendarPage() {
 					<button
 						type="button"
 						className={c.iconBtn}
-						onClick={handleNextMonth}
-						aria-label="Следующий месяц"
+						onClick={handleNext}
+						aria-label={viewMode === "month" ? "Следующий месяц" : "Следующий год"}
 					>
 						<ChevronRightIcon />
 					</button>
 				</div>
 			</div>
 
-			<div className={c.calendarCard}>
-				<div className={c.weekdayRow}>
-					{WEEKDAYS.map((weekday) => (
-						<div key={weekday} className={c.weekday}>
-							{weekday}
+			{viewMode === "month" ? (
+				<>
+					<div className={c.calendarCard}>
+						<div className={c.weekdayRow}>
+							{WEEKDAYS.map((weekday) => (
+								<div key={weekday} className={c.weekday}>
+									{weekday}
+								</div>
+							))}
 						</div>
-					))}
-				</div>
 
-				<div className={c.grid}>
-					{grid.map((date) => {
-						const key = toDayKey(date);
-						const note = notes[key];
-						const dayEvents = eventsByDay[key] ?? [];
-						const dayBirthdays = birthdaysByDay[key] ?? [];
-						// дни рождения не вытесняют мероприятия целиком: в ячейке
-						// сначала они, но место под плашки общее
-						const chipBudget = Math.max(0, MAX_DAY_CHIPS - dayBirthdays.length);
-						const hiddenCount =
-							Math.max(0, dayBirthdays.length - MAX_DAY_CHIPS) +
-							Math.max(0, dayEvents.length - chipBudget);
-						const isCurrentMonth = date.getMonth() === month;
-						const isToday = isSameDay(date, today);
-						const isWeekend = date.getDay() === 0 || date.getDay() === 6;
-						// день остаётся кликабельным, отфильтрованное замечание просто
-						// уходит на второй план
-						const isFilteredOut =
-							Boolean(note) &&
-							!matchesFilter(isPastDay(key, todayKey), noteFilter);
+						<div className={c.grid}>
+							{grid.map((date) => {
+								const key = toDayKey(date);
+								const note = notes[key];
+								const dayEvents = eventsByDay[key] ?? [];
+								const dayBirthdays = birthdaysByDay[key] ?? [];
+								// дни рождения не вытесняют мероприятия целиком: в ячейке
+								// сначала они, но место под плашки общее
+								const chipBudget = Math.max(
+									0,
+									MAX_DAY_CHIPS - dayBirthdays.length,
+								);
+								const hiddenCount =
+									Math.max(0, dayBirthdays.length - MAX_DAY_CHIPS) +
+									Math.max(0, dayEvents.length - chipBudget);
+								const isCurrentMonth = date.getMonth() === month;
+								const isToday = isSameDay(date, today);
+								const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+								// день остаётся кликабельным, отфильтрованное замечание просто
+								// уходит на второй план
+								const isFilteredOut =
+									Boolean(note) &&
+									!matchesFilter(isPastDay(key, todayKey), noteFilter);
 
-						return (
-							<button
-								key={key}
-								type="button"
-								className={[
-									c.day,
-									isCurrentMonth ? "" : c.dayOutside,
-									isToday ? c.dayToday : "",
-									isWeekend ? c.dayWeekend : "",
-									note ? c.dayWithNote : "",
-									isFilteredOut ? c.dayFilteredOut : "",
-								]
-									.filter(Boolean)
-									.join(" ")}
-								onClick={() => handleOpenDay(date)}
-								aria-label={[
-									formatFullDate(date),
-									note,
-									dayBirthdays.length > 0 &&
-										`дни рождения: ${dayBirthdays.map((b) => b.name).join(", ")}`,
-									dayEvents.length > 0 &&
-										`мероприятия: ${dayEvents.map((e) => e.title).join(", ")}`,
-								]
-									.filter(Boolean)
-									.join(" — ")}
-							>
-								<span className={c.dayNumber}>{date.getDate()}</span>
-								{note && <span className={c.dayNote}>{note}</span>}
-								{dayBirthdays.slice(0, MAX_DAY_CHIPS).map((b) => (
-									<span key={b.contactId} className={c.dayBirthday}>
-										<CakeIcon />
-										{b.name}
-									</span>
-								))}
-								{dayEvents.slice(0, chipBudget).map((event) => {
-									const time = chipTime(event, key);
-									return (
-										<span
-											key={event.id}
-											className={[
-												c.dayEvent,
-												key !== event.startsOn ? c.dayEventContinued : "",
-												c[`dayEvent_${event.status}`] ?? "",
-											]
-												.filter(Boolean)
-												.join(" ")}
-										>
-											{time && <span className={c.dayEventTime}>{time}</span>}
-											{event.title}
-										</span>
-									);
-								})}
-								{hiddenCount > 0 && (
-									<span className={c.dayMore}>+{hiddenCount}</span>
-								)}
-								{dayEvents.length + dayBirthdays.length > 0 && (
-									<span className={c.dayDots} aria-hidden="true">
-										{dayBirthdays.slice(0, 2).map((b) => (
-											<span key={b.contactId} className={c.dayDotBirthday} />
+								return (
+									<button
+										key={key}
+										type="button"
+										className={[
+											c.day,
+											isCurrentMonth ? "" : c.dayOutside,
+											isToday ? c.dayToday : "",
+											isWeekend ? c.dayWeekend : "",
+											note ? c.dayWithNote : "",
+											isFilteredOut ? c.dayFilteredOut : "",
+										]
+											.filter(Boolean)
+											.join(" ")}
+										onClick={() => handleOpenDay(date)}
+										aria-label={[
+											formatFullDate(date),
+											note,
+											dayBirthdays.length > 0 &&
+												`дни рождения: ${dayBirthdays.map((b) => b.name).join(", ")}`,
+											dayEvents.length > 0 &&
+												`мероприятия: ${dayEvents.map((e) => e.title).join(", ")}`,
+										]
+											.filter(Boolean)
+											.join(" — ")}
+									>
+										<span className={c.dayNumber}>{date.getDate()}</span>
+										{note && <span className={c.dayNote}>{note}</span>}
+										{dayBirthdays.slice(0, MAX_DAY_CHIPS).map((b) => (
+											<span key={b.contactId} className={c.dayBirthday}>
+												<CakeIcon />
+												{b.name}
+											</span>
 										))}
-										{dayEvents
-											.slice(0, 3 - Math.min(2, dayBirthdays.length))
-											.map((event) => (
-												<span key={event.id} className={c.dayDot} />
-											))}
+										{dayEvents.slice(0, chipBudget).map((event) => {
+											const time = chipTime(event, key);
+											return (
+												<span
+													key={event.id}
+													className={[
+														c.dayEvent,
+														key !== event.startsOn ? c.dayEventContinued : "",
+														c[`dayEvent_${event.status}`] ?? "",
+													]
+														.filter(Boolean)
+														.join(" ")}
+												>
+													{time && (
+														<span className={c.dayEventTime}>{time}</span>
+													)}
+													{event.title}
+												</span>
+											);
+										})}
+										{hiddenCount > 0 && (
+											<span className={c.dayMore}>+{hiddenCount}</span>
+										)}
+										{dayEvents.length + dayBirthdays.length > 0 && (
+											<span className={c.dayDots} aria-hidden="true">
+												{dayBirthdays.slice(0, 2).map((b) => (
+													<span key={b.contactId} className={c.dayDotBirthday} />
+												))}
+												{dayEvents
+													.slice(0, 3 - Math.min(2, dayBirthdays.length))
+													.map((event) => (
+														<span key={event.id} className={c.dayDot} />
+													))}
+											</span>
+										)}
+									</button>
+								);
+							})}
+						</div>
+					</div>
+				</>
+			) : (
+				<div className={c.yearCard}>
+					<div className={c.yearGrid}>
+						{yearMonths.map((item) => (
+							<button
+								key={item.index}
+								type="button"
+								className={`${c.yearMonth} ${item.isCurrentMonth ? c.yearMonthCurrent : ""}`}
+								onClick={() => {
+									setViewDate(new Date(year, item.index, 1));
+									setViewMode("month");
+								}}
+							>
+								<span className={c.yearMonthTitle}>{item.name}</span>
+								<span className={c.yearMonthCalendar}>
+									<span className={c.yearWeekdays}>
+										{WEEKDAYS.map((weekday) => (
+											<span key={`${item.index}-${weekday}`}>{weekday}</span>
+										))}
 									</span>
-								)}
+									<span className={c.yearDays}>
+										{item.grid.map((date) => (
+											<span
+												key={toDayKey(date)}
+												className={`${c.yearDay} ${date.getMonth() === item.index ? "" : c.yearDayOutside} ${isSameDay(date, today) ? c.yearDayToday : ""}`}
+											>
+												{date.getDate()}
+											</span>
+										))}
+									</span>
+								</span>
+								<span className={c.yearMeta}>
+									{item.eventsCount > 0 && (
+										<span className={c.yearMetaItem}>
+											События: {item.eventsCount}
+										</span>
+									)}
+									{item.birthdaysCount > 0 && (
+										<span className={c.yearMetaItem}>
+											ДР: {item.birthdaysCount}
+										</span>
+									)}
+									{item.notesCount > 0 && (
+										<span className={c.yearMetaItem}>
+											Заметки: {item.notesCount}
+										</span>
+									)}
+									{item.eventsCount + item.birthdaysCount + item.notesCount ===
+										0 && (
+										<span className={c.yearMetaMuted}>Нет записей</span>
+									)}
+								</span>
 							</button>
-						);
-					})}
+						))}
+					</div>
 				</div>
-			</div>
+			)}
 
-			{monthBirthdays.length > 0 && (
+			{viewMode === "month" && monthBirthdays.length > 0 && (
 				<>
 					<div className={c.sectionLabel}>Дни рождения месяца</div>
 					<div className={c.card}>
@@ -511,7 +662,7 @@ export function CalendarPage() {
 				</>
 			)}
 
-			{monthEvents.length > 0 && (
+			{viewMode === "month" && monthEvents.length > 0 && (
 				<>
 					<div className={c.sectionLabel}>Мероприятия месяца</div>
 					<div className={c.card}>
@@ -549,49 +700,53 @@ export function CalendarPage() {
 				</>
 			)}
 
-			<div className={c.sectionLabel}>Замечания месяца</div>
+			{viewMode === "month" && (
+				<>
+					<div className={c.sectionLabel}>Замечания месяца</div>
 
-			<div className={c.filterRow}>
-				{FILTER_OPTIONS.map((option) => (
-					<button
-						key={option.value}
-						type="button"
-						className={`${c.chip} ${noteFilter === option.value ? c.chipActive : ""}`}
-						onClick={() => setNoteFilter(option.value)}
-						aria-pressed={noteFilter === option.value}
-					>
-						{option.label}
-						<span className={c.chipCount}>{counts[option.value]}</span>
-					</button>
-				))}
-			</div>
+					<div className={c.filterRow}>
+						{FILTER_OPTIONS.map((option) => (
+							<button
+								key={option.value}
+								type="button"
+								className={`${c.chip} ${noteFilter === option.value ? c.chipActive : ""}`}
+								onClick={() => setNoteFilter(option.value)}
+								aria-pressed={noteFilter === option.value}
+							>
+								{option.label}
+								<span className={c.chipCount}>{counts[option.value]}</span>
+							</button>
+						))}
+					</div>
 
-			{visibleNotes.length === 0 ? (
-				<div className={c.emptyState}>
-					<span className={c.emptyIcon}>
-						<NoteGlyph />
-					</span>
-					{EMPTY_TEXT[noteFilter]}
-				</div>
-			) : (
-				<div className={c.card}>
-					{visibleNotes.map(({ date, key, text, isPast }) => (
-						<button
-							key={key}
-							type="button"
-							className={`${c.noteRow} ${isPast ? c.noteRowPast : ""}`}
-							onClick={() => handleOpenDay(date)}
-						>
-							<span className={c.noteDate}>
-								<span className={c.noteDay}>{date.getDate()}</span>
-								<span className={c.noteWeekday}>
-									{WEEKDAYS[(date.getDay() + 6) % 7]}
-								</span>
+					{visibleNotes.length === 0 ? (
+						<div className={c.emptyState}>
+							<span className={c.emptyIcon}>
+								<NoteGlyph />
 							</span>
-							<span className={c.noteText}>{text}</span>
-						</button>
-					))}
-				</div>
+							{EMPTY_TEXT[noteFilter]}
+						</div>
+					) : (
+						<div className={c.card}>
+							{visibleNotes.map(({ date, key, text, isPast }) => (
+								<button
+									key={key}
+									type="button"
+									className={`${c.noteRow} ${isPast ? c.noteRowPast : ""}`}
+									onClick={() => handleOpenDay(date)}
+								>
+									<span className={c.noteDate}>
+										<span className={c.noteDay}>{date.getDate()}</span>
+										<span className={c.noteWeekday}>
+											{WEEKDAYS[(date.getDay() + 6) % 7]}
+										</span>
+									</span>
+									<span className={c.noteText}>{text}</span>
+								</button>
+							))}
+						</div>
+					)}
+				</>
 			)}
 
 			<Dialog.Root

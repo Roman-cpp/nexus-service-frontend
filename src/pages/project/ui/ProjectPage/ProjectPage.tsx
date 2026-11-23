@@ -24,7 +24,7 @@ export function ProjectPage() {
 	const project = useProject(id);
 
 	return (
-		<>
+		<div className={s.page}>
 			<Link to="/projects" className={s.back}>
 				<svg viewBox="0 0 16 16" aria-hidden="true">
 					<path d="M10 3.5L5.5 8l4.5 4.5" />
@@ -48,7 +48,7 @@ export function ProjectPage() {
 					<ProjectBoard projectId={project.data.id} />
 				</>
 			)}
-		</>
+		</div>
 	);
 }
 

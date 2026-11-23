@@ -1,0 +1,447 @@
+.page {
+	max-width: 1080px;
+}
+
+.header {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 18px;
+}
+
+.title {
+	margin: 0;
+	font-size: 22px;
+	font-weight: 600;
+	letter-spacing: -0.02em;
+	color: var(--text);
+}
+
+.subtitle {
+	margin: 4px 0 0;
+	font-size: 13px;
+	color: var(--text-muted);
+}
+
+.btn {
+	flex-shrink: 0;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	padding: 6px 12px;
+	font-family: var(--font);
+	font-size: 13px;
+	color: var(--text-muted);
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.btnPrimary,
+.btnPrimary:hover {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--on-accent, #fff);
+}
+
+.tabs {
+	display: flex;
+	gap: 2px;
+	margin-bottom: 12px;
+	border-bottom: 1px solid var(--border);
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+
+.tab {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 12px;
+	border: none;
+	border-bottom: 2px solid transparent;
+	margin-bottom: -1px;
+	background: none;
+	font-family: var(--font);
+	font-size: 13.5px;
+	color: var(--text-muted);
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.tab:hover {
+	color: var(--text);
+}
+
+.tabActive {
+	border-bottom-color: var(--accent);
+	color: var(--text);
+	font-weight: 500;
+}
+
+.tabCount {
+	font-size: 11.5px;
+	font-weight: 400;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.toolbar {
+	display: flex;
+	gap: 8px;
+	margin-bottom: 16px;
+}
+
+.search,
+.sort {
+	height: 34px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+	font-family: var(--font);
+	font-size: 13px;
+	color: var(--text);
+}
+
+.search {
+	flex: 1;
+	min-width: 0;
+	max-width: 360px;
+	padding: 0 10px;
+}
+
+.sort {
+	padding: 0 8px;
+	color: var(--text-muted);
+	cursor: pointer;
+}
+
+.search:focus,
+.sort:focus {
+	outline: none;
+	border-color: var(--accent);
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+	gap: 12px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.card {
+	display: flex;
+	gap: 14px;
+	min-width: 0;
+	padding: 12px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	background: var(--surface);
+	box-shadow: var(--shadow);
+	transition: border-color 0.12s;
+}
+
+.card:hover {
+	border-color: var(--border-md);
+}
+
+.posterBtn {
+	flex-shrink: 0;
+	align-self: flex-start;
+	width: 104px;
+	padding: 0;
+	border: none;
+	background: none;
+	cursor: pointer;
+	transition: transform 0.15s;
+}
+
+.posterBtn:hover {
+	transform: translateY(-1px);
+}
+
+.cardBody {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	flex: 1;
+	min-width: 0;
+	padding: 2px 0;
+}
+
+.cardWatched .posterBtn {
+	opacity: 0.75;
+}
+
+.cardHead {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+}
+
+.cardTitle {
+	flex: 1;
+	min-width: 0;
+	padding: 0;
+	border: none;
+	background: none;
+	text-align: left;
+	font-family: var(--font);
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.35;
+	color: var(--text);
+	cursor: pointer;
+	overflow-wrap: anywhere;
+}
+
+.cardTitle:hover {
+	color: var(--accent);
+}
+
+.cardYear {
+	margin-left: 8px;
+	font-size: 13px;
+	font-weight: 400;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+
+.iconBtn {
+	flex-shrink: 0;
+	display: grid;
+	place-items: center;
+	width: 26px;
+	height: 26px;
+	margin: -3px -4px 0 0;
+	padding: 0;
+	border: none;
+	border-radius: var(--radius-sm);
+	background: none;
+	color: var(--text-faint);
+	cursor: pointer;
+	opacity: 0;
+	transition:
+		opacity 0.12s,
+		color 0.12s,
+		background 0.12s;
+}
+
+.card:hover .iconBtn,
+.iconBtn:focus-visible {
+	opacity: 1;
+}
+
+.iconBtn:hover {
+	background: var(--surface2);
+	color: var(--text);
+}
+
+.iconBtn svg,
+.watchedBtn svg,
+.link svg {
+	width: 14px;
+	height: 14px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.description {
+	margin: 0;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--text-muted);
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+	overflow: hidden;
+}
+
+.cardFoot {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin-top: auto;
+}
+
+.watchedBtn {
+	align-self: flex-start;
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 2px 9px 2px 7px;
+	border: 1px solid var(--border);
+	border-radius: 999px;
+	background: none;
+	font-family: var(--font);
+	font-size: 11.5px;
+	font-weight: 500;
+	color: var(--text-muted);
+	cursor: pointer;
+	transition:
+		border-color 0.12s,
+		color 0.12s,
+		background 0.12s;
+}
+
+.watchedBtn:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+.watchedBtnOn,
+.watchedBtnOn:hover {
+	border-color: transparent;
+	background: var(--accent-light);
+	color: var(--accent-dark);
+}
+
+.watchedBtnOn svg {
+	stroke-width: 2;
+}
+
+.links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.link {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	max-width: 100%;
+	padding: 5px 11px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+	font-size: 12.5px;
+	color: var(--text);
+	text-decoration: none;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	transition:
+		border-color 0.12s,
+		color 0.12s;
+}
+
+.link:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+.linkMain,
+.linkMain:hover {
+	border-color: var(--accent);
+	background: var(--accent);
+	color: var(--on-accent, #fff);
+}
+
+.linkMain:hover {
+	filter: brightness(1.08);
+}
+
+.linkMain svg {
+	fill: currentColor;
+	stroke: none;
+	width: 12px;
+	height: 12px;
+}
+
+.noLinks {
+	align-self: flex-start;
+	padding: 0;
+	border: none;
+	background: none;
+	font-family: var(--font);
+	font-size: 12.5px;
+	color: var(--text-faint);
+	cursor: pointer;
+}
+
+.noLinks:hover {
+	color: var(--accent);
+}
+
+/* посмотренные отходят на второй план, но остаются читаемыми */
+.cardWatched .cardTitle {
+	color: var(--text-muted);
+}
+
+.cardWatched .linkMain,
+.cardWatched .linkMain:hover {
+	border-color: var(--border);
+	background: var(--surface);
+	color: var(--text);
+}
+
+.cardWatched .linkMain:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+	filter: none;
+}
+
+.empty {
+	padding: 40px 24px;
+	text-align: center;
+	color: var(--text-muted);
+	font-size: 13px;
+	border: 1px dashed var(--border-md);
+	border-radius: var(--radius);
+}
+
+.linkBtn {
+	margin-left: 6px;
+	padding: 0;
+	border: none;
+	background: none;
+	font-family: var(--font);
+	font-size: 13px;
+	color: var(--accent);
+	cursor: pointer;
+}
+
+.linkBtn:hover {
+	text-decoration: underline;
+}
+
+.total {
+	margin: 20px 0 0;
+	font-size: 12px;
+	color: var(--text-faint);
+}
+
+/* на телефоне наведения нет — карандаш виден всегда */
+@media (hover: none) {
+	.iconBtn {
+		opacity: 1;
+	}
+}
+
+@media (max-width: 640px) {
+	.header {
+		flex-direction: column;
+		gap: 12px;
+	}
+
+	.grid {
+		grid-template-columns: 1fr;
+	}
+
+	.posterBtn {
+		width: 84px;
+	}
+
+	.search {
+		max-width: none;
+	}
+}

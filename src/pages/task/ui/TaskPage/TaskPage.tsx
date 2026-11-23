@@ -15,7 +15,7 @@ export function TaskPage() {
 	const task = useTask(id);
 
 	return (
-		<>
+		<div className={s.page}>
 			<Link to="/tasks" className={s.back}>
 				<svg viewBox="0 0 16 16" aria-hidden="true">
 					<path d="M10 3.5L5.5 8l4.5 4.5" />
@@ -33,7 +33,7 @@ export function TaskPage() {
 			)}
 			{/* key: другая задача — свежий черновик правки */}
 			{task.data && <TaskView key={task.data.id} task={task.data} />}
-		</>
+		</div>
 	);
 }
 

@@ -54,7 +54,7 @@ export function BookPage() {
 	const book = useBook(id);
 
 	return (
-		<>
+		<div className={s.page}>
 			<Link to="/library" className={s.back}>
 				<svg viewBox="0 0 16 16" aria-hidden="true">
 					<path d="M10 3.5L5.5 8l4.5 4.5" />
@@ -72,7 +72,7 @@ export function BookPage() {
 			)}
 			{/* key: другая книга — свежий черновик заметки */}
 			{book.data && <BookView key={book.data.id} book={book.data} />}
-		</>
+		</div>
 	);
 }
 

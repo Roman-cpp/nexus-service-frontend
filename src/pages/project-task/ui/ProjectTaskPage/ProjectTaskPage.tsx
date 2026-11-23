@@ -28,7 +28,7 @@ export function ProjectTaskPage() {
 	const task = useProjectTask(id, taskId);
 
 	return (
-		<>
+		<div className={s.page}>
 			<nav className={s.crumbs} aria-label="Навигация">
 				<Link to="/projects">Проекты</Link>
 				<span aria-hidden="true">/</span>
@@ -45,7 +45,7 @@ export function ProjectTaskPage() {
 			)}
 			{/* key: другая задача — свежий черновик правки */}
 			{task.data && <TaskView key={task.data.id} task={task.data} />}
-		</>
+		</div>
 	);
 }
 
