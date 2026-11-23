@@ -1,3 +1,7 @@
+.page {
+	max-width: 860px;
+}
+
 .crumbs {
 	display: flex;
 	flex-wrap: wrap;
